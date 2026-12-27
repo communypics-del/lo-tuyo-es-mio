@@ -1,0 +1,5 @@
+// recorre las zonas nuevas
+const {abrir}=require('./lib.cjs');const C=process.argv.slice(2);(async()=>{const p=await abrir({fire:true,time:11},{w:900,h:620});
+ for(const k of C[0].split(',')){await p.evaluate(k=>{const g=__g,W=g.W,[,x,z,r]=W.ZONAS[k];let X=x,Z=z;if(k==='volcan'){X=x-4;Z=z+19}if(k==='acantilado')Z=z-8;g.player.tp(X,g.at(X,Z)+.2,Z)},k);await p.pasa(1.2);await p.foto('z_'+k,[k==='volcan'?.3:.6,.28,7]);
+  await p.evaluate(k=>{const g=__g,[,x,z,r]=g.W.ZONAS[k];g.setCine(()=>{g.cam.position.set(x+r*1.25,g.at(x,z)+r*.75,z+r*1.25);g.cam.lookAt(x,g.at(x,z),z)})},k);await p.foto('Z_'+k);await p.evaluate(()=>__g.setCine(null));console.log(k,await p.evaluate(k=>{const g=__g,[,x,z,r]=g.W.ZONAS[k];let lo=99,hi=-99,ag=0,n=0;for(let i=0;i<400;i++){const a=i*2.4,q=Math.sqrt(i/400)*r,h=g.at(x+Math.cos(a)*q,z+Math.sin(a)*q);lo=Math.min(lo,h);hi=Math.max(hi,h);n++;ag+=h<0}return 'alto '+lo.toFixed(1)+'..'+hi.toFixed(1)+' agua '+(ag/n*100|0)+'% yo '+g.player.p.y.toFixed(1)+' arboles '+g.W.trees.filter(t=>Math.hypot(t.x-x,t.z-z)<r).length},k))}
+ await p.fin()})().catch(e=>{console.log('FALLA',e.message);process.exit(1)});

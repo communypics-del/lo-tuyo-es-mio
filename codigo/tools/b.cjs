@@ -1,0 +1,28 @@
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const T='/tmp/isla/';
+(async()=>{const srv=http.createServer((q,r)=>{const f=path.join(__dirname,'../dist',q.url.split('?')[0]==='/'?'index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.webmanifest':'application/manifest+json'}[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0);
+const u='http://localhost:'+srv.address().port;const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1180,height:820}});p.on('console',m=>['error','warning'].includes(m.type())&&console.log('LOG',m.text().slice(0,600)));p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,600)));
+await p.addInitScript(()=>{window.__hold=true});console.time('carga');await p.goto(u);await p.waitForFunction(()=>window.__g||document.querySelector('#lmsg')?.textContent.startsWith('No se'),null,{timeout:60000});console.timeEnd('carga');
+if(!await p.evaluate(()=>!!window.__g)){console.log(await p.textContent('#lmsg'));process.exit(1)}
+const sim=(s,draw=true)=>p.evaluate(([s,d])=>{for(let i=0;i<s*60;i++)__g.frame(1/60,false);if(d)__g.frame(1/60,true)},[s,draw]);
+
+const shot=n=>p.screenshot({path:T+n+'.png'});const G=(f,a)=>p.evaluate(f,a);
+const base={v:1,intro:1,reparto:1,look:{done:1,name:'Prueba'},xp:200,inv:{wood:0,stone:0,coco:0},axe:true,taken:[],cut:[],fire:true,trust:3,dog:'Capitán',parts:[0,1,2],truck:true,bed:0,dock:0,diary:false,end:false,time:9,pos:null,tpos:null,q:'high',mute:true,day:2};
+const load=async o=>{await p.evaluate(s=>{__g.state='title';localStorage.setItem('lotuyoesmio-1',s)},JSON.stringify({...base,...o}));await p.reload();await p.waitForFunction(()=>window.__g);await p.click('#tgo');await p.waitForTimeout(900);await sim(.3,false);await p.evaluate(()=>{window.walk=(x,z,r,max=20,slow)=>{const g=__g;let t=0;while(t<max){const P=g.player.p,d=Math.hypot(x-P.x,z-P.z);if(d<r)break;const h=Math.atan2(x-P.x,z-P.z);g.setCam(h+Math.PI,.2);g.inp.x=0;g.inp.y=slow?-.5:-1;g.frame(1/60,false);t+=1/60}g.inp.y=0;for(let i=0;i<8;i++)g.frame(1/60,false);return t.toFixed(1)};
+ window.doit=()=>{const l=__g.do();let n=0;for(let i=0;i<20;i++)__g.frame(1/60,false);while(__g.busy&&n++<400)__g.frame(1/60,false);return l};
+ window.go=(x,z)=>{const y=__g.W.at(x,z);__g.player.tp(x,y+.2,z);for(let i=0;i<20;i++)__g.frame(1/60,false)}});
+};
+await load({});
+// conducir por el camino siguiendo la carretera
+console.log('ruta',await G(()=>{const g=__g;const q=g.truck.local(1.7,0,.1);go(q.x,q.z);doit();if(!g.driving)return'no subio';let dist=0,maxv=0,stuck=0,L=[],prev=g.truck.p1.clone(),minup=1;const hd=()=>{const v=g.truck.q1;return Math.atan2(2*(v.x*v.z+v.w*v.y),1-2*(v.x*v.x+v.y*v.y))};
+ // punto de carretera mas cercano por delante
+ for(let f=0;f<60*70;f++){const P=g.truck.p1,h=hd();if(f%4===0){let best=null,bs=1e9;for(let a=-1.2;a<=1.2;a+=.1){const x=P.x+Math.sin(h+a)*9,z=P.z+Math.cos(h+a)*9;const s=g.W.roadAt(x,z)*2+Math.abs(a)*1.5;if(s<bs){bs=s;best=a}}g.inp.x=Math.max(-1,Math.min(1,-best*2));g.inp.gas=g.truck.fwd<13;g.inp.brake=false}g.frame(1/60,false);dist+=prev.distanceTo(g.truck.p1);prev.copy(g.truck.p1);maxv=Math.max(maxv,g.truck.fwd);minup=Math.min(minup,g.truck.up());if(g.truck.fwd<.3)stuck++;else stuck=0;if(stuck>120){L.push('atasco '+P.x.toFixed(0)+','+P.z.toFixed(0));g.truck.flip();g.inp.gas=false;g.inp.brake=true;for(let i=0;i<120;i++)g.frame(1/60,false);stuck=0}if(f===60*24)window.__mid=1}
+ return JSON.stringify({dist:dist|0,maxv:maxv.toFixed(1),minup:minup.toFixed(2),L,pos:g.truck.p1})}));await G(()=>{__g.S.time=17.4});await sim(.1);await shot('b1');
+await G(()=>{const g=__g;g.exit();for(let i=0;i<200;i++)g.frame(1/60,false);g.setCam(2.4,.15,5)});await sim(.2);await shot('b2');
+// montaña, nadar, noche
+await G(()=>{const g=__g;let b=[0,0,0];for(let x=-100;x<20;x+=3)for(let z=-110;z<10;z+=3){const h=g.W.at(x,z);if(h>b[2])b=[x,z,h]}go(b[0],b[1]);g.S.time=16.8;g.setCam(-2.2,.42,6);window.__top=b});await sim(.3);await shot('b3');console.log('cima',await G(()=>__top.join()));
+await G(()=>{const g=__g;g.player.tp(-15,0,g.W.spots.dock.z+30);g.S.time=11;g.setCam(Math.PI+.2,.2,4);g.inp.y=-1;for(let i=0;i<420;i++)g.frame(1/60,false)});await sim(.1);await shot('b4');console.log('nadar',await G(()=>{__g.inp.y=0;return __g.player.swim+' y='+__g.player.p.y.toFixed(2)}));
+await G(()=>{const g=__g;go(4,133);g.S.time=22;g.setCam(.4,.12,5)});await sim(.3);await shot('b5');
+// bosque de dia
+await G(()=>{const g=__g;const t=g.W.trees.filter(t=>t.k==='tree_a')[20];go(t.x+3,t.z+3);g.S.time=10;g.setCam(1,.12,4.5)});await sim(.3);await shot('b6');console.log('draw',await G(()=>JSON.stringify(__g.R.info.render)));
+await p.evaluate(()=>{const g=__g,W=g.W;g.exit();document.querySelector('#hud').hidden=true;document.querySelector('#toast').hidden=true;const x=24,z=W.CAMP.z+3;g.truck.body.setTranslation({x,y:W.at(x,z)+1,z},true);g.truck.body.setRotation({x:0,y:Math.sin(-.35),z:0,w:Math.cos(-.35)},true);g.S.time=18.2;go(x-12,z-8);for(let i=0;i<60;i++)g.frame(1/60,false);g.setCine(()=>{g.cam.position.set(x-6.4,W.at(x,z)+1.7,z+4.6);g.cam.lookAt(x+2.4,W.at(x,z)+2.3,z-.2);g.cam.fov=50;g.cam.updateProjectionMatrix()})});await p.setViewportSize({width:512,height:512});await p.waitForTimeout(300);await sim(.2);await shot('icon');
+await b.close();srv.close()})().catch(e=>{console.error(e);process.exit(1)});

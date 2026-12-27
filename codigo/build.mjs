@@ -1,0 +1,10 @@
+import {build} from 'esbuild';import fs from 'fs';
+await build({entryPoints:['src/main.js'],bundle:true,minify:true,format:'iife',target:'safari15',outfile:'dist/game.js',loader:{'.png':'dataurl','.glb':'binary','.bin':'binary'},logLevel:'warning'});
+const f=(p,n,w)=>`@font-face{font-family:"${n}";font-weight:${w};font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync('node_modules/@fontsource/'+p).toString('base64')}) format("woff2")}\n`;
+const css=f('jersey-15/files/jersey-15-latin-400-normal.woff2','Jersey 15',400)+f('figtree/files/figtree-latin-500-normal.woff2','Figtree',500)+fs.readFileSync('web/style.css','utf8');
+fs.writeFileSync('dist/style.css',css);const h=fs.readFileSync('web/index.html','utf8');
+fs.writeFileSync('dist/index.html',h.replace('<!--PWA-->','<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">').replace('</body>','<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"))</script></body>'));
+fs.mkdirSync('dist-artifact',{recursive:true});fs.writeFileSync('dist-artifact/index.html',h.replace('<!--PWA-->\n',''));for(const n of['game.js','style.css'])fs.copyFileSync('dist/'+n,'dist-artifact/'+n);
+console.log(fs.readdirSync('dist').map(n=>n+' '+(fs.statSync('dist/'+n).size/1024|0)+'K').join(', '));
+import crypto from 'crypto';const ver=crypto.createHash('md5').update(fs.readFileSync('dist/game.js')).update(css).update(h).digest('hex').slice(0,10);
+fs.writeFileSync('dist/sw.js',fs.readFileSync('web/sw.js','utf8').replace('__VER__',ver));fs.copyFileSync('web/manifest.webmanifest','dist/manifest.webmanifest');for(const n of['icon-180.png','icon-192.png','icon-512.png'])if(fs.existsSync('web/'+n))fs.copyFileSync('web/'+n,'dist/'+n);

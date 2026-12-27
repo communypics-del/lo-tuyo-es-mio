@@ -1,0 +1,3 @@
+const L=require('./lib.cjs');(async()=>{const p=await L.abrir({truck:true,axe:true,fire:true,dog:'Capi',parts:[0,1,2]});
+ const r=await p.evaluate(()=>{const g=__g,o=[];g.truck.body.setTranslation({x:g.W.CAMP.x+4,y:g.at(g.W.CAMP.x+4,g.W.CAMP.z-26)+1.3,z:g.W.CAMP.z-26},true);g.enter();const run=(s,k,x=0)=>{Object.assign(g.inp,{gas:false,brake:false,x});if(k)g.inp[k]=true;const a=g.truck.p1.clone();for(let i=0;i<s*30;i++)g.frame(1/30,false);o.push([k,s,x,'v='+g.truck.fwd.toFixed(2),'movio='+a.distanceTo(g.truck.p1).toFixed(2)].join(' '))};run(1);run(2,'gas');run(1,'brake');run(2,'brake');run(2,'brake');run(2,'brake',.8);run(1);run(2,'gas');return o});
+ console.log(r.join('\n'));await p.fin()})();

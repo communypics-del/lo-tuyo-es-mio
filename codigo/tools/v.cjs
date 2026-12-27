@@ -1,0 +1,24 @@
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const T='/tmp/isla/';
+(async()=>{const srv=http.createServer((q,r)=>{const f=path.join(process.env.DIST||path.join(__dirname,'../dist'),q.url.split('?')[0]==='/'?'index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.webmanifest':'application/manifest+json'}[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0);
+const u='http://localhost:'+srv.address().port;const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1180,height:820}});p.on('console',m=>['error','warning'].includes(m.type())&&console.log('LOG',m.text().slice(0,600)));p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,600)));
+await p.addInitScript(()=>{window.__hold=true});console.time('carga');await p.goto(u);await p.waitForFunction(()=>window.__g||document.querySelector('#lmsg')?.textContent.startsWith('No se'),null,{timeout:60000});console.timeEnd('carga');
+if(!await p.evaluate(()=>!!window.__g)){console.log(await p.textContent('#lmsg'));process.exit(1)}
+const sim=(s,draw=true)=>p.evaluate(([s,d])=>{for(let i=0;i<s*60;i++)__g.frame(1/60,false);if(d)__g.frame(1/60,true)},[s,draw]);
+
+const shot=n=>p.screenshot({path:T+n+'.png'});const G=(f,a)=>p.evaluate(f,a);
+const base={v:1,look:{done:1,name:'Prueba'},xp:200,inv:{wood:0,stone:0,coco:0},axe:true,taken:[],cut:[],fire:true,trust:3,dog:'Capitán',parts:[0,1,2],truck:true,bed:0,dock:0,diary:false,end:false,time:9,pos:null,tpos:null,q:'high',mute:true,day:2};
+const load=async o=>{await p.evaluate(s=>{__g.state='title';localStorage.setItem('lotuyoesmio-1',s)},JSON.stringify({...base,...o}));await p.reload();await p.waitForFunction(()=>window.__g);await p.click('#tgo');await p.waitForTimeout(900);await sim(.3,false);await p.evaluate(()=>{window.walk=(x,z,r,max=20,slow)=>{const g=__g;let t=0;while(t<max){const P=g.player.p,d=Math.hypot(x-P.x,z-P.z);if(d<r)break;const h=Math.atan2(x-P.x,z-P.z);g.setCam(h+Math.PI,.2);g.inp.x=0;g.inp.y=slow?-.5:-1;g.frame(1/60,false);t+=1/60}g.inp.y=0;for(let i=0;i<8;i++)g.frame(1/60,false);return t.toFixed(1)};
+ window.doit=()=>{const l=__g.do();let n=0;for(let i=0;i<20;i++)__g.frame(1/60,false);while(__g.busy&&n++<400)__g.frame(1/60,false);return l};
+ window.go=(x,z)=>{const y=__g.W.at(x,z);__g.player.tp(x,y+.2,z);for(let i=0;i<20;i++)__g.frame(1/60,false)}});
+};
+
+const S=process.argv[2]||'abcdefgh',q=process.argv[3]||'high';await load({q,dock:5,end:true,diary:true});console.time('esc');
+await G(()=>{window.look=(x,z,t,y,pi,d)=>{go(x,z);__g.S.time=t;__g.setCam(y,pi,d);for(let i=0;i<50;i++)__g.frame(1/60,false)}});
+const C={a:[()=>{const D=__g.W.spots.dock;look(D.x-8,D.z-4,10,3.6,.12,5)}],b:[()=>{const D=__g.W.spots.dock;look(D.x+12,D.z-3,18.3,2.5,.1,5)}],c:[()=>{const g=__g;look(4,g.W.CAMP.z+4,21.5,.5,.14,5)}],
+d:[()=>{const t=__g.W.trees.filter(t=>t.k==='tree_a')[20];look(t.x+3,t.z+3,10,1,.12,4.5)}],
+e:[()=>{const g=__g,q=g.truck.local(1.7,0,.1);go(q.x,q.z);doit();g.S.time=17.5;g.inp.gas=true;for(let i=0;i<60*5;i++){const P=g.truck.p1,v=g.truck.q1,h=Math.atan2(2*(v.x*v.z+v.w*v.y),1-2*(v.x*v.x+v.y*v.y));let b=0,bs=1e9;for(let a=-1.2;a<=1.2;a+=.1){const s=g.W.roadAt(P.x+Math.sin(h+a)*9,P.z+Math.cos(h+a)*9)*2+Math.abs(a)*1.5;if(s<bs){bs=s;b=a}}g.inp.x=Math.max(-1,Math.min(1,-b*2));g.frame(1/60,false)}}],
+f:[()=>{const g=__g;let b=[0,0,0];for(let x=-100;x<20;x+=3)for(let z=-110;z<10;z+=3){const h=g.W.at(x,z);if(h>b[2])b=[x,z,h]}look(b[0],b[1],16.8,-2.2,.3,6)}],
+g:[()=>{const g=__g;if(g.driving)g.exit();g.player.tp(-40,0,190);g.S.time=12;g.setCam(Math.PI+.2,.12,4);g.inp.y=-1;for(let i=0;i<420;i++)g.frame(1/60,false);g.inp.y=0}],
+h:[()=>{const g=__g,x=24,z=g.W.CAMP.z+3;document.querySelector('#hud').hidden=true;g.S.time=6.6;g.truck.body.setTranslation({x,y:g.W.at(x,z)+1,z},true);g.truck.body.setRotation({x:0,y:Math.sin(-.35),z:0,w:Math.cos(-.35)},true);go(x-12,z-8);g.S.time=17.9;for(let i=0;i<60;i++)g.frame(1/60,false);g.setCine(()=>{g.cam.position.set(x-6.4,g.W.at(x,z)+1.5,z+4.6);g.cam.lookAt(x+2.4,g.W.at(x,z)+2,z-.2)})}]};
+for(const k of S){await G(C[k][0]);const r=await G(M=>{const g=__g,R=g.R,gl=R.getContext(),px=new Uint8Array(4),t=[];g.frame(1/60,true);R.info.autoReset=false;for(let i=0;i<(M?9:2);i++){R.info.reset();const a=performance.now();g.frame(1/60,true);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);t.push(performance.now()-a)}t.sort((a,b)=>a-b);return k=[t[t.length>>1]|0,R.info.render.triangles/1000|0,R.info.render.calls].join(' ');var k},process.env.MED);if(!process.env.MED)await shot('v'+k);console.log('MED',k,'ms/ktri/llamadas',r)}
+await b.close();srv.close()})().catch(e=>{console.error(e);process.exit(1)});

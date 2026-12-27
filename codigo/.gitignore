@@ -1,0 +1,7 @@
+node_modules/
+dist/
+dist-artifact/
+*.blend1
+__pycache__/
+*.zip
+*.blend

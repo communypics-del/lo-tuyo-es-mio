@@ -1,0 +1,18 @@
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const T='/tmp/isla/';
+(async()=>{let up=true;const srv=http.createServer((q,r)=>{if(!up){r.destroy();return}const f=path.join(__dirname,'../dist',q.url.split('?')[0]==='/'?'index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.webmanifest':'application/manifest+json'}[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0);
+const u='http://localhost:'+srv.address().port;const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1180,height:820}});p.on('console',m=>['error','warning'].includes(m.type())&&console.log('LOG',m.text().slice(0,600)));p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,600)));
+await p.addInitScript(()=>{window.__hold=true});console.time('carga');await p.goto(u);await p.waitForFunction(()=>window.__g||document.querySelector('#lmsg')?.textContent.startsWith('No se'),null,{timeout:60000});console.timeEnd('carga');
+if(!await p.evaluate(()=>!!window.__g)){console.log(await p.textContent('#lmsg'));process.exit(1)}
+const sim=(s,draw=true)=>p.evaluate(([s,d])=>{for(let i=0;i<s*60;i++)__g.frame(1/60,false);if(d)__g.frame(1/60,true)},[s,draw]);
+
+const shot=n=>p.screenshot({path:T+n+'.png'});const G=(f,a)=>p.evaluate(f,a);
+
+await p.waitForFunction(()=>navigator.serviceWorker.controller||navigator.serviceWorker.ready.then(()=>true));await p.waitForTimeout(1500);console.log('cache',await p.evaluate(async()=>{const k=await caches.keys();return k+' '+(await(await caches.open(k[0])).keys()).length}));
+up=false;srv.closeAllConnections();await p.context().setOffline(true);await p.reload();await p.waitForFunction(()=>window.__g,null,{timeout:15000});console.log('SIN CONEXION: arranca',await p.evaluate(()=>navigator.onLine+' '+__g.state));
+await p.setViewportSize({width:390,height:760});await p.evaluate(()=>window.dispatchEvent(new Event('resize')));await sim(.3);await shot('c1');await p.click('#tgo');await p.waitForTimeout(900);await sim(1.5);await p.waitForTimeout(700);await shot('c2');
+await p.fill('#o-name','Lía');await p.click('#tabs button:nth-child(6)');await p.click('#opts .ch:last-child button:nth-child(1)');await p.waitForTimeout(100);await shot('c5');await p.setViewportSize({width:1180,height:820});await p.waitForTimeout(400);await sim(1.5);await shot('c3');await p.click('#cok');for(let i=0;i<9;i++){await sim(.3);await p.waitForTimeout(400);await p.evaluate(()=>{if(!document.querySelector('#cap').hidden)document.querySelector('#skip').click()})}await p.waitForFunction(()=>{__g.frame(1/30,false);return __g.state==='play'},null,{timeout:30000});await sim(.4);
+await p.click('#bmenu');await p.waitForTimeout(100);await shot('c4');await p.click('#card .row button');
+// joystick tactil
+await p.evaluate(()=>{const c=document.querySelector('#c'),e=(t,x,y)=>c.dispatchEvent(new PointerEvent(t,{pointerId:7,pointerType:'touch',clientX:x,clientY:y,bubbles:true}));__g.a=__g.player.p.clone();e('pointerdown',120,640);e('pointermove',120,560);for(let i=0;i<120;i++)__g.frame(1/60,false);e('pointerup',120,560)});console.log('joystick tactil',await p.evaluate(()=>__g.a.distanceTo(__g.player.p).toFixed(1)+' m'));
+await p.waitForTimeout(100);await sim(6.2,false);await p.reload();await p.waitForFunction(()=>window.__g);console.log('guardado',await p.textContent('#tgo'),await p.evaluate(()=>__g.S.look.name+' '+JSON.stringify(__g.player.p)));
+await b.close();srv.close()})().catch(e=>{console.error(e);process.exit(1)});

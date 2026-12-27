@@ -1,0 +1,21 @@
+{
+  "name": "isla",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.14.0",
+    "@fontsource/figtree": "^6.0.0",
+    "@fontsource/jersey-15": "^6.0.0",
+    "@fontsource/pixelify-sans": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "three": "^0.170.0"
+  }
+}

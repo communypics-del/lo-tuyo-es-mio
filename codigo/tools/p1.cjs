@@ -1,0 +1,17 @@
+// pueblo: naufragio, los nueve en la playa, charla, noche junto al fuego, pelea y zonas
+const {abrir,T}=require('./lib.cjs');const C=process.argv[2];(async()=>{
+ const base={intro:1,reparto:0};
+ const p=await abrir(C==='naufragio'?{intro:0,mapa:2}:C==='pueblo'?base:C==='noche'?{...base,fire:true,time:21}:C==='pelea'?{...base,fire:true,dog:'Capi',axe:true,truck:true,dock:5,diary:true,casa:true}:{intro:1,reparto:1,fire:true,time:11},{w:1180,h:820});
+ const corre=async(ms)=>{const t=Date.now();while(Date.now()-t<ms)await p.evaluate(()=>{__g.frame(1/20,false)}).then(()=>p.waitForTimeout(20))};
+ if(C==='naufragio'||C==='pelea'){if(C==='pelea'){p.evaluate(()=>{__g.ending()})}let vis='',n=0;const t0=Date.now();while(Date.now()-t0<88000){await corre(250);const s=await p.evaluate(()=>({c:document.querySelector('#cap').hidden?'':document.querySelector('#cap span').textContent,st:__g.state,talk:!document.querySelector('#talk').hidden,card:!document.querySelector('#card').hidden}));
+   if(s.c&&s.c!==vis){vis=s.c;await corre(500);await p.foto('n_'+C+n++);console.log(((Date.now()-t0)/1000).toFixed(0)+'s',s.c.slice(0,40))}
+   if(s.talk){await p.foto('n_'+C+n++);await p.evaluate(()=>document.querySelector('#talk .ops button').click())}if(s.card){await corre(300);await p.foto('n_'+C+n++);await p.evaluate(()=>document.querySelector('#card button').click())}
+   if(s.st==='play')break}
+  await corre(1500);await p.foto('n_'+C+n++,[Math.PI*.9,.3,6]);console.log(JSON.stringify(await p.evaluate(()=>({st:__g.state,intro:__g.S.intro,rep:__g.S.reparto,obj:__g.objective().t,gen:__g.gen.map(v=>v.q.id+':'+v.p.x.toFixed(0)+','+v.p.y.toFixed(1)+','+v.p.z.toFixed(0)).join(' ')}))))}
+ else if(C==='pueblo'){const mira=()=>p.evaluate(()=>__g.gen.map(v=>v.q.id+' '+v.p.x.toFixed(0)+','+v.p.z.toFixed(0)+' y'+(v.p.y-__g.at(v.p.x,v.p.z)).toFixed(1)));await p.pasa(3);await p.foto('n_pu0',[Math.PI*.8,.35,7]);const a=await mira();await p.pasa(60);console.log(a.join(' | '),'\n',(await mira()).join(' | '));
+  const r=await p.evaluate(()=>{const o=[];for(const v of __g.gen){let n=0;for(const q of __g.W.trees)if(q.alive&&Math.hypot(q.x-v.p.x,q.z-v.p.z)<.4)n++;o.push(n)}return o});console.log('dentro de arboles',r.join(''));
+  for(const id of['olga','ciro','vera','silas']){await p.evaluate(id=>{const v=__g.gen.find(v=>v.q.id===id);__g.player.tp(v.p.x+1.2,v.p.y+.1,v.p.z+1);},id);await p.pasa(.4);const h=await p.evaluate(()=>__g.do());await p.pasa(2);await p.foto('n_h_'+id);console.log(id,'->',h,await p.evaluate(()=>document.querySelector('#talk p').textContent.slice(0,50)));for(let i=0;i<4;i++){await p.evaluate(()=>{const t=document.querySelector('#talk');if(!t.hidden)t.querySelector('.ops button').click()});await p.waitForTimeout(60)}await p.pasa(.3)}
+  console.log(await p.evaluate(()=>JSON.stringify([__g.state,__g.objective(),__g.S.gente])))}
+ else if(C==='noche'){await p.pasa(45);await p.foto('n_noche',[.6,.45,7]);await p.foto('n_noche2',[2.6,.3,5])}
+ else{for(const id of['bruna','olga','teo','maura','ciro','vera','nico','fausto']){await p.evaluate(id=>{const v=__g.gen.find(v=>v.q.id===id);__g.player.tp(v.casa.x+4,v.casa.y+1,v.casa.z+4)},id);await p.pasa(3);await p.foto('n_z_'+id,[.785,.25,6]);console.log(id,await p.evaluate(id=>{const v=__g.gen.find(v=>v.q.id===id);return v.casa.toArray().map(q=>q.toFixed(0)).join()+' desnivel '+Math.abs(v.p.y-v.casa.y).toFixed(1)},id))}}
+ await p.fin()})().catch(e=>{console.log('FALLA',e.message);process.exit(1)});
