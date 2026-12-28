@@ -25,7 +25,7 @@ export const UNTONE=`vec3 untone(vec3 c){float g=dot(c,vec3(.3,.59,.11));c=clamp
 export function toon({color=[255,255,255],sh=[.72,.66,.76],hi=.10,map=null,side=THREE.FrontSide,soft=.05,spec=0,decal=false}={}){const m=new THREE.ShaderMaterial({lights:true,side,vertexColors:true,defines:{...(map&&{MAP:''}),...(decal&&{DECAL:''})},uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.lights,{map:{value:null},uC:{value:new THREE.Vector3(...color).divideScalar(255)},uSh:{value:new THREE.Vector3(...sh)},uHi:{value:hi},uSo:{value:soft},uSp:{value:spec}}]),
   vertexShader:`#include <common>
 #include <skinning_pars_vertex>
-varying vec2 vT;varying vec3 vN,vW,vC;void main(){vT=uv;vC=color;vec3 transformed=position;
+varying vec2 vT;varying vec3 vN,vW,vC;void main(){vT=uv;vC=color.rgb;vec3 transformed=position;
 #include <beginnormal_vertex>
 #include <skinbase_vertex>
 #include <skinnormal_vertex>
@@ -64,7 +64,7 @@ ${UNTONE}void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 c=uC*vC;f
 }`});m.uniforms.map.value=map;m.map=map;Object.assign(m.uniforms,LV);return m}
 let ink;export const inkM=()=>ink??=(()=>{const m=new THREE.ShaderMaterial({side:THREE.BackSide,vertexColors:true,uniforms:LV,vertexShader:`#include <common>
 #include <skinning_pars_vertex>
-varying vec3 vC;void main(){vC=color;vec3 transformed=position;
+varying vec3 vC;void main(){vC=color.rgb;vec3 transformed=position;
 #include <beginnormal_vertex>
 #include <skinbase_vertex>
 #include <skinnormal_vertex>

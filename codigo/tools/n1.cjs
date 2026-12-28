@@ -1,0 +1,15 @@
+// partida nueva: hoguera, reparto de tareas, pueblo entre todos, asamblea y pelea
+const {abrir}=require('./lib.cjs');(async()=>{const c=process.argv[2]||'pueblo';const p=await abrir({reparto:0,intro:1,inv:{wood:9,stone:6}});
+const clic=x=>p.evaluate(x=>{const c=document.querySelector('#card'),t=document.querySelector('#talk'),s=document.querySelector('#skip');if(!c.hidden){const b=c.querySelector('.row button');b.click();return'card '+c.querySelector('h2').textContent}if(!t.hidden){t.querySelector('.ops button').click();return'talk'}if(x)s?.click();return''},x);
+const bucle=async(ms,ok)=>{const t0=Date.now();while(Date.now()-t0<ms){await p.pasa(1);if(await p.evaluate(ok))return true;const r=await clic(1);if(r)console.log(r);await p.waitForTimeout(60)}return false};
+await p.pasa(.5);console.log(await p.evaluate(()=>__g.objective().t));
+await p.evaluate(()=>{const C=__g.W.CAMP;__g.player.tp(C.x+1.8,C.y+.2,C.z+1);__g.S.inv.wood=9;__g.S.inv.stone=6});await p.pasa(.3);console.log('accion',await p.evaluate(()=>__g.do()));await p.pasa(2.5);
+console.log('reparto de tareas',await bucle(60000,()=>__g.S.ald.e===1&&__g.state==='play'));await p.waitForTimeout(900);
+console.log(await p.evaluate(()=>JSON.stringify({o:__g.objective().t,d:__g.objective().d,t:__g.S.time,pos:Object.entries(__g.aldea.o).map(([k,o])=>[k,o.x|0,o.z|0,o.y?.toFixed(1)])})));
+await p.foto('n1a',[2.6,.35,8]);
+if(c!=='asamblea'){for(let i=0;i<8;i++){await p.pasa(45);console.log(await p.evaluate(()=>__g.S.time.toFixed(1)+' '+JSON.stringify(__g.S.ald.p,(k,v)=>typeof v==='number'?+v.toFixed(2):v)));if(i===1){await p.evaluate(()=>{const o=__g.aldea.o.chozas,C=__g.W.CAMP;__g.player.tp(C.x+3,__g.at(C.x+3,C.z+3)+.2,C.z+3);const a=Math.atan2(__g.player.p.x-o.x,__g.player.p.z-o.z);__g.setCam(a,.3,9)});await p.pasa(.6);await p.foto('n1b')}if(await p.evaluate(()=>__g.S.ald.e===2))break}}
+if(c==='pueblo')return p.fin();await p.evaluate(()=>{for(const k in __g.S.ald.p)__g.aldea.mas(k,1)});await p.pasa(14);await p.evaluate(()=>{const C=__g.W.CAMP;__g.player.tp(C.x+4,C.y+.2,C.z+3)});await p.pasa(.5);await p.foto('n1c',[.9,.45,11]);
+console.log(await p.evaluate(()=>__g.S.ald.e+' muelle '+__g.S.dock+' acc '+__g.do()));
+let n=0;const t0=Date.now();while(Date.now()-t0<150000){await p.pasa(.5);if(await p.evaluate(()=>__g.S.reparto&&__g.state==='play'))break;const cap=await p.evaluate(()=>document.querySelector('#cap').hidden?'':document.querySelector('#cap p').textContent);if(cap&&cap!==p.uc){p.uc=cap;console.log('  ',cap);if(/empujón|Cada cual agarró|quiere mandar|terminado. Chozas/.test(cap)||n===4)await p.foto('n1p'+n);n++}const r=await clic();if(r)console.log(r);await p.waitForTimeout(80)}
+await p.waitForTimeout(900);await p.pasa(1);for(let i=0;i<4;i++){const r=await clic();if(r)console.log(r);await p.pasa(.5)}
+console.log(await p.evaluate(()=>JSON.stringify({r:__g.S.reparto,st:__g.state,due:__g.S.due,o:__g.objective(),F:__g.guerra.F.L.length,cas:__g.gen.map(v=>[v.n,v.casa.x|0,v.casa.z|0,v.q.zona?.[2]])})));await p.pasa(1);await p.foto('n1z',[3.4,.3,8]);await p.fin()})().catch(e=>{console.log('FALLO',e);process.exit(1)});

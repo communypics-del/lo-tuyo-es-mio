@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {clamp,lerp,damp,smooth} from './util.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI,ip=(T,x)=>{let i=0;while(i<T.length-2&&T[i+1][0]<x)i++;return lerp(T[i][1],T[i+1][1],clamp((x-T[i][0])/(T[i+1][0]-T[i][0])))};
 const v1=V(),v2=V(),v3=V(),v4=V(),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),q3=new THREE.Quaternion(),m1=new THREE.Matrix4(),DN=V(0,-1,0);
+const eT=new THREE.Euler();
 export const MOOD={calm:0,smile:1,angry:2,wow:3,sad:4,effort:5,pain:6};
 export class Motion{
   constructor(ch){this.c=ch;this.s=new Map();this.v=V();this.a=V();this.lp=null;this.sq=0;this.sv=0;this.gL=this.gR=this.gH=0;this.ph=0;this.pose=0;this.idle=0;this.w=[0,0];this.air=0;this.tip=[];this.yr=0;this.blend=0;this.wl=0}
@@ -63,6 +64,8 @@ export class Motion{
     this.wA=damp(this.wA||0,wA,wA?4:11,dt);if(arms)this.lastA=arms;if(this.wA>.004){const A=this.lastA,h=D.hood,y=br*.003;if(A===1)for(const s of[1,-1])h?this.arm(s>0?'L':'R',s*.125,.115+y,D.cheD+.030,s*.8,-.25,-.55,this.wA):this.arm(s>0?'L':'R',s*(D.hip+.045),-.035+y,.035,s*.85,0,-.75,this.wA);
       if(A===2)for(const s of[1,-1]){const one=s===(this.side||1);if(one)this.arm(s>0?'L':'R',s*(D.wai+.075),.075+y,.045,s,.1,-.35,this.wA)}
       if(A===3){this.arm('L',-.050,.235+y,D.cheD+.105,.9,-.55,.15,this.wA);this.arm('R',.060,.205+y,D.cheD+.075,-.9,-.55,.15,this.wA)}}
+    // antorcha en alto
+    this.tb=damp(this.tb||0,st.tea?1:0,9,dt);if(this.tb>.004){q1.setFromEuler(eT.set(-.62,0,.34));J.shL.quaternion.slerp(q1,this.tb);q1.setFromEuler(eT.set(-1.55,0,0));J.elL.quaternion.slerp(q1,this.tb);q1.setFromEuler(eT.set(0,0,0));J.haL.quaternion.slerp(q1,this.tb)}
     if(st.mood!==undefined&&!c.p.mood)mood=st.mood;this.finish(dt,mood)}
   finish(dt,mood){const c=this.c;if(this.blend>0){this.blend=Math.max(0,this.blend-dt/.95);const e=smooth(0,1,this.blend),J=c.J;for(const[o,q]of this.snap)o.quaternion.slerp(q,e);c.root.updateMatrixWorld();v1.copy(this.sp);c.root.worldToLocal(v1);J.hips.position.lerp(v1,e);q1.copy(c.root.quaternion).invert().multiply(this.sq0);J.hips.quaternion.slerp(q1,e);
       // nada queda por debajo del suelo mientras se incorpora

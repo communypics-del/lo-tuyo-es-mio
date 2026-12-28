@@ -19,7 +19,7 @@ in float gid;out vec3 vN,vC;out vec2 vT;flat out float vG;out float vS;void main
 #ifdef NOC
 vC=vec3(1.);
 #else
-vC=color;
+vC=color.rgb;
 #endif
 vT=uv;vG=floor(gid);vS=fract(gid)/.6;vec3 transformed=position;
 #include <beginnormal_vertex>

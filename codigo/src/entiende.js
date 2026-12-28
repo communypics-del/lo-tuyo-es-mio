@@ -1,0 +1,17 @@
+// Entender: limpia la frase, reconoce nombres, piezas, cosas y numeros, y la pasa por una red neuronal chiquita. Todo dentro del aparato
+export const D=1536;
+export const sin=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ ]+/g,' ').replace(/\s+/g,' ').trim();
+const PER={bruna:/\bbrun[ao]?\b/,olga:/\bolga\b/,teo:/\bteo\b/,maura:/\bmaura\b/,ciro:/\bciro\b/,vera:/\b(vera|rosario)\b/,nico:/\bnico(las)?\b/,fausto:/\b(don )?(fausto|capitan)\b/,silas:/\b(silas|sila)\b/};
+const PIE={timon:/\btimon(es)?\b/,llave:/\bllave( de arranque)?\b/,ancla:/\banclas?\b/,motor:/\bmotor(es)?\b/,helice:/\belice\b|\bhelices?\b/,bomba:/\bbomba de agua\b/,deposito:/\b(deposito|tanque)\b/,brujula:/\bbrujulas?\b/,cartas:/\b(cartas( de navegacion)?|mapas de navegacion)\b/,radio:/\bradios?\b/};
+const REC={oro:/\b(oro|monedas?|plata|dinero)\b/,wood:/\b(maderas?|lena|troncos?|palos)\b/,stone:/\b(piedras?|rocas?)\b/,iron:/\b(hierros?|metal)\b/,coco:/\bcocos?\b/,carne:/\bcarnes?( asada)?\b/,obs:/\bobsidianas?\b/,azu:/\bazufre\b/};
+const NU={un:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,doce:12,quince:15,veinte:20,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,cien:100};
+// devuelve la frase con huecos y lo que encontro
+export function normal(t){let s=' '+sin(t)+' ';const E={per:[],pie:[],rec:[],num:null,txt:s.trim()};for(const k in PIE)s=s.replace(new RegExp(PIE[k].source,'g'),()=>{if(!E.pie.includes(k))E.pie.push(k);return'PIEZA'});for(const k in PER)s=s.replace(new RegExp(PER[k].source,'g'),()=>{if(!E.per.includes(k))E.per.push(k);return'PERS'});for(const k in REC)s=s.replace(new RegExp(REC[k].source,'g'),()=>{if(!E.rec.includes(k))E.rec.push(k);return'RECURSO'});
+  const m=s.match(/\b(?:me llamo|mi nombre es|llamame) (\S+)/);if(m&&!/PERS/.test(m[1])){E.nombre=m[1];s=s.replace(m[1],'NOMBRE')}s=s.replace(/\b\d+\b/g,q=>{E.num??=+q;return'NUM'});s=s.replace(/\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce|quince|veinte|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|cien)\b/g,q=>{E.num??=NU[q];return'NUM'});E.s=s.replace(/\s+/g,' ').trim();
+  // el orden de las piezas en la frase importa en un trueque
+  E.pie.sort((a,b)=>E.txt.search(PIE[a])-E.txt.search(PIE[b]));return E}
+const h=s=>{let x=2166136261;for(let i=0;i<s.length;i++)x=Math.imul(x^s.charCodeAt(i),16777619);return((x^x>>>15)>>>0)%D};
+export function rasgos(s){const M=new Map(),p=(k,w)=>{const i=h(k);M.set(i,(M.get(i)||0)+w)};const W=s.split(' ');W.forEach((w,i)=>{p('w'+w,1.3);if(i)p('b'+W[i-1]+' '+w,1);if(!/^[A-Z]+$/.test(w)){const q='<'+w+'>';for(let j=0;j+3<=q.length;j++)p('3'+q.slice(j,j+3),.45);for(let j=0;j+4<=q.length;j++)p('4'+q.slice(j,j+4),.45)}});p('i'+W[0],.7);p('f'+W[W.length-1],.5);if(W.length===1)p('solo',.8);let n=0;for(const v of M.values())n+=v*v;n=Math.sqrt(n);return[...M].map(([i,v])=>[i,v/n*2.2])}
+let R=null;const de=([m,b])=>{const s=atob(b),a=new Float32Array(s.length);for(let i=0;i<s.length;i++)a[i]=((s.charCodeAt(i)<<24)>>24)*m;return a};
+export const carga=j=>R={...j,A:de(j.A),B:de(j.B)};
+export function entiende(t){const E=normal(t),{K,H,A,B,b,c}=R,x=rasgos(E.s),n=Float32Array.from(b),o=Float32Array.from(c),C=K.length;for(const[i,v]of x)for(let j=0;j<H;j++)n[j]+=A[i*H+j]*v;for(let j=0;j<H;j++)if(n[j]>0)for(let k=0;k<C;k++)o[k]+=n[j]*B[j*C+k];let m=Math.max(...o),s=0;for(let k=0;k<C;k++)s+=o[k]=Math.exp(o[k]-m);const L=K.map((k,i)=>[k,o[i]/s]).sort((a,b)=>b[1]-a[1]);E.i=L[0][0];E.p=L[0][1];E.L=L.slice(0,3);return E}

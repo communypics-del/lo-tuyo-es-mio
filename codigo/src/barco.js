@@ -6,7 +6,7 @@ import {clamp,damp} from './util.js';
 import {PIEZAS} from './cosas.js';
 import * as W from './world.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
-export const ETAPAS=[['la quilla',{wood:20}],['el casco',{wood:30,iron:6}],['la cubierta y la cabina',{wood:30,iron:12}]];
+export const ETAPAS=[['la quilla',{wood:60}],['el casco',{wood:90,iron:18}],['la cubierta y la cabina',{wood:80,iron:26}]];
 // donde va cada pieza sobre el casco: x,y,z,giro,tamano
 const SITIO={timon:[0,.42,-.78,0,.8],llave:[.5,.95,-.92,.4,.8],ancla:[.55,.42,3.4,.5,.75],motor:[0,.42,-3.75,0,.62],helice:[0,-.95,-4.65,0,1],bomba:[1.05,.42,.4,.3,.7],deposito:[-1.0,.42,.2,0,.75],brujula:[-.45,1.0,-.92,0,1],cartas:[.8,.42,1.9,1.2,.6],radio:[-.6,2.3,-2.4,0,.9]};
 export class Barco{
@@ -21,8 +21,8 @@ export class Barco{
   pinta(){const S=this.G.S;this.g.visible=!!S.reparto||S.casco>0;this.ca.visible=!!S.reparto&&!this.f;this.h.forEach((m,i)=>m.visible=S.casco===i+1);for(const k in this.pz)this.pz[k].visible=S.puesto.includes(k)&&S.casco>2;let n=0;for(const m of this.ch){m.visible=S.carga.includes(m.k);if(m.visible){m.position.set((n%3-1)*.5,(S.bed>0?(S.bed>30?.62:.33):0)-.10,n<3?-1.02:-1.78);m.scale.setScalar(.52);n++}}
     if(S.casco&&!this.f&&!this.col){const h=S.casco>2?1.6:.6;this.col=this.G.world.createCollider(RAPIER.ColliderDesc.cuboid(1.6,h,4.4).setTranslation(this.b.x,this.b.y-.9+h,this.b.z))}if(this.f&&this.col){this.G.world.removeCollider(this.col,false);this.col=null}}
   // piezas listas para colocar: las livianas en la mochila, las pesadas con la chata al lado
-  lista(){const S=this.G.S,q=this.G.chataCerca(this.b,17);return S.barco.filter(k=>!S.puesto.includes(k)&&(!S.carga.includes(k)||q))}
-  coloca(){const S=this.G.S,k=this.lista()[0];if(!k)return;S.puesto.push(k);S.carga=S.carga.filter(q=>q!==k);this.pinta();this.G.sfx('build');this.G.xp(30);this.G.toast(PIEZAS[k][0][0].toUpperCase()+PIEZAS[k][0].slice(1)+' en su lugar: '+S.puesto.length+' de 10');this.G.save()}
+  lista(){const S=this.G.S,q=this.G.chataCerca(this.b,17),p=this.G.player.p;return S.barco.filter(k=>{const l=S.loc[k];return l&&(l.t==='mano'||l.t==='brazos'||l.t==='chata'&&q||l.t==='suelo'&&Math.hypot(l.x-p.x,l.z-p.z)<6)})}
+  coloca(){const S=this.G.S,k=this.lista()[0];if(!k)return;S.loc[k]={t:'barco'};this.G.guerra.sinc();this.G.sfx('build');this.G.xp(30);this.G.toast(PIEZAS[k][0][0].toUpperCase()+PIEZAS[k][0].slice(1)+' en su lugar: '+S.puesto.length+' de 10');this.G.save()}
   bota(){this.f=1;this.G.S.flota=1;this.pinta();this.de=this.g.position.clone();this.k=0;this.G.sfx('ola')}
   paso(dt){const G=this.G;if(!this.f||this.sale)return;const m=this.muelle,t=G.T;if(this.k!=null&&this.k<1){this.k=Math.min(1,this.k+dt/5);const e=this.k*this.k*(3-2*this.k);this.g.position.lerpVectors(this.de,m,e)}else{this.g.position.x=m.x;this.g.position.z=m.z}const y=(W.waveH(m.x,m.z,t)*2+W.waveH(m.x,m.z+3,t)+W.waveH(m.x,m.z-3,t))/4;const e=this.k==null?1:clamp(this.k*1.6-.4);this.g.position.y=damp(this.g.position.y,(1-e)*this.b.y+e*(y+.42),6,dt);this.g.rotation.set(Math.sin(t*.8)*.02,0,Math.sin(t*1.1)*.03)}
 }

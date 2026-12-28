@@ -1,12 +1,12 @@
 # Lo tuyo es mío
 
-- El juego compilado está en la raíz del repositorio. Al recompilar sale en `codigo/dist/`: copia ese contenido a la raíz.
+- `dist/` es el juego listo para subir a una web con https (GitHub Pages, por ejemplo). Funciona sin conexión después de abrirlo una vez.
 - `src/` es el código, `tools/models.py` crea los modelos en Blender y `tools/textures.py`, las texturas.
 - Recompilar: `npm install && node build.mjs`
 - Pruebas automáticas: `tools/play.cjs`, `a.cjs`, `b.cjs`, `c.cjs`, `d.cjs`
 
 ## Instalar en el iPad
-1. Activa GitHub Pages en la rama principal, carpeta raíz.
+1. Sube el contenido de `dist/` a una web con https.
 2. Abre la dirección en Safari y espera a ver el título.
 3. Compartir > Añadir a pantalla de inicio.
 4. Abre el icono una vez con Internet. Después ya funciona en modo avión.

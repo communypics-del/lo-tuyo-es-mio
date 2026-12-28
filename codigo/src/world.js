@@ -32,6 +32,12 @@ export const slope=(x,z)=>Math.hypot(at(x+1,z)-at(x-1,z),at(x,z+1)-at(x,z-1))/2;
 export const roadAt=(x,z)=>roadD[Math.round((z+HALF)/STEP)*(N+1)+Math.round((x+HALF)/STEP)]??99;
 let zs=CAMP.z;
 export const spots={};
+// donde puede instalarse cada vecino: cambia en cada partida, siempre lejos del campamento y entre si
+export const SITIOS=[[-285,60,'la costa oeste'],[-300,-70,'el noroeste'],[-150,-290,'el norte, detrás de la selva'],[10,-335,'el borde del acantilado'],[180,-240,'el noreste, detrás de las ruinas'],[300,-95,'la costa este'],[265,120,'el sur del desierto'],[170,225,'el sureste'],[-215,215,'el suroeste'],[45,-190,'el valle del norte'],[70,55,'el llano del centro']];
+let SEM=1,EVITA=[];export const semilla=(n,ev=[])=>{SEM=n;EVITA=ev};
+function casas(flat){const r=rng(SEM),T=SITIOS.map(q=>[r(),q]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]),L=spots.casas=[];const nr=(q,x,z,d)=>Math.hypot(q.x-x,q.z-z)<d;
+  for(const paso of[1,.8,.55])for(const[ax,az,t]of T){if(L.length>=8||L.some(q=>q.t===t))continue;let b=null,m=1e9;const f=r()*6.28;for(let k=0;k<520;k++){const R=Math.sqrt(k)*2.6,a=k*2.4+f,x=Math.round((ax+Math.cos(a)*R)/2.5)*2.5+1.25,z=Math.round((az+Math.sin(a)*R)/2.5)*2.5+1.25,h=at(x,z);if(h<2.6||h>46||roadAt(x,z)<20*paso||nr(CAMP,x,z,150*paso)||nr(spots.solar,x,z,120*paso)||nr(spots.silas,x,z,105*paso)||nr(spots.mina,x,z,45)||enZona('volcan',x,z)>-.25||enZona('ruinas',x,z)>-.5||enZona('pantano',x,z)>0||L.some(q=>nr(q,x,z,105*paso))||EVITA.some(q=>nr(q,x,z,34)))continue;
+      let lo=h,hi=h;for(let i=0;i<12;i++)for(const d of[6,12]){const y=at(x+Math.cos(i*.524)*d,z+Math.sin(i*.524)*d);lo=Math.min(lo,y);hi=Math.max(hi,y)}if(lo<1.6)continue;const n=(hi-lo)*3+R*.05+Math.max(0,roadAt(x,z)-60)*.03+r()*2;if(n<m){m=n;b={x,z,y:(lo+hi+h*2)/4,t}}}if(b){L.push(b);flat(b.x,b.z,13.5,22,b.y)}}}
 const near2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 let TG,hfA,hfC,WL;
 export function buildTerrain(scene,world){
@@ -51,6 +57,7 @@ export function buildTerrain(scene,world){
   // solar para la casa del jugador y playa de Silas
   spots.solar=new THREE.Vector3(CAMP.x-35,0,CAMP.z-7);spots.solar.y=Math.max(1.8,at(spots.solar.x,spots.solar.z));flat(spots.solar.x,spots.solar.z,10,17,spots.solar.y);
   {const a=Math.PI/2-.46,px=q=>Math.cos(a)*q,pz=q=>Math.sin(a)*q;let r=390;while(at(px(r),pz(r))<1.5)r-=.5;r-=16;spots.silas=new THREE.Vector3(px(r),0,pz(r));spots.silas.y=Math.max(1.9,at(px(r),pz(r)));flat(px(r),pz(r),9,16,spots.silas.y)}
+  casas(flat);
   paint(new THREE.CatmullRomCurve3([P[0],new THREE.Vector3(9,0,CAMP.z-14),new THREE.Vector3(18,0,CAMP.z-4),new THREE.Vector3(30,0,CAMP.z-3)]),50,false,2);
   const geo=new THREE.PlaneGeometry(SIZE,SIZE,N,N).rotateX(-Math.PI/2),pos=geo.attributes.position;for(let i=0;i<pos.count;i++)pos.setY(i,H[i]);
   // PlaneGeometry divide cada celda por la diagonal b-c, igual que at()
@@ -144,9 +151,9 @@ export function buildSky(scene,sea,R){
     const an=(h-6)/12.9*Math.PI;S.set(Math.cos(an)*.85,Math.sin(an),.5).normalize();const ma=((h+24-19.4)%24)/11*Math.PI;M.set(-Math.cos(ma)*.8,Math.max(.16,Math.sin(ma)),.62).normalize();
     this.night=1-smooth(5,6.4,h)+smooth(18.9,20.3,h);SKYU.uNight.value=smooth(.25,1,this.night);
     const T=trans(400,S.y),day=smooth(-.035,.03,S.y),moon=smooth(.55,1,this.night)*.42;if(h>5.2&&h<19.35)L.copy(S);else L.copy(M);
-    const K=SKYU.uKey.value;if(h>5.2&&h<19.35)K.setRGB(T[0],T[1],T[2]).multiplyScalar(SUNI*day);else K.setRGB(.52,.68,1).multiplyScalar(moon);
+    const K=SKYU.uKey.value;if(h>5.2&&h<19.35)K.setRGB(T[0],T[1],T[2]).multiplyScalar(SUNI*day);else K.setRGB(.56,.70,1).multiplyScalar(moon*2.1);
     sun.color.copy(K);sun.intensity=1;K.multiplyScalar(.46);const l=tmp.copy(L);if(l.y<.13){l.y=.13;l.normalize()}
-    skyJS(new THREE.Vector3(0,1,0),S,z);skyJS(new THREE.Vector3(-S.x,.12,-S.z).normalize(),S,hz);const nq=SKYU.uNight.value;z.r+=.012*nq;z.g+=.020*nq;z.b+=.05*nq;hz.r+=.022*nq;hz.g+=.032*nq;hz.b+=.07*nq;SKYU.uAmb.value.copy(z).lerp(hz,.55).multiplyScalar(1.1);
+    skyJS(new THREE.Vector3(0,1,0),S,z);skyJS(new THREE.Vector3(-S.x,.12,-S.z).normalize(),S,hz);const nq=SKYU.uNight.value;z.r+=.030*nq;z.g+=.046*nq;z.b+=.092*nq;hz.r+=.048*nq;hz.g+=.068*nq;hz.b+=.125*nq;SKYU.uAmb.value.copy(z).lerp(hz,.55).multiplyScalar(1.1);
     this.ex=lerp(lerp(.79,1.3,1-smooth(.05,.42,S.y)),2.5,this.night);
     snap.set(Math.round(center.x/2)*2,Math.round(center.y/2)*2,Math.round(center.z/2)*2);sun.target.position.copy(snap);sun.position.copy(snap).addScaledVector(l,120);
     hemi.color.copy(z).lerp(hz,.4);hemi.intensity=.55;scene.fog.color.copy(hz);fx.dome.position.copy(cam);sea.u.uC.value.set(cam.x,cam.z);
@@ -160,7 +167,7 @@ export const mtx=(x,y,z,ry,s,rx=0,rz=0)=>new THREE.Matrix4().compose(new THREE.V
 export function buildNature(scene,world,cut,foto){
   const R=rng(11),L={palm_a:[],palm_b:[],palm_c:[],cactus:[],pine_a:[],pine_b:[],tree_a:[],tree_b:[]},taken=[];
   const free=(x,z,d)=>{for(const t of taken)if((t[0]-x)**2+(t[1]-z)**2<(d+t[2])**2)return false;return true};
-  const D=spots.dock,Wk=spots.wreck;taken.push([CAMP.x,CAMP.z,13],[D.x,D.z,8],[Wk.x,Wk.z,17],[30,CAMP.z-3,8],[spots.solar.x,spots.solar.z,12],[spots.mina.x,spots.mina.z,13],[spots.minaP.x,spots.minaP.z,12],[spots.cima.x,spots.cima.z,19],[spots.silas.x,spots.silas.z,15],[ZONAS.ruinas[1],ZONAS.ruinas[2],15],[ZONAS.islote[1],ZONAS.islote[2],5]);
+  const D=spots.dock,Wk=spots.wreck;taken.push([CAMP.x,CAMP.z,13],[D.x,D.z,8],[Wk.x,Wk.z,17],[30,CAMP.z-3,8],[spots.solar.x,spots.solar.z,12],[spots.mina.x,spots.mina.z,13],[spots.minaP.x,spots.minaP.z,12],[spots.cima.x,spots.cima.z,19],[spots.silas.x,spots.silas.z,15],...spots.casas.map(q=>[q.x,q.z,14]),[ZONAS.ruinas[1],ZONAS.ruinas[2],15],[ZONAS.islote[1],ZONAS.islote[2],5]);
   const put=(k,x,z,s,r)=>{const y=at(x,z)-.1,ry=R()*6.28,m=mtx(x,y,z,ry,s);const id=trees.length;trees.push({id,k,i:L[k].length,x,y,z,s,ry,r,m,hp:3,alive:true});L[k].push(m);taken.push([x,z,1.1])};
   for(const[x,z,k]of[[-9,-13,'palm_a'],[-14,-9,'palm_c'],[10,-19,'palm_b'],[15,-12,'palm_a'],[-19,-3,'palm_b'],[23,8,'palm_c'],[-24,5,'palm_a'],[-4,-18,'palm_c'],[21,-14,'palm_b']]){const X=CAMP.x+x,Z=CAMP.z+z;if(roadAt(X,Z)>3)put(k,X,Z,.9+R()*.25,.24)}
   for(let n=0;n<20000&&trees.length<1500;n++){const x=(R()-.5)*750,z=(R()-.5)*750,h=at(x,z);if(h<1.3||slope(x,z)>.62||roadAt(x,z)<6||!free(x,z,1.6))continue;const f=fbm(x*.02+3,z*.02,3);

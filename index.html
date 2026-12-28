@@ -9,10 +9,13 @@
 <canvas id="c"></canvas>
 <div id="hud" hidden>
   <div id="lvl"><b id="lv">Nv. 1</b><i><u id="xp"></u></i></div>
-  <div id="vida" role="img" aria-label="Vida"><u></u></div>
+  <div id="vida" role="img" aria-label="Vida"><u></u></div><button id="bcura" hidden aria-label="Curarte"><img alt=""><b></b></button>
+  <div id="ruido" hidden><small></small><i><u></u></i></div>
   <div id="obj"><span id="objt"></span><small id="objd"></small></div>
   <div id="map"><canvas id="mm" width="84" height="84"></canvas><span id="clock"></span><span id="zs" hidden>Zona segura</span></div>
   <button id="bmenu" aria-label="Menú"><svg viewBox="0 0 16 16"><path d="M2 3h12v2H2zM2 7h12v2H2zM2 11h12v2H2z"/></svg></button>
+  <button id="bcua" aria-label="Cuaderno"><svg viewBox="0 0 16 16"><path d="M3 1h10v14H3zM5 4v1h6V4zM5 7v1h6V7zM5 10v1h4v-1z" fill-rule="evenodd"/></svg><i hidden></i></button>
+  <button id="bluz" hidden aria-label="Antorcha"><svg viewBox="0 0 16 16"><path d="M8 0c3 3 3 5 2 7H6C5 5 7 4 8 0zM6 8h4l-1 8H7z"/></svg></button>
   <div id="inv"></div>
   <div id="mark"><i></i><b></b></div>
   <div id="joy"><i></i></div>
@@ -25,11 +28,12 @@
   <div id="build" hidden><p id="bmsg"></p><div class="t1"><nav id="bg"></nav><nav id="bm"></nav><button id="bx">Cerrar</button></div><div id="bl"></div></div>
   <div id="toast" role="status"></div>
 </div>
-<section id="title" hidden><h1>Lo tuyo es mío</h1><p>Diez náufragos. Una isla. Nadie quiere obedecer.</p><div class="row"><button id="tgo" class="big">Jugar</button><button id="tnew" class="ghost" hidden>Partida nueva</button></div></section>
+<section id="title" hidden><h1>Lo tuyo es mío</h1><p>Diez náufragos, diez piezas de un barco y una isla para esconderlas.</p><div class="row"><button id="tgo" class="big">Jugar</button><button id="tnew" class="ghost" hidden>Partida nueva</button></div></section>
 <section id="create" hidden><nav id="tabs"></nav><div id="opts"></div><div class="foot2"><button id="crand" class="ghost">Al azar</button><button id="cok" class="big">Listo</button></div></section>
 <section id="card" hidden><div><h2></h2><p></p><input id="cname" maxlength="16" autocomplete="off" hidden><div class="row"></div></div></section>
 <div id="cap" hidden><i></i><p><b></b><span></span></p><button id="skip">Saltar</button></div>
-<section id="talk" hidden><div><b></b><p></p><div class="ops"></div></div></section>
+<section id="talk" hidden><div><b></b><p></p><form id="tin" hidden><input id="tq" type="text" maxlength="140" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" aria-label="Escribe lo que quieres decir"><button type="submit">Decir</button></form><div class="ops"></div></div></section>
+<section id="mapa" hidden><canvas id="mg"></canvas><div class="mb"><span id="mtx"></span><button id="mgo" hidden>Seguir</button><button id="mdel" hidden>Borrar</button><span id="mcol" hidden></span></div><div class="mz"><button id="mmas" aria-label="Acercar">+</button><button id="mmen" aria-label="Alejar">−</button><button id="myo">Yo</button></div><button id="mx">Cerrar</button></section>
 <section id="box" hidden><div><h2>Baúl</h2><div class="filas"></div><div class="row"><button id="bend" class="big">Cerrar</button><button id="ball" class="ghost">Guardar todo</button></div></div></section>
 <div id="fade"></div>
 <div id="load"><h1>Lo tuyo es mío</h1><p id="lmsg">Preparando la isla…</p></div>
