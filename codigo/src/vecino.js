@@ -1,4 +1,5 @@
 // Silas: primer vecino. Rutina, memoria, mentiras, robos, trampas y conversacion.
+import {funde} from './funde.js';
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import {Character,DEFAULT} from './character.js';
@@ -111,7 +112,7 @@ export class Silas extends Ladron{
     if(this.s.preso){const o=G.obra.L.find(q=>q.id===this.s.preso);if(o)this.atrapa(o,true);else this.s.preso=0}}
   // su rancho en la playa
   cho(){const{scene,world}=this.G,h=this.casa,g=new THREE.Group();const yo=Math.atan2(-h.x,-h.z)+Math.PI;g.position.copy(h);g.rotation.y=this.ry=yo;scene.add(g);const a=(n,x,y,z,r=0,s=1)=>{const m=make(n);m.position.set(x,y,z);m.rotation.y=r;m.scale.setScalar(s);g.add(m);return m},c=CEL/2,P=Math.PI/2;g.updateMatrixWorld(true);
-    const f=.35;for(const x of[-c,c]){a('p_piso0',x,f,-3);a('p_pared0',x,f,-3-c);a('p_tejado0',x,f+2.55,-3,0)}a('p_pared0',-CEL,f,-3,P);a('p_ventana0',CEL,f,-3,P);a('p_cama',-1.6,f,-3.2);a('p_antorcha',2.9,0,-1);a('p_mesa',1.4,f,-3.6);this.baul=g.localToWorld(V(.1,f,-3.7));a('chest',.1,f,-3.7);a('campfire',0,0,2.6);a('log',-1.7,0,2.8,1.4);a('log',.4,0,4.4,.1);a('rowboat',-5.5,.05,3.5,.8);a('barrel',3.3,0,-3.4);a('crate',3.4,0,-2.4,.4);a('p_antorcha',-3,0,-1);for(const x of[-c,c])a('p_techo0',x,f+.02,-3+CEL,0).visible=false;
+    const f=.35;for(const x of[-c,c]){a('p_piso0',x,f,-3);a('p_pared0',x,f,-3-c);a('p_tejado0',x,f+2.55,-3,0)}a('p_pared0',-CEL,f,-3,P);a('p_ventana0',CEL,f,-3,P);a('p_cama',-1.6,f,-3.2);a('p_antorcha',2.9,0,-1);a('p_mesa',1.4,f,-3.6);this.baul=g.localToWorld(V(.1,f,-3.7));a('chest',.1,f,-3.7);a('campfire',0,0,2.6);a('log',-1.7,0,2.8,1.4);a('log',.4,0,4.4,.1);a('rowboat',-5.5,.05,3.5,.8);a('barrel',3.3,0,-3.4);a('crate',3.4,0,-2.4,.4);a('p_antorcha',-3,0,-1);for(const x of[-c,c])a('p_techo0',x,f+.02,-3+CEL,0).visible=false;funde(g,[...g.children]);this.gch=g;
     const cu=(hx,hy,hz,x,y,z)=>{const v=g.localToWorld(V(x,y,z));world.createCollider(RAPIER.ColliderDesc.cuboid(hx,hy,hz).setTranslation(v.x,v.y,v.z).setRotation({x:0,y:Math.sin(yo/2),z:0,w:Math.cos(yo/2)}))};cu(CEL,.5,c,0,f-.5,-3);cu(CEL,1.2,.1,0,f+1.2,-3-c);cu(.1,1.2,c,-CEL,f+1.2,-3);cu(.1,1.2,c,CEL,f+1.2,-3);cu(CEL,.06,1.4,0,f+3.17,-3);cu(.45,.35,.28,.1,f+.35,-3.7);cu(.5,.26,.95,-1.6,f+.26,-3.2);cu(.4,.4,1.6,-5.5,.4,3.5);
     this.fuego=g.localToWorld(V(0,0,2.6));this.sit=[[0,1.1],[2,3.4],[-3.6,1],[1.4,-1]].map(([x,z])=>g.localToWorld(V(x,0,z)));this.cam=g.localToWorld(V(-.6,f,-2.4));let m=0;const o=V(this.casa.x,0,this.casa.z).normalize();while(W.at(h.x+o.x*m,h.z+o.z*m)>.35&&m<60)m+=.5;this.orilla=V(h.x+o.x*m,0,h.z+o.z*m);this.rad=o}
   suelo(x,z){let y=this.G.obra.altoSuelo(x,z,this.p.y);const q=this.casa;if(near(q,x,z)<7){const v=V(x-q.x,0,z-q.z).applyAxisAngle(V(0,1,0),-this.ry);if(Math.abs(v.x)<CEL&&v.z<-3+CEL/2&&v.z>-3-CEL/2)y=Math.max(y,q.y+.35)}return y}

@@ -1,4 +1,5 @@
 // La primera parte: diez personas levantan un pueblo. Cada cuadrilla tala, carga y martilla lo suyo; tu te sumas donde quieras
+import {funde} from './funde.js';
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import {make} from './assets.js';
@@ -25,7 +26,7 @@ export class Aldea{
   obraDe(v){const k=this.viva&&this.de(v.q?v:this.G.gen.find(q=>q.aj));return k?OBRAS[k].n:null}
   sitio(k){return k==='muelle'?this.G.dockPt():this.o[k]}
   mas(k,n){const p=this.S.ald.p;if(p[k]>=1)return;p[k]=Math.min(1,p[k]+n);if(p[k]>.995)p[k]=1;if(k==='muelle')while(this.S.dock<Math.floor(p[k]*5+.001))this.G.tramo();if(p[k]===1){this.G.sfx('level');this.G.toast('¡Terminan '+OBRAS[k].n+'!');this.G.xp(20)}this.pinta();if(K.every(k=>p[k]>=1)&&this.S.ald.e===1){this.S.ald.e=2;setTimeout(()=>this.G.toast('El pueblo está en pie. Todos se juntan en la hoguera.'),2600)}}
-  pinta(){const S=this.S,p=S.ald.p,e=S.ald.e;for(const k of K){const o=this.o[k];if(!o.m)continue;const n=e===3?Math.ceil(o.m.length*.72):Math.ceil(p[k]*o.m.length-.001);for(let i=0;i<o.m.length;i++){const v=i<n;o.m[i].visible=v;if(v&&i>=o.c)this.fis(o,o.m[i],o.pz[i][0])}o.c=Math.max(o.c,n)}}
+  pinta(){const S=this.S,p=S.ald.p,e=S.ald.e;for(const k of K){const o=this.o[k];if(!o.m)continue;const n=e===3?Math.ceil(o.m.length*.72):Math.ceil(p[k]*o.m.length-.001);if(o.n===n)continue;o.n=n;o.f?.deshace();for(let i=0;i<o.m.length;i++){const v=i<n;o.m[i].visible=v;if(v&&i>=o.c)this.fis(o,o.m[i],o.pz[i][0])}o.c=Math.max(o.c,n);o.f=n?funde(o.g,o.m.slice(0,n)):null}}
   fis(o,m,n){const w=this.G.world,q=new THREE.Quaternion(),v=new THREE.Vector3(),C=(hx,hy,hz,x,y,z)=>{m.updateWorldMatrix(true,false);v.set(x,y,z).applyMatrix4(m.matrixWorld);m.getWorldQuaternion(q);w.createCollider(RAPIER.ColliderDesc.cuboid(hx,hy,hz).setTranslation(v.x,v.y,v.z).setRotation({x:q.x,y:q.y,z:q.z,w:q.w}))},h=A/2;if(n.startsWith('p_piso'))C(c,.5,c,0,-.5,0);else if(/p_(pared|ventana)/.test(n))C(c,h,.1,0,h,0);else if(n.startsWith('p_puerta')){for(const s of[-1,1])C((c-.58)/2,h,.1,s*(c+.58)/2,h,0)}else if(n.startsWith('p_techo'))C(c,.08,c,0,-.08,0);else if(n==='p_fogon'||n==='p_mesa'||n==='barrel'||n==='crate')C(.45,.4,.45,0,.4,0)}
   suelo(x,z,y){let h=-99;for(const k of K){const o=this.o[k];if(!o.m||near(o,x,z)>o.r)continue;for(let i=0;i<o.c;i++){const n=o.pz[i][0];if(!n.startsWith('p_piso'))continue;const m=o.m[i].matrixWorld.elements,dx=x-m[12],dz=z-m[14],s=Math.sin(o.a),q=Math.cos(o.a);if(Math.abs(dx*q-dz*s)<c&&Math.abs(dx*s+dz*q)<c&&m[13]<y+1.2)h=Math.max(h,m[13])}}return h}
   // el siguiente paso de cada quien: buscar, traer, martillar
