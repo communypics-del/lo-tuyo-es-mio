@@ -1,0 +1,19 @@
+// partida nueva entera: sigue el objetivo que pide el juego y usa el boton de accion, hasta el final. En pantalla de celular acostado
+const {abrir,T}=require('./lib.cjs');(async()=>{const p=await abrir({look:null,intro:0,reparto:0},{w:844,h:390,touch:1});const t0=Date.now();p.on("crash",()=>console.log("crash"));await p.waitForTimeout(900);
+ await p.evaluate(()=>{document.querySelector('#cok').click()});await p.waitForTimeout(1700);await p.evaluate(()=>document.querySelector('#skip').click());
+ // atiende tarjetas, charlas y escenas hasta volver a jugar
+ const sigue=async()=>{for(let i=0;i<260;i++){const s=await p.evaluate(()=>{const v=q=>{const e=document.querySelector(q);return e&&!e.hidden};if(v('#card')){document.querySelector('#card button').click();return 1}if(v('#talk')){const b=[...document.querySelectorAll('#talk button')];b[0]?.click();return 1}if(v('#cap')){document.querySelector('#skip')?.click()}for(let i=0;i<5;i++)__g.frame(1/30,false);return __g.state==='play'&&!__g.busy&&!v('#cap')?0:1});if(!s)return;await p.waitForTimeout(25)}throw Error('se traba en '+await p.evaluate(()=>__g.state+' '+document.querySelector('#card h2').textContent))};
+ await sigue();let ant='',rep=0,ult=0;const vistos=[];
+ for(let n=0;n<900&&Date.now()-t0<+(process.env.MAX||250)*1000;n++){await sigue();const r=await p.evaluate(()=>{const g=__g,S=g.S,o=g.objective(),P=g.player,ir=(x,z,y)=>P.tp(x,(y??g.at(x,z))+.12,z),paso=s=>{for(let i=0;i<s*30;i++)g.frame(1/30,false)};S.hp=100;if(S.time>19)S.time=8;let h='';
+   const llena=()=>{Object.assign(S.inv,{wood:40,stone:30,iron:24,coco:8,carne:6});if(S.truck)S.bed=60;g.drawInv()};
+   const pon=(t,x,z,yaw)=>{ir(x,z,g.obra.altoSuelo(x,z,9));g.setCam(yaw,.2,4);paso(.2);if(!g.bm)g.abreObra();g.elige(t,0);paso(.1);const no=g.bm?.no;g.do();paso(1.9);return t+(no?' ('+no+')':'')};
+   if(o.t==='Construye tu casa'){llena();const s=g.W.spots.solar,C=2.5,x=(Math.floor(s.x/C)+.5)*C,z=(Math.floor(s.z/C)+.5)*C,c=g.obra.cuenta();if(!c.piso)h=pon('piso',x,z+2.1,0);else if(c.pared<3)h=pon('pared',x,z,[0,Math.PI/2,-Math.PI/2][c.pared]);else if(!c.puerta)h=pon('puerta',x,z,Math.PI);else if(!c.techo)h=pon('tejado',x,z+2.1,0);else if(!c.baul)h=pon('baul',x,z+2.1,0);g.cierraObra()}
+   else if(o.t==='Protege tu casa'||o.t==='Haz un pico'){llena();const s=g.W.spots.solar;const t=o.t==='Haz un pico'?'pico':S.pala?'pozo':'pala';h=pon(t,s.x+9,s.z-6,1);g.cierraObra()}
+   else if(o.p){const q=o.p;if(/muelle|barco|zarp|casco|quilla|cubierta/i.test(o.t))llena();if(S.truck&&/^Recoge|Arma el/.test(o.t)){const a=g.player;g.truck.body.setTranslation({x:q.x+5,y:g.at(q.x+5,q.z+2)+1.3,z:q.z+2},true)}const d=g.dentro;let l=null;for(const[a,b]of[[.9,.3],[-1,.5],[0,1.2],[1.5,-1],[-1.4,-1],[0,-1.6],[2.2,0],[0,2.3],[-2.6,0],[3.4,0],[-3.4,0],[0,3.4],[0,-3.4],[2.5,2.5],[-2.5,-2.5],[2.5,-2.5],[-2.5,2.5]]){ir(q.x+a,q.z+b,d?q.y-1.5:undefined);if(!d)P.p.y=Math.max(P.p.y,q.y-3.5);paso(.25);l=g.do();if(l&&!/^(Acariciar|Dormir|Recoger madera|Recoger piedra)/.test(l)||l&&/perro|Junta/.test(o.t))break}h=l||'NADA';paso(.4)}else if(/^El favor/.test(o.t)){llena();h='junta '+o.d}else{h='sin lugar';paso(1)}
+   return{t:o.t,d:o.d,h,st:g.state,n:S.puesto?.length}});
+  const k=r.t+'|'+r.h;if(r.t!==ant){console.log(((Date.now()-t0)/1000|0)+'s',r.t,'·',r.h);ant=r.t;rep=0;vistos.push(r.t)}else if(++rep>30){console.log('ATASCO',JSON.stringify(r));break}
+  if(r.t==='Zarpar'){console.log('LLEGA AL FINAL');break}
+  if(/^Consigue |^El favor|^Busca |Recorre|Silas esconde/.test(r.t)&&rep>2){// las piezas: paga su precio, como hace el juego
+   await p.evaluate(()=>{const g=__g;g.S.inv.oro=60;for(const v of g.gen)if(!v.aj&&!v.s.llevo){v.s.da=1;break}if(/Silas/.test(g.objective().t))g.silas.toma()})}
+ }
+ console.log('objetivos',vistos.length);await p.foto('P_fin');await p.fin()})().catch(e=>{console.log('FALLA',e.message.slice(0,400));process.exit(1)});

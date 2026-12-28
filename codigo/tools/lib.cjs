@@ -1,4 +1,3 @@
-// carpeta de salida de las pruebas: /tmp/isla (crearla antes)
 // arranque comun de las pruebas: abre dist/ en un navegador sin ventana, con una partida ya empezada
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 exports.T=process.env.T||'/tmp/isla/';

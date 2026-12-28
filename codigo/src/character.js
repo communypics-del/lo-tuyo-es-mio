@@ -1,4 +1,4 @@
-export {SKIN,HAIR,CLOTH,EYES,LISTS,DEFAULT,OUTFITS,womanBody,randomLook} from './listas.js';
+export {SKIN,HAIR,CLOTH,EYES,LISTS,DEFAULT,OUTFITS,womanBody,randomLook,CUERPO,cuerpoDe} from './listas.js';
 export {Persona as Character} from './persona.js';
 import * as THREE from 'three';
 import RAW from './data/perro.bin';

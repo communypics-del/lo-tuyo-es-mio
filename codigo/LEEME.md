@@ -46,3 +46,4 @@ Three.js (MIT), Rapier (Apache 2.0), letras Jersey 15 y Figtree (OFL).
 - `src/clima.js`, `src/fauna.js`, `src/volcan.js`: clima, animales y volcán.
 - `src/escenas.js`: la salida en barco. Seis finales: `diez`, `casi`, `pareja`, `solo`, `rey`, `quedas`.
 - Pruebas: `tools/par.sh f1 fauna bichos clima zonas campo trato noches muerte barco final:diez` y `tools/par.sh f2 guardar alta alta2 manejo`, de a cuatro.
+- Pantallas, armas y partida entera: `tools/par.sh g1 ipad acostado parado tablet`, `tools/par.sh g2 armas mano lanza arco`, `g2 lanzah segura perro revisar`, `g2 traer` y `node tools/g3.cjs` (sigue los objetivos hasta zarpar).
