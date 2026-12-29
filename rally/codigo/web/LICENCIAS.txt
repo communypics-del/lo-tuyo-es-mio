@@ -36,3 +36,18 @@ Respuestas de escape (escapes.bin): de engine-sim, Copyright 2022 AngeTheGreat (
 MIT es el mismo que figura arriba: se permite usar, copiar y modificar sin garantia, conservando este aviso.
 
 Tramos de Mónaco, España, Finlandia y México: caminos (c) colaboradores de OpenStreetMap, licencia ODbL (openstreetmap.org/copyright), tomados de Overture Maps (overturemaps.org). Alturas: Terrain Tiles (Mapzen / AWS Open Data).
+
+MODELOS DE AUTOS
+Las carrocerias parten de modelos hechos por otras personas y fueron modificadas (medidas, piezas, pintura, ruedas, interior y accesorios
+propios, sin marcas). Los nombres de los autos en el juego son inventados y no hay relacion con ningun fabricante.
+- Chamame y Nandu 34: LePoint_BAT (sketchfab.com/LePointBAT), CC BY 4.0, a traves de github.com/toni-santos/sgi-2023.
+- Torcaza: "Mazda RX-7" de LePoint_BAT (sketchfab.com/3d-models/mazda-rx-7-27c2c828e9ca4ca3a408018007a10db8), CC BY 4.0.
+- Vinchuca: "FREE 1975 Porsche 911 (930) Turbo" de Karol Miklas (sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e), CC BY 4.0.
+- Benteveo: "Subaru BRZ Varis" de Socksthecat (sketchfab.com/3d-models/subaru-brz-varis-8fecd93279644ada9111c5bfa2226327), CC BY 4.0, a traves de Stuntrally (CryHam).
+- Hornero, Calandria, Tijereta y Carancho: "Hyundai i20" de ANDREO12 (sketchfab.com/3d-models/hyundai-i20-c1f8bb74d4ef4ec9aa56a6ad159476c3), CC BY 4.0, a traves de Stuntrally (CryHam).
+- Tero y Huron: modelo de Neubi (blendswap.com/blends/view/15406), CC BY-SA, a traves de Stuntrally. Las versiones modificadas (tero.auto, huron.auto) se comparten con la misma licencia.
+- Yaguar: modelo TC6 de Ny, del juego VDrift (vdrift.net, github.com/VDrift), GPL. La version modificada se comparte con la misma licencia.
+- Centella: sc-murasama-nsx de Speed Dreams, (c) 2000 ViPeR, 2002 Jean-Christophe Durieu, 2006 Andrew Sumner, 2009 Jean-Philippe Meuret, 2009-2013 Eckhard M. Jaeger, 2012-2013 W-E-C.
+- Vinchuca K: sc-boxer-96 de Speed Dreams, (c) 2002 Eric Espie, Jean-Christophe Durieu, 2005 Olaf Sassnick, 2005-2007 Bernhard Wymann, 2009 Jean-Philippe Meuret, 2011 W.E.C, 2011-2012 Eckhard M. Jaeger.
+  Estos dos: Copyleft, obra libre: se puede redistribuir y modificar segun la Licencia Arte Libre (artlibre.org). Las versiones modificadas siguen con esa licencia.
+CC BY 4.0: creativecommons.org/licenses/by/4.0 - CC BY-SA: creativecommons.org/licenses/by-sa/4.0 - GPL: gnu.org/licenses
