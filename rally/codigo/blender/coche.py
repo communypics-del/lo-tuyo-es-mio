@@ -206,14 +206,17 @@ for yw,ro in((EJ[0],RC),(EJ[1],RC*1.02)):
         # ensanche remachado: se pone y se saca
         kit=F.get('kit',.065)*K
         def ens():
-            L=[]
-            for i in range(33):
-                a=math.radians(-18+216*i/32);co,si=math.cos(a),math.sin(a);q=.35+.65*math.sin(PI*i/32)**.5;g=lambda r,dx:(s*(xlado(yw+r*co,R+r*si)+dx*q),yw+r*co,R+r*si);L.append([g(ro+.115*K,.001),g(ro+.095*K,.012),g(ro+.05*K,kit*.75),g(ro+.012*K,kit),g(ro-.012*K,kit),g(ro-.012*K,kit-.02),g(ro-.004,.0)])
+            # arco liso: la base sigue la piel pero alisada, asi no copia sus quiebres
+            n=48;A=[math.radians(-14+208*i/n) for i in range(n+1)];pt=lambda r,a:(yw+r*math.cos(a),R+r*math.sin(a));xl=lambda r,a:min(W+.03,max(W-.16*K,xlado(*pt(r,a))))
+            bo=np.array([xl(ro+.105*K,a) for a in A]);ba=np.array([max(xl(ro+q*K,a) for q in(.0,.03,.06,.09)) for a in A])
+            def liso(v,w):v=np.pad(v,w,mode='edge');v=np.array([v[i:i+2*w+1].max() for i in range(len(v)-2*w)]) if w>3 else v[w:-w];h=np.hanning(2*w+3)[1:-1];return np.convolve(np.pad(v,w,mode='edge'),h/h.sum(),'valid')
+            ba=liso(ba,5);L=[]
+            for i,a in enumerate(A):
+                t=i/n;q=.30+.70*min(1,math.sin(PI*t)*1.9)**.7;e=ba[i]+kit*q;bx=min(bo[i],ba[i]);g=lambda r,x:(s*x,*pt(ro+r*K,a))
+                L.append([g(.108,bx-.012),g(.088,mix(bx,e,.22)),g(.066,mix(ba[i],e,.55)),g(.042,mix(ba[i],e,.84)),g(.018,mix(ba[i],e,.97)),g(.0,e),g(-.012,e-.004),g(-.014,e-.016),g(-.004,ba[i]-.04)])
             loft('ens',L,'pintura',cerrada=False,tapas=False)
-            for i in range(3,30,3):
-                a=math.radians(-18+216*i/32);r=ro+.082*K;torno('rem',[(.007,0),(.006,.007),(0,.009)],'metal',(s*(xlado(yw+r*math.cos(a),R+r*math.sin(a))+.022*K),yw+r*math.cos(a),R+r*math.sin(a)),'x',6)
         pz(25,ens)
-n_,m_=14,40;xp=W-.22*K;nuevo('piso',[(-xp+2*xp*i/n_,y0+.09+(y1-y0-.2)*j/m_,.166*K) for j in range(m_+1) for i in range(n_+1)],[(j*(n_+1)+i,(j+1)*(n_+1)+i,(j+1)*(n_+1)+i+1,j*(n_+1)+i+1) for j in range(m_) for i in range(n_)],'plastico')
+n_,m_=14,40;xp=W-.22*K;nuevo('piso',[(-xp+2*xp*i/n_,y0+.36*K+(y1-y0-.70*K)*j/m_,.180*K) for j in range(m_+1) for i in range(n_+1)],[(j*(n_+1)+i,(j+1)*(n_+1)+i,(j+1)*(n_+1)+i+1,j*(n_+1)+i+1) for j in range(m_) for i in range(n_)],'plastico')
 pz(5,lambda:None)
 # ---------- frente
 NEG=[]     # zonas negras que pinta el juego: [lugar, poligono, tipo]
@@ -243,6 +246,10 @@ for s in(-1,1):
         h,no=pega('f',x,lz);
         # huevo de faro montado sobre el guardabarro
         y=h.y-.01;optica((x,y+.045*K,lz+.012),lr,'pintura',.06);loft('huevo',[[(x+lr*1.13*q*math.cos(a),y+.045*K-dy,lz+.012+zz+lr*1.13*q*math.sin(a)) for a in[2*PI*i/24 for i in range(24)]] for dy,q,zz in((.02,1,0),(.10*K,1.0,.006),(.22*K,.92,.02*K),(.36*K,.70,.045*K))],'pintura',tapas=False)
+    elif tl=='ojo':
+        # faro redondo metido en la trompa, con aro cromado
+        ym=max(pega('f',x+dx,lz+dz)[0].y for dx,dz in((0,0),(-s*lr*.95,0),(0,-lr*.95),(0,lr*.9)));y=ym+.012;optica((x,y,lz),lr,'cromo',.028)
+        loft('vaso',[[(x+lr*1.12*q*math.cos(a),y-dy,lz+lr*1.12*q*math.sin(a)) for a in[2*PI*i/28 for i in range(28)]] for dy,q in((.022,1),(.05,1.01),(.14,.99))],'pintura',tapas=False);torno('fondo',[(-.027,0),(-.026,lr*.6),(-.012,lr*1.0)],'reflector',(x,y,lz),'y',30)
     elif tl=='bajo':
         Q=suave([(x-s*lr*1.5,lz-lr*.35),(x+s*lr*1.2,lz-lr*.30),(x+s*lr*1.2,lz+lr*.42),(x-s*lr*1.5,lz+lr*.38)],.22);faro(Q,s,[(x-s*lr*.75,lz+.002,lr*.33),(x+s*lr*.35,lz+.004,lr*.33)])
     elif tl=='gota':
@@ -274,6 +281,18 @@ if IMP is not None:
             x,z,r=x*K*s,z*K,r*K;h,no=pega('f',x,z)
             if h is None:continue
             y=h.y-.032*K;torno('aroluz',[(-.02,r*.96),(.0,r*.98),(.004,r*1.1),(-.02,r*1.16)],'cromo',(x,y,z),'y',22);torno('cuenco',[(-.05*K,.01),(-.035*K,r*.6),(-.004,r*.97)],'reflector',(x,y,z),'y',22);torno('bulbo',[(-.045*K,0),(-.02*K,r*.42),(-.012*K,0)],'foco',(x,y,z),'y',12)
+if F.get('cromos'):
+    def par_(d,n,z0):
+        a=len(OBJ);w=W*.90;sg=1 if d=='f' else -1;L=[]
+        for i in range(25):
+            x=-w+2*w*i/24;h,no=pega(d,x*.98,z0);y=(h.y if h is not None else (y1 if d=='f' else y0))+sg*.030*K
+            if abs(x)>w*.9:y-=sg*.045*K*((abs(x)/w-.9)/.1)**2
+            L.append([(x,y+sg*q*K,z0+z*K) for q,z in((-.012,-.036),(.004,-.030),(.014,-.012),(.016,.004),(.010,.024),(-.004,.036),(-.012,.036))])
+        loft('paragolpe',L,'cromo',cerrada=False,tapas=False)
+        for o in OBJ[a:]:o['pz']=n
+    par_('f',5,.335*K);par_('t',6,.345*K)
+    h,no=pega('f',0,.575*K);torno('insignia',[(.010,0),(.009,.030),(.003,.040),(-.01,.042)],'cromo',(0,h.y,.575*K),'y',24)
+    for s in(-1,1):tubo('bigote',[(s*(.06+.24*i/8)*K,pega('f',s*(.06+.24*i/8)*K,.575*K)[0].y+.006,.575*K) for i in range(9)],.0065,'cromo',6)
 # barral de cuatro faros largos
 zl=.66*K if cen(y1-.12*K)<.70*K else .74*K
 def barral():
@@ -330,7 +349,7 @@ for s in(-1,1):
         yt=mix(pu1,EJ[1],.55);zt=min(cin(yt)-.10*K,R*2+.13*K);torno('tapa',[(.010,0),(.011,.034),(.007,.042),(-.01,.045)],'pintura',(xlado(yt,zt),yt,zt),'x',26)
     def bar():
         for y in(EJ[0]-RC-.05*K,EJ[1]-RC-.04*K):
-            w=xlado(max(y,y0+.03),.26*K);caja('barrero',s*w-.19*K,s*w+.035*K,y,y+.006,.045,.30*K,'rojop',.003)
+            w=xlado(max(y,y0+.03),.26*K);caja('barrero',s*w-.19*K,s*w-.006*K,y,y+.006,.075,.27*K,'rojop',.003)
     pz(20,bar)
     # zocalo
     L=[]

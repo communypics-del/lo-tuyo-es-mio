@@ -47,11 +47,11 @@ export function creaPublico(J,{S,grupo,mete,rocas,casas,gr,q}){const z=azar(4001
     const p={c:o.c??elige(),x,z:zz,y,hx:x,hz:zz,rx:x,rz:zz,i,s,g:0,g0:Math.atan2(rx[i]-x,rz[i]-zz),e:.93+z()*.13,t:color(),k:color(),f:z(),a:0,b:0,m:0,v:0,ac:o.ac||(z()<.10?'bandera':['quieto','charla','cruzado','quieto'][z()*4|0]),fe:z()<.34?'alienta':z()<.4?'aplaude':z()<.5?'saluda':z()<.55?'filma':'alienta',est:0,re:z()*.5,vel:3.6+z()*1.3,...o};if(p.ac==='bandera')p.fe='bandera';if(p.ac==='sentado')p.fe='sentadoA';if(J.p[p.c].ni)p.e=.95+z()*.2;
     if(dentro){let ok=0;for(let k=0;k<6&&!ok;k++){const[a,b,q]=punto(s+(k%2?-1:1)*k*.5,l*(rw[i]+1.9+z()*1.6));if(Math.abs(H(a,b)-ry[q])<2.2&&limpio(a,b,.3)){p.rx=a;p.rz=b;ok=1}}if(!ok)return null;p.den=1}
     p.a=p.b=IC[p.ac];p.g=p.g0;L.push(p);return p};
-  const max=q>2?250:q>1?190:110,camp=[];
+  const max=q>2?330:q>1?270:150,camp=[];
   const zona=(s,l,m,aud)=>{for(let k=0;k<m*4&&m>0;k++){const ds=(z()-.5)*(8+m*1.0),dentro=z()<aud,i=cl(Math.round((s+ds)/PASO),0,n-1),d=dentro?l*rw[i]*(.35+z()*.75):l*(rw[i]+1.5+z()**1.4*6.5);if(pone(s+ds,d,!dentro&&z()<.12?{c:chicos[z()*2|0]}:{}))m--}};
   // largada y llegada: mucha gente. Despues, grupos en las curvas y en los saltos
   for(const s of[184,LARGO-184])for(const l of[1,-1])zona(s,l,q>1?12:7,0);
-  let u=235;while(u<LARGO-250&&L.length<max){const i=u/PASO|0;let k=0,bi=i;for(let a=0;a<28;a++){const v=Math.abs(rk[Math.min(n-1,i+a)]);if(v>k){k=v;bi=i+a}}const l=k>.012?-Math.sign(rk[bi]):z()<.5?-1:1,m=4+z()*(k>.05?11:7)|0;zona(bi*PASO,l,m,z()<.62?.34:0);if(z()<.45)zona(bi*PASO+6,-l,3+z()*4|0,0);if(z()<.55||!camp.length)camp.push([bi*PASO+(z()-.5)*30,l]);u=bi*PASO+70+z()*95}
+  let u=235;while(u<LARGO-250&&L.length<max){const i=u/PASO|0;let k=0,bi=i;for(let a=0;a<28;a++){const v=Math.abs(rk[Math.min(n-1,i+a)]);if(v>k){k=v;bi=i+a}}const l=k>.012?-Math.sign(rk[bi]):z()<.5?-1:1,m=4+z()*(k>.05?11:7)|0;zona(bi*PASO,l,m,z()<.62?.34:0);if(z()<.45)zona(bi*PASO+6,-l,3+z()*4|0,0);if(z()<.62||!camp.length)camp.push([bi*PASO+(z()-.5)*30,l]);u=bi*PASO+48+z()*72}
   // ---- campamentos
   const CJ=[],cosa=(t,x,zz,g,e=1,c)=>{const y=H(x,zz),o={x,z:zz,y,g,t,e,c:c||new THREE.Color('#fff')};CJ.push(o);return o};
   const gC=cosas(),RAD=[1.25,.55,.28,.3,1.1,.45,1.7,.3],fuegos=[];

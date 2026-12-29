@@ -48,6 +48,7 @@ propios, sin marcas). Los nombres de los autos en el juego son inventados y no h
 - Tero y Huron: modelo de Neubi (blendswap.com/blends/view/15406), CC BY-SA, a traves de Stuntrally. Las versiones modificadas (tero.auto, huron.auto) se comparten con la misma licencia.
 - Zorro 9: modelo de VeTi (blendswap.com/3D-models/vehicles/mitsubshi-lancer-evo-9), CC BY-SA, a traves de Stuntrally (scrawl). La version modificada (zorro.auto) se comparte con la misma licencia.
 - Yaguar: modelo TC6 de Ny, del juego VDrift (vdrift.net, github.com/VDrift), GPL. La version modificada se comparte con la misma licencia.
+- Puma: modelo TL2 de Dick Maurer, del juego VDrift, GPL. La version modificada (puma.auto) se comparte con la misma licencia.
 - Centella: sc-murasama-nsx de Speed Dreams, (c) 2000 ViPeR, 2002 Jean-Christophe Durieu, 2006 Andrew Sumner, 2009 Jean-Philippe Meuret, 2009-2013 Eckhard M. Jaeger, 2012-2013 W-E-C.
 - Vinchuca K: sc-boxer-96 de Speed Dreams, (c) 2002 Eric Espie, Jean-Christophe Durieu, 2005 Olaf Sassnick, 2005-2007 Bernhard Wymann, 2009 Jean-Philippe Meuret, 2011 W.E.C, 2011-2012 Eckhard M. Jaeger.
   Estos dos: Copyleft, obra libre: se puede redistribuir y modificar segun la Licencia Arte Libre (artlibre.org). Las versiones modificadas siguen con esa licencia.

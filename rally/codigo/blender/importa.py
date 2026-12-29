@@ -16,7 +16,7 @@ def tex(c):
         g=_im(S+f'{c}/textures/{c}_body_red.png','RGB').max(2);g=np.clip(g/np.percentile(g[g>.5],60),0,1);return r(np.repeat(g[...,None],3,2)),np.ones((1024,1024),'f4')
     if c=='XZ':
         f=[x for x in sorted(os.listdir(S+'XZ/textures')) if 'body' in x];a=_im(S+'XZ/textures/'+[x for x in f if 'red' in x][0],'RGBA');g=a[...,:3].max(2);return r(np.repeat(g[...,None],3,2)),np.ones((1024,1024),'f4')
-    if c in('CS','TC6'):
+    if c in('CS','TC6','TL2'):
         a=_im(V+c+'/body00.png','RGBA');m=1-a[...,3];w=a[...,:3]*(1-m[...,None])+m[...,None];return r(w),r(m)
     f={'NSX':'sc-murasama-nsx','Z35':'sc-kanagawa-z35gts','B96':'sc-boxer-96'}[c];a=_im(D+f'{f}/{f}.png','RGBA');ref=np.array({'NSX':(219,146,48),'Z35':(180,181,192),'B96':(0,62,134)}[c])/255.
     w=a[...,:3];n=w/np.maximum(.02,np.linalg.norm(w,axis=2,keepdims=True));rn=ref/np.linalg.norm(ref);d=np.linalg.norm(n-rn,axis=2);g=(w@ref)/(ref@ref);m=np.clip((.30-d)/.12,0,1)*np.clip((g-.12)/.25,0,1)
@@ -33,7 +33,7 @@ def crudo(c):
             for m,P,N,U,t in mallas(f):
                 if N is None or N.shape[1]<3 or len(P)<4:continue
                 P=q(P);NN=None;L.append((k,P,NN,U if U is not None and U.shape[1]>=2 else np.zeros((len(P),2)),np.asarray(t)))
-    elif c in('CS','TC6'):
+    elif c in('CS','TC6','TL2'):
         for n,k in(('body','chapa'),('glass','vidrio')):
             for a in joe(V+c+'/'+n+'.joe'):L.append((k,a[2],None,a[4],a[5]))
     else:
@@ -80,7 +80,7 @@ def junta(c):
 
 def limpia(m,c):
     """tapa con pintura las manchas chicas (escudos y letras) que quedan adentro de la pintura"""
-    if c not in('CS','TC6','NSX','Z35','B96'):return m
+    if c not in('CS','TC6','TL2','NSX','Z35','B96'):return m
     from scipy import ndimage as N
     b=m<.5;b=N.binary_dilation(b,iterations=2);l,n=N.label(b);a=N.sum(b,l,range(1,n+1));o=N.find_objects(l);r=m.copy();mm=N.minimum(m,l,range(1,n+1))
     for i in range(n):
