@@ -1,0 +1,29 @@
+// Sonido del motor: cada explosion de cada cilindro, con sus diferencias, pasa por la respuesta de un escape real (impulsos de engine-sim, MIT).
+// Se arman vueltas perfectas a varias revoluciones, con carga y soltando, y se mezclan segun lo que hace el auto.
+import IR from './data/escapes.bin';import IJ from './data/escapes.json';
+// fases en grados de cada cilindro (0-720), demora del multiple en ms, fuerza; ir: escape; cuerpo: grave extra; admision: ruido de aire; silbido: engranajes rectos
+const L4={f:[0,180,360,540],d:[0,.35,.6,.2],g:[1,.94,1.03,.9]};
+export const MOTORES={
+  l4:{...L4,ir:0,mez:.35,adm:.5,sil:.5,gra:1},l4t:{...L4,ir:0,mez:.55,adm:.7,sil:1,gra:1.1},
+  box4:{f:[0,180,360,540],d:[0,2.6,.3,3.1],g:[1,.72,1.08,.66],ir:0,mez:.25,adm:.6,sil:.8,gra:1.25},
+  box6:{f:[0,120,240,360,480,600],d:[0,.5,.2,.7,.35,.1],g:[1,.93,1.05,.9,1.02,.96],ir:1,mez:.5,adm:.7,sil:.6,gra:.9},
+  l6:{f:[0,120,240,360,480,600],d:[0,.25,.5,.3,.15,.4],g:[1,.97,1.02,.95,1,.98],ir:0,mez:.7,adm:.6,sil:.4,gra:1},
+  v8p:{f:[0,90,180,270,360,450,540,630],d:[0,.6,.2,.8,.3,.5,.1,.7],g:[1,.9,1.05,.94,1.02,.88,1,.95],ir:1,mez:.7,adm:.7,sil:.5,gra:.85},
+  rota:{f:[0,180,360,540],d:[0,.15,.05,.2],g:[1,.98,1.02,.97],ir:1,mez:.8,adm:.8,sil:.4,gra:.8,rota:1},
+  l2:{f:[0,360],d:[0,.4],g:[1,.95],ir:0,mez:.2,adm:.5,sil:.2,gra:1.3}};
+export function fft(re,im,inv){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}for(let l=2;l<=n;l<<=1){const h=l>>1,a=(inv?2:-2)*Math.PI/l,C=new Float64Array(h),S=new Float64Array(h);for(let k=0;k<h;k++){C[k]=Math.cos(a*k);S[k]=Math.sin(a*k)}for(let i=0;i<n;i+=l)for(let k=0;k<h;k++){const p=i+k,q=p+h,x=re[q]*C[k]-im[q]*S[k],y=re[q]*S[k]+im[q]*C[k];re[q]=re[p]-x;im[q]=im[p]-y;re[p]+=x;im[p]+=y}}if(inv)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n}}
+export const PUNTOS=[900,1500,2300,3200,4200,5400,6700],azar=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const irs=(sr,N)=>IJ.map(([o,n])=>{const a=new Int16Array(IR.buffer.slice(IR.byteOffset+o,IR.byteOffset+o+n*2)),re=new Float64Array(N),im=new Float64Array(N),r=44100/sr;let e=0;for(let i=0;i<N&&i*r<n-1;i++){const x=i*r,k=x|0,v=(a[k]+(a[k+1]-a[k])*(x-k))/32768;re[i]=v;e+=v*v}e=1/Math.sqrt(e+1e-9);for(let i=0;i<N;i++)re[i]*=e;fft(re,im);return[re,im]});
+// una vuelta de N muestras a unas rpm, carga 0 o 1
+export function vuelta(m,rpm,carga,sr,N,H,sem=1){const z=azar(sem*977+rpm+carga*31),K=Math.max(2,Math.round(N/(120/rpm*sr))),T=N/K,real=120*sr/T,x=new Float64Array(N),fl=new Float64Array(N),ms=sr/1000,u=(rpm-900)/5800;
+  const tau=(m.rota?.42:.62)*ms*(1-.35*u),A=carga?1:.20+.06*u,des=T*180/720*(m.rota?1.15:.95),vara=carga?.07+.10*(1-u):.22+.12*(1-u);
+  for(let k=0;k<K;k++)for(let c=0;c<m.f.length;c++){const g=m.g[c]*(1+(z()-.5)*2*vara)*(carga?1:z()<.10?1.9:z()<.16?.25:1),t0=(k+m.f[c]/720)*T+m.d[c]*ms+(z()-.5)*T*.0022*(carga?1:2.2),i0=Math.ceil(t0),L=Math.ceil(Math.max(tau*9,des));for(let q=0;q<L;q++){const t=i0+q-t0,a=t/tau,p=A*a*Math.exp(1-a),h=t<des?Math.sin(Math.PI*t/des)**2*(.10+.05*carga)*m.gra*(carga?1:.7):0,i=((i0+q)%N+N)%N;x[i]+=(p+h)*g;fl[i]+=(p*.8+h*1.6)*g}}
+  // turbulencia: soplido que acompana a cada pulso
+  let b=0;const ru=new Float64Array(N);for(let i=0;i<N;i++){b+=((z()*2-1)-b)*.55;ru[i]=b;x[i]+=b*fl[i]*(carga?.34:.5)}
+  // derivada parcial: la onda que sale del cano es el cambio de presion
+  const re=new Float64Array(N),im=new Float64Array(N);for(let i=0;i<N;i++)re[i]=(x[i]-x[(i-1+N)%N])*2.2+x[i]*.16;fft(re,im);const a=H[m.ir],c=H[2],w=m.mez*(carga?1:.35);
+  for(let i=0;i<N;i++){const f=Math.min(i,N-i)*sr/N,hp=f*f/(f*f+28*28),lp=1/(1+(f/(carga?6500:3600))**2),k=hp*lp,hr=(a[0][i]+c[0][i]*w)*k,hi=(a[1][i]+c[1][i]*w)*k,r=re[i];re[i]=r*hr-im[i]*hi;im[i]=r*hi+im[i]*hr}fft(re,im,true);
+  let e=0;for(let i=0;i<N;i++)e+=re[i]*re[i];e=Math.sqrt(e/N);const G=(carga?.20+.05*u:.115+.05*u)/e,o=new Float32Array(N);for(let i=0;i<N;i++){const y=re[i]*G;o[i]=Math.tanh(y*1.35)/1.35}return{o,rpm:real}}
+export async function hazVueltas(sr,tipo='l4t',pausa){const m=MOTORES[tipo]||MOTORES.l4t,N=65536,H=irs(sr,N),R=[];for(const p of PUNTOS){const r=[];for(const c of[0,1]){r.push(vuelta(m,p,c,sr,N,H,c+3));if(pausa)await pausa()}R.push(r)}return R}
+// explosion suelta del escape al soltar
+export function estallido(sr,H0){const N=32768,H=H0||irs(sr,N),z=azar(91),re=new Float64Array(N),im=new Float64Array(N);for(let i=0;i<sr*.012;i++)re[i]=(z()*2-1)*Math.exp(-i/(sr*.0028));fft(re,im);const a=H[1];for(let i=0;i<N;i++){const r=re[i];re[i]=r*a[0][i]-im[i]*a[1][i];im[i]=r*a[1][i]+im[i]*a[0][i]}fft(re,im,true);let mx=0;for(const v of re)mx=Math.max(mx,Math.abs(v));return Float32Array.from(re.subarray(0,sr*.45|0),(v,i)=>v/mx*(1-i/(sr*.45)))}

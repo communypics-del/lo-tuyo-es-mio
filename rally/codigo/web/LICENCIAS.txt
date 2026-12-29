@@ -31,3 +31,6 @@ SOFTWARE.
 Voz del copiloto: frases sintetizadas con el modelo Piper es_AR "daniela" (larcanio), entrenado con el corpus OpenSLR 61
 (español de Argentina), licencia CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
 Se modificaron duraciones y entonación. Los audios (voz.bin) se comparten con la misma licencia.
+
+Respuestas de escape (escapes.bin): de engine-sim, Copyright 2022 AngeTheGreat (Ange Yaghi), licencia MIT. El texto de la licencia
+MIT es el mismo que figura arriba: se permite usar, copiar y modificar sin garantia, conservando este aviso.

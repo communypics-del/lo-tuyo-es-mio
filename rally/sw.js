@@ -1,4 +1,4 @@
-const V='rally-a7ed4d2253',F=['./','index.html','game.js','style.css','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const V='rally-48e7aba7e1',F=['./','index.html','game.js','style.css','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==V&&n.startsWith('rally-')).map(n=>caches.delete(n)))).then(()=>self.clients.claim()).then(avisa)));
 // hay version nueva: el juego contesta y se recarga cuando esta en el menu; las versiones viejas no contestan y se recargan aca
