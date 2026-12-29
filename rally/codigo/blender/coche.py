@@ -71,6 +71,7 @@ ix=lambda y:int(np.argmin(np.abs(YA-y)))
 def xlado(y,z):q=[p for p,s in zip(SEC[ix(y)],ZON) if s==1];return float(np.interp(z,[p[2] for p in q],[p[0] for p in q]))
 def zarr(x,y):q=[p for p,s in zip(SEC[ix(y)],ZON) if s==2 or p[2]>rails(y)[3]-.004][::-1];q=sorted(q,key=lambda p:p[0]);return float(np.interp(abs(x),[p[0] for p in q],[p[2] for p in q]))
 def uvl(x,y,z,zona,lado):
+    if zona!=2:z=max(z,.158) # abajo de todo repite el borde: sino toma pintura de la zona vecina
     if zona==1:return (((1.98-y)/4*2048,(1.45-z)/1.3*640) if lado<0 else ((y+2.02)/4*2048,640+(1.45-z)/1.3*640))
     if zona==2:return ((1.98-y)/4*2048,1280+(.9-x)/1.8*768)
     if zona==3:return ((.9-x)/1.8*1024,2048+(1.05-z)/.9*512)
@@ -549,6 +550,11 @@ def adentro(c,r):
         n=(c-q[0])/q[3];t=V((-c.x,0,.75*roof-c.z))
         if n.dot(t)>0:c=c+n*(ho-q[3])
     return c
+if F.get('singoma'): # parabrisas muy acostado: la goma del parante taparia la vista de adentro
+    for o in [o for o in INT if o.name.split('.')[0] in('acol','cinta')]:
+        INT.remove(o)
+        if o in OBJ:OBJ.remove(o)
+        bpy.data.objects.remove(o)
 CANO=[] # caminos de los canos: (antes, despues)
 for o in sorted(INT,key=lambda o:o.name.split('.')[0]!='j'):
     n=o.name.split('.')[0]

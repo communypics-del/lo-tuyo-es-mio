@@ -9,7 +9,7 @@ M7=[(1081,'1k'),(2198,'2k'),(2927,'3k'),(3846,'4k'),(4979,'5k'),(5600,'6k'),(663
 F={'zonda':('lotus',36.5,1.0,.5,1.),'puma':('944',28.65,1.1,.6,1.),'chamame':('impreza2002_engine',28.6,1.0,.7,1.25),'tero':('206_engine',26.3,1.2,.5,1.),'hornero':('corolla1400hi2',22.7,1.5,.6,.9),
  'bolita':('alpha-romeo',29.9,1.4,.5,.8),'vinchuca':('porsche_engine',40.4,1.4,.5,1.),'vinchucak':('935',25.4,1.2,.6,1.),'torcaza':('M7',0,1.0,.4,1.),'torcaza2':('M7',0,1.5,.9,1.1),'yaguar':('M3',40.5,1.2,.4,1.1),
  'zorro':('evo7_engine',24.4,1.2,.7,1.1),'sky34':('350Z',20.9,1.3,.6,1.2),'calandria':('evo7_engine_f',24.4,1.3,.5,1.),'huron':('xj220',48.9,1.1,.5,1.),'tijereta':('XS',33.3,1.1,.7,1.),'carancho':('engine-1',27.1,1.2,.8,1.1),
- 'benteveo':('CO',24.9,1.0,.5,1.1),'centella':('ferrarif355',23.0,1.4,.5,.95)}
+ 'benteveo':('CO',24.9,1.0,.5,1.1),'centella':('ferrarif355',23.0,1.4,.5,.95),'arana':('lamborghinidiablo',41.29,1.3,.5,1.05)}
 def lee(f):
     w=wave.open(f);n=w.getnchannels();b=w.readframes(w.getnframes());a=np.frombuffer(b,'<i2').astype(float)/32768 if w.getsampwidth()==2 else (np.frombuffer(b,'u1').astype(float)-128)/128
     x=a.reshape(-1,n).mean(1);return x-x.mean(),w.getframerate()

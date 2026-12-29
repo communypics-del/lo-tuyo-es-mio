@@ -9,7 +9,7 @@ const SN=[[0,'No'],[1,'Sí']];
 export const RUBROS=[
  {n:'Pintura',v:'lado',L:[
   {k:'base',t:'Color de la chapa',c:1},{k:'acabado',t:'Acabado',o:[['brillante','Brillante'],['metal','Metalizado'],['perlado','Perlado'],['mate','Mate'],['cromado','Cromado']]},
-  {k:'franja',t:'Dibujo',o:[['ninguna','Liso'],['rayos','Franjas de rally'],['doble','Doble raya al medio'],['zocalo','Raya de abajo'],['bicolor','Dos tonos'],['flecha','Flecha'],['estela','Estela'],['geo','Triángulos'],['cuna','Cuña'],['corte','Corte diagonal'],['damero','Cuadritos'],['camu','Camuflado'],['llamas','Llamas'],['diagonal','Rayas cruzadas'],['bandera','Celeste y blanca']]},
+  {k:'franja',t:'Dibujo',o:[['ninguna','Liso'],['rayos','Franjas de rally'],['doble','Doble raya al medio'],['zocalo','Raya de abajo'],['bicolor','Dos tonos'],['flecha','Flecha'],['estela','Estela'],['geo','Triángulos'],['cuna','Cuña'],['corte','Corte diagonal'],['damero','Cuadritos'],['camu','Camuflado'],['llamas','Llamas'],['telarana','Telaraña'],['diagonal','Rayas cruzadas'],['bandera','Celeste y blanca']]},
   {k:'uno',t:'Color del dibujo 1',c:1},{k:'dos',t:'Color del dibujo 2',c:1},{k:'tres',t:'Color del dibujo 3',c:1},{k:'negroCapo',t:'Capó y techo de otro color',o:[[0,'No'],[1,'Capó'],[2,'Techo'],[3,'Los dos']],v:'capo'},{k:'cCapo',t:'Color de capó y techo',c:1,v:'capo'}]},
  {n:'Calcos y nombres',v:'lado',L:[
   {k:'numOn',t:'Número en las puertas',o:SN},{k:'num',t:'Número',x:3},{k:'cNum',t:'Color del número',c:1},{k:'fNum',t:'Fondo del número',o:[['circulo','Círculo'],['cuadro','Cuadrado'],['nada','Sin fondo']]},

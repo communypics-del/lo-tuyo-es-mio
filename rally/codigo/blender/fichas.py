@@ -11,6 +11,7 @@ auto('bolita',L=3.05,W=1.40,cg=.47,ej=(.56,2.40),R=.268,cen=[(0,.56),(.02,.64),(
  luz=('ojo',.455,.60,.092),cola=('parado',.52,.585),rej=[],tomas=[],ale='gt',par=1,persianas=[(2.66,2.92,.34)],esc=[-.30],cap=(.14,.70,.42),bau=(2.64,2.99,.42),pf=.40,pt=.42,kit=.05,cromos=1)
 auto('yaguar',esp=(.722,.34,.66,.862),src='TC6',suelo=-.74,eje=(1.17,-1.32),R=.32,cab=(.80,-1.5),cin=.9,ala=(-1.6,1.0),pu=(1.40,2.62),ala2='gt',foc=[(.655,.655,.05),(.425,.665,.038)])
 auto('centella',espm=.13,src='NSX',borra=[(-.32,.32,.715,.79,'t',(.75,.16,.05)),(-.08,.08,.45,.66,'f',None)],suelo=-.04,eje=(1.20,-1.38),R=.325,cab=(.9,-1.1),cin=.82,arco=1.13,pu=(1.45,2.55),ala2='gt',foc=[],cg=.53)
+auto('arana',singoma=1,src='YG',suelo=-.86,eje=(1.16,-1.29),R=.335,cab=(1.0,-1.0),cin=.80,rr=2.55,bas=3.40,ala=(-1.65,.89),alt=.10,pu=(1.42,2.62),ala2='gt',foc=[],cg=.55)
 auto('puma',src='TL2',arco=1.13,suelo=-.70,eje=(1.20,-1.20),R=.315,esc=(.97,.90,1.0),cab=(.80,-1.75),cin=.88,pu=(1.35,2.45),foc=[],ala2='alto',kit=.045,cg=.50,borra=[(-.3,.3,.38,.75,'t',None)])
 auto('chamame',src='IMP',cab=(.8,-1.6),cin=.85,ala=(-1.5,.92),pu=(1.22,2.62),ala2='gt',foc=[(.60,.575,.045),(.47,.575,.040)],tun=1,limp=1,pf=.40)
 auto('benteveo',src='SX',cabr=(1.15,-1.4),suelo=-.62,eje=(1.30,-1.26),R=.33,cab=(.85,-1.4),cin=.92,ala=(-1.6,1.02),pu=(1.42,2.55),ala2='alto',foc=[])

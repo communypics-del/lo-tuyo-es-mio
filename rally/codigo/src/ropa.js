@@ -2,7 +2,10 @@
 import * as THREE from 'three';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI,az=s=>()=>{s=s*16807%2147483647;return s/2147483647};
 export const LENTES={no:'Sin lentes',sol:'De sol',aviador:'Aviador',redondos:'Redondos',antiparras:'Antiparras'},GORROS={no:'Nada',gorra:'Gorra',atras:'Gorra al revés',boina:'Boina',vincha:'Vincha'},PANUELO={no:'No',si:'Sí'};
-export const SELLOS={sol:'Sol y sierras',puma:'Garra',rayo:'Rayo',llama:'Llama'};
+// tela de arana propia: rayos desde un punto y arcos que cuelgan entre rayo y rayo. m(a,b) pasa a pixeles
+export function tejido(k,m,cx,cy,rayos,aros,w,c,fase=.13,ex=1){k.strokeStyle=c;k.lineCap='round';const R=aros.at(-1);for(let i=0;i<rayos;i++){const a=fase+i/rayos*2*PI;k.lineWidth=w;k.beginPath();k.moveTo(...m(cx,cy));k.lineTo(...m(cx+Math.cos(a)*R*ex,cy+Math.sin(a)*R));k.stroke()}
+  k.lineWidth=w*.8;for(const r of aros){k.beginPath();for(let i=0;i<rayos;i++){const a=fase+i/rayos*2*PI,b=fase+(i+1)/rayos*2*PI,q=(a+b)/2,h=r*Math.cos((b-a)/2)*.86;if(!i)k.moveTo(...m(cx+Math.cos(a)*r*ex,cy+Math.sin(a)*r));k.quadraticCurveTo(...m(cx+Math.cos(q)*(2*h-r*Math.cos((b-a)/2))*ex,cy+Math.sin(q)*(2*h-r*Math.cos((b-a)/2))),...m(cx+Math.cos(b)*r*ex,cy+Math.sin(b)*r))}k.stroke()}}
+export const SELLOS={arana:'Araña',sol:'Sol y sierras',puma:'Garra',rayo:'Rayo',llama:'Llama'};
 const S0={disfraz:'',lentes:'no',gorro:'no',cGorro:'#c4221c',panuelo:'no',cPan:'#c4221c',cLente:'#14161a',sello:'sol'};
 export const ACC0=S0;
 // conjuntos de fabrica
@@ -15,12 +18,15 @@ export const ORIGINALES=[
 export const DISFRACES=[
  {n:'Ninja de la sierra',d:'Naranja y negro, vincha de metal y los pelos parados',r:{traje:'ninja',disfraz:'ninja',c1:'#f0741a',c2:'#17181f',c3:'#c4221c',c4:'#d9dde2',cinto:'#17181f',cascoT:'no',cDis:'#f3c81e',guantes:'no',botas:'#17181f',sello:'sol',parches:0}},
  {n:'Ninja de la noche',d:'El mismo ninja, de azul y negro',r:{traje:'ninja',disfraz:'ninja',c1:'#2a4fb0',c2:'#101218',c3:'#58b4e0',c4:'#d9dde2',cinto:'#101218',cascoT:'no',cDis:'#e9edf2',guantes:'no',botas:'#101218',sello:'rayo',parches:0}},
+ {n:'Araña de la sierra',d:'Rojo y azul con tela, máscara y la araña en el pecho',r:{traje:'arana',disfraz:'arana',c1:'#c2121c',c2:'#1d3f96',c3:'#0b0c0f',c4:'#b4bcc6',cinto:'#c2121c',cascoT:'no',guantes:'#c2121c',botas:'#b3101a',pasa:'#c2121c',parches:0}},
+ {n:'Araña de la noche',d:'La misma araña, de negro con la tela roja',r:{traje:'arana',disfraz:'arana',c1:'#17181d',c2:'#0d0e12',c3:'#d3202a',c4:'#d3202a',cinto:'#17181d',cascoT:'no',guantes:'#17181d',botas:'#141519',pasa:'#17181d',parches:0}},
  {n:'Gaucho',d:'Boina, pañuelo y rastra',r:{traje:'gaucho',disfraz:'gaucho',c1:'#f1efe6',c2:'#1a1b20',c3:'#c4221c',c4:'#d6b25a',cinto:'#5a3118',cascoT:'no',gorro:'boina',cGorro:'#16171b',panuelo:'si',cPan:'#c4221c',guantes:'no',botas:'#3a2214',parches:0}}];
 // ---------- emblema inventado
 export function sello(k,x,y,r,c,q='sol'){k.save();k.translate(x,y);k.scale(r,r);k.strokeStyle=k.fillStyle=c;k.lineWidth=.13;k.lineCap=k.lineJoin='round';k.beginPath();
   if(q==='sol'){k.arc(0,-.12,.34,PI,0);k.stroke();for(let i=0;i<5;i++){const a=PI+PI*(i+.5)/5;k.beginPath();k.moveTo(Math.cos(a)*.50,-.12+Math.sin(a)*.50);k.lineTo(Math.cos(a)*.78,-.12+Math.sin(a)*.78);k.stroke()}k.beginPath();k.moveTo(-.85,.42);k.lineTo(-.42,.02);k.lineTo(-.12,.30);k.lineTo(.30,-.10);k.lineTo(.85,.42);k.stroke();k.beginPath();k.moveTo(-.6,.68);k.lineTo(.6,.68);k.stroke()}
   if(q==='puma'){for(const[a,l]of[[-.5,.78],[-.17,.95],[.17,.95],[.5,.78]]){k.beginPath();k.moveTo(a-.12,-l);k.quadraticCurveTo(a+.16,0,a-.10,l);k.quadraticCurveTo(a-.02,0,a-.12,-l);k.fill();k.stroke()}}
   if(q==='rayo'){k.moveTo(.25,-.95);k.lineTo(-.45,.12);k.lineTo(-.02,.12);k.lineTo(-.25,.95);k.lineTo(.48,-.22);k.lineTo(.04,-.22);k.closePath();k.fill()}
+  if(q==='arana'){k.beginPath();k.ellipse(0,.26,.17,.34,0,0,7);k.fill();k.beginPath();k.ellipse(0,-.20,.12,.15,0,0,7);k.fill();k.lineWidth=.075;for(const s of[-1,1])for(const[x,y,x2,y2,y0]of[[.42,-.62,.30,-.98,-.26],[.62,-.38,.80,-.70,-.18],[.62,.10,.86,.52,-.10],[.44,.30,.50,.98,-.04]]){k.beginPath();k.moveTo(s*.08,y0);k.lineTo(s*x,y);k.lineTo(s*x2,y2);k.stroke()}}
   if(q==='llama'){k.moveTo(0,-.95);k.bezierCurveTo(.75,-.2,.85,.9,0,.9);k.bezierCurveTo(-.85,.9,-.55,.1,-.30,-.25);k.bezierCurveTo(-.2,.1,.05,-.1,0,-.95);k.stroke();k.beginPath();k.arc(0,.42,.2,0,7);k.fill()}k.restore()}
 // ---------- piezas
 const col=(m,c)=>{m.color.set(c);return m};

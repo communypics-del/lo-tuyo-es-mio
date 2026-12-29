@@ -97,6 +97,20 @@ if os.path.exists(fc) and 'tela' not in sys.argv:d=np.load(fc,allow_pickle=True)
 else:
     R0,X,F,CI,CT,z0=buzo();np.savez(fc,a=R0,b=X,c=np.array(F,object),d=CI,e=CT,f=z0)
 CI,CT,z0=float(CI),float(CT),float(z0)
+# las arrugas se suavizan (solo el corrimiento de la tela, no la forma del cuerpo)
+_e=np.unique(np.sort(np.array([(a,b) for f in F for a,b in zip(f,f[1:]+f[:1])]),1),axis=0);_g=np.zeros(len(X));np.add.at(_g,_e[:,0],1);np.add.at(_g,_e[:,1],1)
+def alisa(D,n):
+    for _ in range(n):
+        A=np.zeros_like(D);np.add.at(A,_e[:,0],D[_e[:,1]]);np.add.at(A,_e[:,1],D[_e[:,0]]);D=D*.5+.5*A/np.maximum(1,_g)[:,None]
+    return D
+_D=np.array(X)-np.array(R0);X=np.array(R0)+alisa(_D,6)*.45+alisa(_D,2)*.38
+_q=(X[:,2]>CT-.004)&(abs(X[:,0])<.12);_c=X[_q].mean(0);X[_q,:2]=_c[:2]+(X[_q,:2]-_c[:2])*.93;X[_q,2]=np.minimum(X[_q,2],CT+.010)
+# la manga entra en el puno del guante: en la muneca se afina
+def eje_(P_,l):
+    w,e=H('wrist.'+l),H('lowerarm01.'+l);d=(w-e)/np.linalg.norm(w-e);t=(P_-w)@d;q=P_-w-t[:,None]*d;return t,q,np.linalg.norm(q,axis=1),w,d
+RM=1. if SX=='h' else .88
+for l,sg in(('L',1),('R',-1)):
+    t,q,rr_,w,d=eje_(X,l);k=(rr_<.12)&(X[:,0]*sg>.1)&(t>-.105);lim=np.interp(t,[-.105,-.068,-.03,.03],[.060,.0425,.030,.020])*RM;n_=k&(rr_>lim);X[n_]=w+t[n_,None]*d+q[n_]*(lim[n_]/rr_[n_])[:,None]
 # mapa de pintura del buzo (0..1): torso [0,.56]x[0,.42], brazos, piernas. Todo a 1 m = .5
 WX=pesos(R0,5)
 def suaviza(W,F,n,mk=None):
@@ -106,8 +120,14 @@ def suaviza(W,F,n,mk=None):
         A=np.zeros_like(W);np.add.at(A,e[:,0],W[e[:,1]]);np.add.at(A,e[:,1],W[e[:,0]]);A/=np.maximum(1,g)[:,None];k=.5 if mk is None else .5*mk[:,None];W=W*(1-k)+A*k
     return W/W.sum(1,keepdims=True)
 WX0=WX.copy()
-_h=H('upperarm01.L');_c=H('upperleg01.L');_ax=np.stack([abs(R0[:,0]),R0[:,1],R0[:,2]],1);_m=np.maximum(np.clip(1.6-np.linalg.norm(_ax-_h,axis=1)/.12,0,1),np.clip(1.5-np.linalg.norm(_ax-_c-[0,0,-.02],axis=1)/.15,0,1)*.7)
-WX=suaviza(suaviza(WX,F,45,_m),F,4)
+_h=H('upperarm01.L');_c=H('upperleg01.L');_ax=np.stack([abs(R0[:,0]),R0[:,1],R0[:,2]],1);_m=np.maximum(np.clip(1.6-np.linalg.norm(_ax-_h,axis=1)/.145,0,1),np.clip(1.5-np.linalg.norm(_ax-_c-[0,0,-.02],axis=1)/.15,0,1)*.7)
+WX=suaviza(suaviza(WX,F,70,_m),F,6)
+def muneca(Y,W):
+    W=W.copy()
+    for l,sg in(('L',1),('R',-1)):
+        t,q,rr_,w,d=eje_(Y,l);k=(rr_<.10)&(Y[:,0]*sg>.1)&(t>-.13)&(t<.05);u=np.clip((t+.13)/.05,0,1);u=u*u*(3-2*u);m=np.clip((t+.045)/.06,0,1);m=m*m*(3-2*m);Z=np.zeros_like(W);Z[:,IH['gir'+l]]=1-m;Z[:,IH['man'+l]]=m;W[k]=W[k]*(1-u[k,None])+Z[k]*u[k,None]
+    return W
+WX=muneca(R0,WX)
 IB=[IH[k+l] for l in 'LR' for k in('bra','ant','gir','man')];IP=[[IH[k+l] for k in('mus','pan','pie')] for l in 'LR']
 ES=.52
 def limbo(p,A,l,arr):
@@ -164,14 +184,14 @@ def oclu(X,N,arb,n=26,L=.25):
     return r
 arb=BVHTree.FromPolygons([Q(x) for x in X],[tuple(int(i) for i in t) for t in TV]);NX=normales(X,TV);suma('buzo','buzo',X,TV,UV,TT,WX,NX,.42+.58*oclu(X,NX,arb))
 # cuello, puños, cinto: tiras con volumen
-def anillo(sel,ex,alt,esp,n,mat,eje=(0,0,1),cen=None,m=40):
+def anillo(sel,ex,alt,esp,n,mat,eje=(0,0,1),cen=None,m=40,pf=None):
     e=Q(eje).normalized();a=e.orthogonal().normalized();b=e.cross(a);C=Q(cen);pts=X[sel];S=[]
     r=np.zeros(m);
     for p in pts:
         q=Q(p)-C;k=int((math.atan2(q.dot(b),q.dot(a))/(2*math.pi)%1)*m)%m;r[k]=max(r[k],math.hypot(q.dot(a),q.dot(b)))
     for k in range(m):
         if r[k]==0:r[k]=max(r[k-1],r[(k+1)%m])
-    r=(np.roll(r,1)+2*r+np.roll(r,-1))/4;vs=[];pf=[(-alt/2,-.004),(-alt/2,esp*.7),(-alt/2+.003,esp),(alt/2-.003,esp),(alt/2,esp*.7),(alt/2,-.006)]
+    r=(np.roll(r,1)+2*r+np.roll(r,-1))/4;r=(np.roll(r,1)+2*r+np.roll(r,-1))/4;vs=[];pf=pf or [(-alt/2,-.004),(-alt/2,esp*.7),(-alt/2+.003,esp),(alt/2-.003,esp),(alt/2,esp*.7),(alt/2,-.006)]
     for h,o in pf:
         for k in range(m):t=2*math.pi*k/m;vs.append(C+e*(h+ex)+(a*math.cos(t)+b*math.sin(t))*(r[k]+o))
     T=[];uv=[]
@@ -182,7 +202,7 @@ def anillo(sel,ex,alt,esp,n,mat,eje=(0,0,1),cen=None,m=40):
     if ((vs[T].mean(1)-np.array(C))*f).sum()<0:T=T[:,::-1]
     suma(n,mat,vs,T,W=pesos(vs))
 anillo(abs(X[:,2]-CI)<.02,0,.040,.004,'cinto','cinto',cen=(0,cx[1],CI),m=56)
-se=(X[:,2]>CT)&(abs(X[:,0])<.12);cc=X[se].mean(0);anillo(se,.0,.036,.002,'cuello','cinto',cen=(0,cc[1],CT+.018));SAL[-1]['W']=suaviza_c=np.tile(np.eye(len(NH),dtype=np.float32)[IH['es3']]*.62+np.eye(len(NH),dtype=np.float32)[IH['cue']]*.38,(len(SAL[-1]['W']),1))
+se=(X[:,2]>CT)&(abs(X[:,0])<.12);cc=X[se].mean(0);anillo(se,.0,.036,.002,'cuello','cinto',cen=(0,cc[1],CT+.012),m=56,pf=[(-.022,-.003),(-.020,.0035),(-.014,.0050),(-.004,.0030),(.006,.0),(.013,-.0025),(.017,-.005),(.018,-.0075),(.015,-.0095),(.0,-.0085)]);SAL[-1]['W']=suaviza_c=np.tile(np.eye(len(NH),dtype=np.float32)[IH['es3']]*.62+np.eye(len(NH),dtype=np.float32)[IH['cue']]*.38,(len(SAL[-1]['W']),1))
 # terminacion elastica del pantalon, metida en la botita
 for l,sg in(('L',1),('R',-1)):
     q=(X[:,2]<z0+.05)&(X[:,0]*sg>0);cc=X[q].mean(0);X[(X[:,2]<z0+.022)&(X[:,0]*sg>0)]*=1;anillo(q,.0,.040,.003,'tob'+l,'cinto',cen=(cc[0],cc[1],z0+.012),m=30)
@@ -195,7 +215,7 @@ for l in 'LR':
     # puño del guante: tubo que tapa la muñeca
     w,e=H('wrist.'+l),H('lowerarm01.'+l);d=Q(w-e).normalized();mm=36;S=[];cen=Q(w)
     a=Q((0,1,0));a=(a-d*a.dot(d)).normalized();b=d.cross(a);pv=P[[v for v in cuv if WB[v,IH['man'+l]]+WB[v,IH['gir'+l]]>.6]]
-    vs=[];pf=[(-.070,.0465),(-.072,.0485),(-.05,.0480),(-.02,.0415),(.0,.0355),(.018,.0365),(.026,.0335)]
+    vs=[];pf=[(-.074,.0455),(-.078,.0480),(-.076,.0502),(-.066,.0500),(-.045,.0470),(-.02,.0418),(.0,.0368),(.012,.0372),(.022,.0360),(.028,.0325)]
     for h,r in pf:
         for k in range(mm):t=2*math.pi*k/mm;vs.append(cen+d*h+(a*math.cos(t)*1.0+b*math.sin(t)*(.82 if h>-.01 else .95))*r*(1 if SX=='h' else .88))
     T=[]
@@ -203,7 +223,7 @@ for l in 'LR':
         for k in range(mm):p,q=i*mm+k,i*mm+(k+1)%mm;T+=[[p,q,q+mm],[p,q+mm,p+mm]]
     vs=np.array(vs);T=np.array(T);f=np.cross(vs[T[:,1]]-vs[T[:,0]],vs[T[:,2]]-vs[T[:,0]])
     if ((vs[T].mean(1)-np.array(cen))*f).sum()<0:T=T[:,::-1]
-    Wp=pesos(vs);suma('punio'+l,'guante2',vs,T,W=Wp)
+    Wp=muneca(vs,pesos(vs));suma('punio'+l,'guante2',vs,T,W=Wp)
 # pasamontanas: cabeza agrandada, la cara queda abierta en los ojos
 hb=W3[:,[IH['cab'],IH['cue']]].sum(1)>.6;c=P[Tb].mean(1);oj=H('eye.L') if 'eye.L' in mh.SK['bones'] else None
 ab=None

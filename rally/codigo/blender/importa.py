@@ -14,6 +14,10 @@ def tex(c):
         a=_im(S+'ES/textures/ES_body_red.png','RGBA')[...,3];w=_im(S+'ES/textures/ES_body_white2.jpg','RGB');g=w.min(2);m=((a>.5)&(w.max(2)-w.min(2)<.12)).astype('f4')*np.clip((g-.25)/.3,0,1);return r(w),r(m)
     if c in('SX','HI','FN'):
         g=_im(S+f'{c}/textures/{c}_body_red.png','RGB').max(2);g=np.clip(g/np.percentile(g[g>.5],60),0,1);return r(np.repeat(g[...,None],3,2)),np.ones((1024,1024),'f4')
+    if c=='YG': # mitad izquierda de la foto: la chapa con sus sombras; se borran las siglas
+        a=_im(S+'YG/textures/YG_diff.jpg','RGB');h,w=a.shape[:2];k=w/2576;g=a[:,:w//2].max(2)/(62/255)
+        for x,y,d,e in((437,187,30,20),(435,745,30,20),(1110,467,13,13)):Y0,Y1,X0,X1=int((y-e)*k),int((y+e)*k),int((x-d)*k),int((x+d)*k);t=np.linspace(0,1,X1-X0)[None,:];g[Y0:Y1,X0:X1]=g[Y0:Y1,X0-1:X0]*(1-t)+g[Y0:Y1,X1:X1+1]*t
+        g=np.clip(g,0,1);return r(np.repeat(g[...,None],3,2)),np.ones((1024,1024),'f4')
     if c=='XZ':
         f=[x for x in sorted(os.listdir(S+'XZ/textures')) if 'body' in x];a=_im(S+'XZ/textures/'+[x for x in f if 'red' in x][0],'RGBA');g=a[...,:3].max(2);return r(np.repeat(g[...,None],3,2)),np.ones((1024,1024),'f4')
     if c in('CS','TC6','TL2'):
@@ -25,6 +29,7 @@ def tex(c):
 def crudo(c):
     """[(tipo,P,N,UV,T)] tipo: chapa vidrio negro luz"""
     L=[]
+    if c=='YG':return [(k if k!='resto' else 'negro',P,None,U,T) for k,_,P,U,T in partes(c)]
     if c in('ES','SX','HI','FN','XZ'):
         q=(lambda P:np.stack([P[:,2],P[:,0],-P[:,1]],1)) if c!='XZ' else (lambda P:np.stack([-P[:,0],-P[:,2],P[:,1]],1))
         for n,k in(('body','chapa'),('glass','vidrio'),('interior','negro')):
@@ -47,6 +52,15 @@ def crudo(c):
 def partes(c):
     """[(tipo,color,P,UV,T)] con el color ya leido; tipo chapa / resto / vidrio"""
     r=lambda f,m='RGB':_im(f,m)
+    if c=='YG':
+        L=[];q=lambda P:np.stack([-P[:,0],P[:,2],P[:,1]],1);tx=np.clip(r(S+'YG/textures/YG_diff.jpg')*1.5,0,1)
+        for n in('body','glass','interior'):
+            for m,P,N,U,t in mallas(S+f'YG/YG_{n}.mesh'):
+                if N is None:continue
+                t=np.asarray(t)
+                if n=='body':a=U[t][:,:,0].max(1)<=.5;L.append(('chapa',tex(c)[0],q(P),U*[2,1],t[a]));L.append(('resto',tx,q(P),U,t[~a]))
+                else:L.append(('vidrio' if n=='glass' else 'resto',tx,q(P),U,t))
+        return L
     if c in('ES','SX','HI','FN','XZ'):
         q=(lambda P:np.stack([P[:,2],-P[:,0],-P[:,1]],1)) if c!='XZ' else (lambda P:np.stack([-P[:,0],-P[:,2],P[:,1]],1))
         L=[];d=S+c+'/textures/'
@@ -201,7 +215,7 @@ def completa(F):
     C=[(t,z) for t,z in C if z and z>.35];C=[(0,C[0][1]-.05)]+C+[(L,C[-1][1]-.06)]
     gl=[P[T] for k,P,U,T,pz in S if k=='vidrio'];G=np.concatenate(gl);N=np.cross(G[:,1]-G[:,0],G[:,2]-G[:,0]);A=np.linalg.norm(N,axis=1)/2;N=np.abs(N/np.maximum(1e-9,2*A)[:,None]);c=G.mean(1);cab=(c[:,1]<F['cab'][0])&(c[:,1]>F['cab'][1])&(c[:,2]>F['cin']-.12)
     ym=(F['cab'][0]+F['cab'][1])/2;q=lambda m:G[m].reshape(-1,3);fr=q(cab&(N[:,0]<.75)&(c[:,1]>ym+.15)&(np.abs(c[:,0])<.55));tr=q(cab&(N[:,0]<.75)&(c[:,1]<ym-.1)&(np.abs(c[:,0])<.5));la=q(cab&(N[:,0]>.6))
-    pf=lambda a,p:float(np.percentile(a,p));cin=pf(la[:,2],6);hi=la[la[:,2]>pf(la[:,2],90)];tec=pf(np.abs(hi[:,0]),50)+.01
+    pf=lambda a,p:float(np.percentile(a,p)) if len(a) else -1.;cin=pf(la[:,2],6);hi=la[la[:,2]>pf(la[:,2],90)];tec=pf(np.abs(hi[:,0]),50)+.01
     D=dict(L=L,W=2*W,H=max(z for _,z in C),cen=C,cow=t_(pf(fr[:,1],99)),fr=t_(pf(fr[:,1],1)),rr=t_(pf(tr[:,1],99)),bas=t_(pf(tr[:,1],1)),cin=[(0,cin),(L,cin)],gua=[(0,0),(L,0)],tec=tec,fl=(0,0),pil=[],lat=(t_(la[:,1].max()),t_(la[:,1].min())),plan=(.12,.08),frente=(0,0),ej=(t_(F['eje'][0]),t_(F['eje'][1])),luz=('nada',.6,.6,.1),cola=('nada',.6,.7),rej=[],tomas=[],esc=[],pf=.5,pt=.52,cg=.51)
     D['cap']=(.25,D['cow']-.12,.56);D['bau']=(D['bas']+.05,L-.06,.55)
     for k,v in D.items():F.setdefault(k,v) if k!='esc' else F.__setitem__('esc',[])

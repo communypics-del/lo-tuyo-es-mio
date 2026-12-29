@@ -1,0 +1,8 @@
+// persona de cerca: node tools/cuerpo.cjs salida.jpg 'JSON ropa' pose:giro:zoom ...   zoom: t (torso) c (cabeza) e (entero)
+const {abrir,T}=require('./lib.cjs');(async()=>{const[sal,ro,...L]=process.argv.slice(2),p=await abrir({w:480,h:620,cfg:{clima:'dia',auto:'bolita'}});await p.addStyleTag({content:'body>*:not(canvas){visibility:hidden!important}'});await p.evaluate(()=>__g.garage());let i=0;const fs=[];
+for(const q of L){const[po,gi,z]=q.split(':');await p.evaluate(async([po,gi,z,ro])=>{const g=__g,G=g.GA,r={...g.PIL(),...JSON.parse(ro)};await G.gente('p',r);const o=G.af.p;o.pose=po;o.x=-3;o.z=-1;o.r=Math.PI;o.puesto=1;G.corre=[0,0];G.mira('gente',true);for(let i=0;i<14;i++)g.mundo(1/60);await new Promise(r=>setTimeout(r,350));const k=g.cam,b=o.p.g;b.updateWorldMatrix(true,true);const w=b.getWorldPosition(g.c.pos.clone()),n=o.p.n,cab=o.p.b[n.cab].getWorldPosition(g.c.pos.clone()),f=g.c.pos.clone().set(0,0,1).applyQuaternion(b.getWorldQuaternion(g.c.q.clone())),a=Math.atan2(f.x,f.z)+(+gi)*Math.PI/180,d={t:2.2,c:1.05,e:4.2}[z],y=cab.y+{t:-.22,c:.06,e:-.62}[z];k.clearViewOffset();k.position.set(cab.x+Math.sin(a)*d,y+.12,cab.z+Math.cos(a)*d);k.lookAt(cab.x,y,cab.z);k.fov=28;k.aspect=480/620;k.updateProjectionMatrix();k.updateMatrixWorld();g.pinta1()},[po,gi,z,ro]);const f=T+'cu_'+sal.replace(/\W/g,'')+i+++'.jpg';await p.screenshot({path:f,type:'jpeg',quality:88});fs.push(f)}
+require('child_process').execFileSync('python3',['-c',`import sys
+from PIL import Image
+o,*L=sys.argv[1:];c=4;h=(len(L)+c-1)//c;s=Image.new('RGB',(480*c,620*h))
+for i,f in enumerate(L):s.paste(Image.open(f),(i%c*480,i//c*620))
+s.save(o,quality=88)`,T+sal,...fs]);await p.fin()})();

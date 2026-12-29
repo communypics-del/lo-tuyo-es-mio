@@ -9,6 +9,7 @@ export const MOTORES={
   box6:{f:[0,120,240,360,480,600],d:[0,.5,.2,.7,.35,.1],g:[1,.93,1.05,.9,1.02,.96],ir:1,mez:.5,adm:.7,sil:.6,gra:.9},
   l6:{f:[0,120,240,360,480,600],d:[0,.25,.5,.3,.15,.4],g:[1,.97,1.02,.95,1,.98],ir:0,mez:.7,adm:.6,sil:.4,gra:1},
   v8p:{f:[0,90,180,270,360,450,540,630],d:[0,.6,.2,.8,.3,.5,.1,.7],g:[1,.9,1.05,.94,1.02,.88,1,.95],ir:1,mez:.7,adm:.7,sil:.5,gra:.85},
+  v12:{f:[0,60,120,180,240,300,360,420,480,540,600,660],d:[0,.5,.2,.7,.3,.6,.1,.8,.25,.55,.15,.65],g:[1,.95,1.03,.92,1.02,.96,1,.94,1.04,.93,1.01,.97],ir:0,mez:.75,adm:.7,sil:.3,gra:.8},
   rota:{f:[0,180,360,540],d:[0,.15,.05,.2],g:[1,.98,1.02,.97],ir:1,mez:.8,adm:.8,sil:.4,gra:.8,rota:1},
   l2:{f:[0,360],d:[0,.4],g:[1,.95],ir:0,mez:.2,adm:.5,sil:.2,gra:1.3}};
 export function fft(re,im,inv){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}for(let l=2;l<=n;l<<=1){const h=l>>1,a=(inv?2:-2)*Math.PI/l,C=new Float64Array(h),S=new Float64Array(h);for(let k=0;k<h;k++){C[k]=Math.cos(a*k);S[k]=Math.sin(a*k)}for(let i=0;i<n;i+=l)for(let k=0;k<h;k++){const p=i+k,q=p+h,x=re[q]*C[k]-im[q]*S[k],y=re[q]*S[k]+im[q]*C[k];re[q]=re[p]-x;im[q]=im[p]-y;re[p]+=x;im[p]+=y}}if(inv)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n}}
