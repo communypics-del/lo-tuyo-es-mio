@@ -36,7 +36,7 @@ export const COMUN={acabado:'brillante',negroCapo:0,numOn:1,num:'7',cNum:'#0e0f1
 export const PELADA={acabado:'brillante',franja:'ninguna',negroCapo:0,numOn:0,piloto:'',copi:'',puerta:'',capoT:'',paraT:'',marcas:0,llanta:'chapa',cLlanta:'#b9bdc1',aLlanta:'pintada',goma:'calle',presion:0,aleron:0,labio:0,toma:0,barreros:0,ganchos:0,antena:0,espejos:1,barral:0,luz:'calida',vidrio:'claro',jaula:0,butaca:'#5d6369',buzo:'#2b2e33',buzo2:'#5d6369',
  motor:0,escape:'original',marchas:5,final:-1,peso:0,altura:0,dureza:-1,barraD:0,barraT:0,frenos:0,sesgo:0,direc:0};
 // ficha de manejo: parte del auto de carrera y le aplica lo elegido
-const GOMA={calle:[.93,.80,.72,.86],ripio:[1,1,1,1],barro:[.94,1.05,1.16,1.10],asfalto:[1.16,.74,.60,.90],nieve:[.92,1.0,1.06,1.06]};
+const GOMA={calle:[.95,.80,.72,.86,-.1],ripio:[1,1,1,1,.25],barro:[.92,1.05,1.16,1.10,.4],asfalto:[1.15,.74,.60,.90,-.2],nieve:[.93,1.0,1.06,1.06,1]};
 export function ficha(b,t){const e={...b,k:[...b.k],rebote:[...b.rebote],bache:[...b.bache],barra:[...b.barra],inercia:[...b.inercia]};
   const mo=[.52,.76,1,1.22][t.motor]??1,es={original:.97,deportivo:.99,libre:1}[t.escape]??1;e.nm=b.nm.map(v=>v*mo*es);e.corte=b.corte+[-500,-200,0,250][t.motor];
   const n=t.marchas,R=b.marchas,m=[];for(let i=0;i<n;i++)m.push(R[0]*Math.pow(R[R.length-1]/R[0],i/(n-1)));e.marchas=n===R.length?[...R]:m;e.final=b.final*(1+.085*t.final);
@@ -45,7 +45,7 @@ export function ficha(b,t){const e={...b,k:[...b.k],rebote:[...b.rebote],bache:[
   const du=1+.16*t.dureza,am=1+.13*t.dureza;for(let i=0;i<2;i++){e.k[i]*=du;e.rebote[i]*=am;e.bache[i]*=am;e.barra[i]*=1+.40*(i?t.barraT:t.barraD)}
   e.resto=b.resto+.022*t.altura;e.freno=b.freno*[.72,.88,1][t.frenos];e.sesgo=b.sesgo+.055*t.sesgo;e.direc=1+.22*t.direc;
   e.cla=b.cla*(t.aleron?1:.35)+(t.labio?0:-.03);e.cda=b.cda*(t.aleron?1:.93)*(t.barral?1:.98);
-  const g=GOMA[t.goma]||GOMA.ripio,p=t.presion;e.goma=[g[0]*(1+.02*p),g[1]*(1-.025*p),g[2]*(1-.02*p),g[3]];e.pinta=1-.25*p;return e}
+  const g=GOMA[t.goma]||GOMA.ripio,p=t.presion;e.goma=[g[0]*(1+.02*p),g[1]*(1-.025*p),g[2]*(1-.02*p),g[3],g[4]];e.pinta=1-.25*p;return e}
 export const cv=e=>Math.round(Math.max(...e.rpm.map((r,i)=>e.nm[i]*r))/7023.5);
 // numeros para mostrar, de 0 a 1
 export function notas(e){const p=cv(e)/e.masa;return[['Potencia',cv(e)+' CV',p/.36],['Peso',Math.round(e.masa)+' kg',(e.masa-700)/900],['Agarre en tierra','',(e.goma[1]*(e.centro?1:.9)-.55)/.55],['Agarre en asfalto','',(e.goma[0]-.8)/.4],['Frenos','',(e.freno*e.goma[1]/e.masa)/3.7]]}

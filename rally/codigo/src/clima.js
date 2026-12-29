@@ -8,6 +8,8 @@ THREE.ShaderChunk.fog_pars_fragment='#ifdef USE_FOG\nuniform vec3 fogColor,uSol,
 THREE.ShaderChunk.fog_fragment=`#ifdef USE_FOG
 vec3 fd=vFw-cameraPosition;float fl=length(fd);float fs=pow(max(0.,dot(fd/fl,uSol)),5.);float ff=1.-exp(-fl*fogDensity);gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uGlow,fs*.7),ff);
 #endif`;
+import {T} from './camino.js';
+export const climaDe=k=>{const c=CLIMAS[k]||CLIMAS.tarde;return{...c,...(T.pol?{pol:T.pol.map(v=>v.map(x=>x*(c.noc>.5?.2:c.moj>.5?.45:1)))}:{}),...(T.clima[k]||{})}};
 export const CLIMAS={
   tarde:{n:'Atardecer',sol:[-.86,.27,.42],luz:0xffc08a,li:4.2,arr:0x8ea6d8,aba:0x6f5a40,hi:.80,nie:0xaa9ba0,de:.00026,glow:[1.12,.72,.42],cen:[.10,.20,.44],hor:[.80,.60,.46],nc:[1.45,.86,.50],ns:[.27,.29,.38],cu:.47,exp:.98,moj:0,noc:0,env:.70,pol:[[.36,.26,.18],[1.05,.76,.52]],sue:0x5e4630,sat:1.0,con:1.12,ton:[1.03,1.0,.95]},
   dia:{n:'Mañana',sol:[-.62,.56,.48],luz:0xffedd2,li:3.7,arr:0xb5cce4,aba:0x8a7450,hi:.55,nie:0xa3bbd0,de:.00017,glow:[.93,.82,.66],cen:[.13,.30,.60],hor:[.60,.72,.83],nc:[1.05,1.01,.95],ns:[.56,.60,.67],cu:.53,exp:.92,moj:0,noc:0,env:.62,pol:[[.58,.46,.32],[1.08,.87,.62]],sue:0x7d7055,sat:1.08,con:1.07,ton:[1.02,1,.97]},
