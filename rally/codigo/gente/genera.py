@@ -17,6 +17,7 @@ for l in 'LR':
     for f in range(1,6):
         for k in range(1,4):HU.append((f'd{f}{k}{l}','man'+l if k==1 else f'd{f}{k-1}{l}',H(f'finger{f}-{k}.{l}')))
     HU+=[('mus'+l,'cad',H('upperleg01.'+l)),('pan'+l,'mus'+l,H('lowerleg01.'+l)),('pie'+l,'pan'+l,H('foot.'+l)),('ded'+l,'pie'+l,H('toe1-1.'+l))]
+for l in 'LR':HU.append(('hom'+l,'cla'+l,H('upperarm01.'+l)))
 NH=[h[0] for h in HU];IH={n:i for i,n in enumerate(NH)}
 def mapa(b):
     l=b[-1] if b[-2:] in('.L','.R') else '';c=b[:-2] if l else b
@@ -97,7 +98,17 @@ else:
     R0,X,F,CI,CT,z0=buzo();np.savez(fc,a=R0,b=X,c=np.array(F,object),d=CI,e=CT,f=z0)
 CI,CT,z0=float(CI),float(CT),float(z0)
 # mapa de pintura del buzo (0..1): torso [0,.56]x[0,.42], brazos, piernas. Todo a 1 m = .5
-WX=pesos(R0,3);IB=[IH[k+l] for l in 'LR' for k in('bra','ant','gir','man')];IP=[[IH[k+l] for k in('mus','pan','pie')] for l in 'LR']
+WX=pesos(R0,5)
+def suaviza(W,F,n,mk=None):
+    # reparte los pesos entre vecinos: el hombro y la ingle doblan sin escalones
+    e=np.unique(np.sort(np.array([(a,b) for f in F for a,b in zip(f,f[1:]+f[:1])]),1),axis=0);g=np.zeros(len(W));np.add.at(g,e[:,0],1);np.add.at(g,e[:,1],1)
+    for _ in range(n):
+        A=np.zeros_like(W);np.add.at(A,e[:,0],W[e[:,1]]);np.add.at(A,e[:,1],W[e[:,0]]);A/=np.maximum(1,g)[:,None];k=.5 if mk is None else .5*mk[:,None];W=W*(1-k)+A*k
+    return W/W.sum(1,keepdims=True)
+WX0=WX.copy()
+_h=H('upperarm01.L');_c=H('upperleg01.L');_ax=np.stack([abs(R0[:,0]),R0[:,1],R0[:,2]],1);_m=np.maximum(np.clip(1.6-np.linalg.norm(_ax-_h,axis=1)/.12,0,1),np.clip(1.5-np.linalg.norm(_ax-_c-[0,0,-.02],axis=1)/.15,0,1)*.7)
+WX=suaviza(suaviza(WX,F,45,_m),F,4)
+IB=[IH[k+l] for l in 'LR' for k in('bra','ant','gir','man')];IP=[[IH[k+l] for k in('mus','pan','pie')] for l in 'LR']
 ES=.52
 def limbo(p,A,l,arr):
     """largo y angulo sobre una linea quebrada A; angulo 0 = afuera/arriba"""
@@ -110,7 +121,7 @@ def limbo(p,A,l,arr):
     return best[1],best[2]
 xh=H('upperarm01.L')[0];reg=[];CR=.02+H('upperleg01.L')[2]-.075
 def zona(f):
-    c=R0[f].mean(0);w=WX[f].mean(0);l=0 if c[0]>0 else 1
+    c=R0[f].mean(0);w=WX0[f].mean(0);l=0 if c[0]>0 else 1
     if w[IB[:4]].sum()>.5:return 1
     if w[IB[4:]].sum()>.5:return 2
     if c[2]<CR+.0:return 3 if c[0]>0 else 4
@@ -151,7 +162,7 @@ def oclu(X,N,arb,n=26,L=.25):
             h=arb.ray_cast(Q(x+nn*.003),Q(d),L);t+=w;k+=w*(1 if h[0] is None else .15+.6*h[3]/L)
         r[i]=k/t
     return r
-arb=BVHTree.FromPolygons([Q(x) for x in X],[tuple(int(i) for i in t) for t in TV]);NX=normales(X,TV);suma('buzo','buzo',X,TV,UV,TT,WX,NX,oclu(X,NX,arb))
+arb=BVHTree.FromPolygons([Q(x) for x in X],[tuple(int(i) for i in t) for t in TV]);NX=normales(X,TV);suma('buzo','buzo',X,TV,UV,TT,WX,NX,.42+.58*oclu(X,NX,arb))
 # cuello, puños, cinto: tiras con volumen
 def anillo(sel,ex,alt,esp,n,mat,eje=(0,0,1),cen=None,m=40):
     e=Q(eje).normalized();a=e.orthogonal().normalized();b=e.cross(a);C=Q(cen);pts=X[sel];S=[]
@@ -171,7 +182,10 @@ def anillo(sel,ex,alt,esp,n,mat,eje=(0,0,1),cen=None,m=40):
     if ((vs[T].mean(1)-np.array(C))*f).sum()<0:T=T[:,::-1]
     suma(n,mat,vs,T,W=pesos(vs))
 anillo(abs(X[:,2]-CI)<.02,0,.040,.004,'cinto','cinto',cen=(0,cx[1],CI),m=56)
-se=(X[:,2]>CT)&(abs(X[:,0])<.12);cc=X[se].mean(0);anillo(se,.0,.034,.003,'cuello','cinto',cen=(0,cc[1],CT+.022))
+se=(X[:,2]>CT)&(abs(X[:,0])<.12);cc=X[se].mean(0);anillo(se,.0,.036,.002,'cuello','cinto',cen=(0,cc[1],CT+.018));SAL[-1]['W']=suaviza_c=np.tile(np.eye(len(NH),dtype=np.float32)[IH['es3']]*.62+np.eye(len(NH),dtype=np.float32)[IH['cue']]*.38,(len(SAL[-1]['W']),1))
+# terminacion elastica del pantalon, metida en la botita
+for l,sg in(('L',1),('R',-1)):
+    q=(X[:,2]<z0+.05)&(X[:,0]*sg>0);cc=X[q].mean(0);X[(X[:,2]<z0+.022)&(X[:,0]*sg>0)]*=1;anillo(q,.0,.040,.003,'tob'+l,'cinto',cen=(cc[0],cc[1],z0+.012),m=30)
 # ---------- piel: cabeza+cuello, manos; uv original
 Tb,Ttb=mh.tri([B[2][k] for k in BC],[B[3][k] for k in BC]);NB=normales(P,Tb);W3=WB[Tb].mean(1)
 hd=W3[:,[IH['cab'],IH['cue']]].sum(1)>.35;suma('cabeza','piel',P,Tb[hd],B[1],Ttb[hd],WB,NB)
@@ -193,8 +207,8 @@ for l in 'LR':
 # pasamontanas: cabeza agrandada, la cara queda abierta en los ojos
 hb=W3[:,[IH['cab'],IH['cue']]].sum(1)>.6;c=P[Tb].mean(1);oj=H('eye.L') if 'eye.L' in mh.SK['bones'] else None
 ab=None
-PP=P+NB*.0035;el=lambda q:np.sqrt((q[:,0]/.056)**2+((q[:,2]-oj[2]+.004)/.030)**2);fr_=(P[:,1]<oj[1]+.045);e_=el(PP);mv=fr_&(e_>.72)&(e_<1.32);PP[mv,0]/=e_[mv];PP[mv,2]=(PP[mv,2]-oj[2]+.004)/e_[mv]+oj[2]-.004
-ab=(c[:,1]<oj[1]+.045)&(el(PP[Tb].mean(1))<.999);suma('pasa','tela',PP,Tb[hb&~ab],B[1],Ttb[hb&~ab],WB)
+PP=P+NB*.0035;el=lambda q:np.sqrt((q[:,0]/.056)**2+((q[:,2]-oj[2]+.004)/.030)**2);fr_=(P[:,1]<oj[1]+.045);e_=el(PP);mv=0
+ab=(c[:,1]<oj[1]+.045)&(el(PP[Tb].mean(1))<.999);suma('pasa','tela',PP,Tb[hb],B[1],Ttb[hb],WB)
 ab=0&(c[:,1]<oj[1]+.018)&(abs(c[:,2]-oj[2]+.004)<.030)&(abs(c[:,0])<.058)
 # ojos, cejas, pelos, calzado
 def prenda(d,q,n,mat,rig=None):
@@ -204,7 +218,7 @@ for i,q in enumerate(['short01','short02','short03','short04','afro01'] if SX=='
 k=prenda('clothes','shoes05','zapa','zapa');tapz=set(k['bo'].tolist())
 # caña de la botita: sigue el tobillo
 for l in 'LR':
-    c0=Q(H('foot.'+l));vs=[];mm=32;pf=[(-.030,1.12),(.0,1.06),(.03,1.0),(.07,1.05),(.105,1.13),(.110,1.16),(.112,1.10),(.10,1.02)];sg=[v for v in cuv if WB[v,IH['pan'+l]]+WB[v,IH['pie'+l]]>.5]
+    c0=Q(H('foot.'+l));vs=[];mm=32;pf=[(-.030,1.12),(.0,1.06),(.03,1.0),(.05,.98),(.065,.96),(.072,.95),(.074,.93),(.07,.90)];sg=[v for v in cuv if WB[v,IH['pan'+l]]+WB[v,IH['pie'+l]]>.5]
     for h,e in pf:
         z=c0.z+h;q=P[sg];q=q[abs(q[:,2]-z)<.014];cc=q.mean(0);rx=(q[:,0].max()-q[:,0].min())/2;ry=(q[:,1].max()-q[:,1].min())/2;cy=(q[:,1].max()+q[:,1].min())/2;cxx=(q[:,0].max()+q[:,0].min())/2
         if h<.02:ry=min(ry,.052);cy=c0.y+.0 if h<0 else cy
@@ -362,6 +376,10 @@ bl=[];of=0;PZ=[]
 def mete(a):
     global of
     b=a.tobytes();b+=b'\0'*(-len(b)%4);bl.append(b);o=of;of+=len(b);return o
+# el giro del brazo sobre su eje se reparte de a poco desde el hombro
+for q in SAL:
+    for l in 'LR':
+        a,b=H('upperarm01.'+l),H('lowerarm01.'+l);d=b-a;L=np.linalg.norm(d);t=np.clip(((q['P']-a)@(d/L))/L,0,1);t=t*t*(3-2*t);w=q['W'][:,IH['bra'+l]].copy();q['W'][:,IH['hom'+l]]+=w*(1-t);q['W'][:,IH['bra'+l]]=w*t
 for q in SAL:
     n=len(q['P']);p=np.round(cj(q['P'])*16000).astype('<i2');no=np.round(cj(q['N'])*127).astype('i1');A=np.zeros((n,4),'i1');A[:,:3]=no;A[:,3]=np.round(np.broadcast_to(q['ao'],(n,))*127);u=np.round(np.clip(q['U']/2,0,1)*65535).astype('<u2');i4=np.argsort(-q['W'],1)[:,:4];w=np.take_along_axis(q['W'],i4,1);w/=w.sum(1,keepdims=True);w8=np.round(w*255).astype(int);w8[:,0]+=255-w8.sum(1);P4=np.zeros((n,4),'<i2');P4[:,:3]=p
     PZ.append(dict(n=q['n'],m=q['m'],v=n,t=len(q['T'])*3,p=mete(P4),nn=mete(A),u=mete(u),i=mete(i4.astype('u1')),w=mete(w8.astype('u1')),x=mete(q['T'].astype('<u2').ravel())))

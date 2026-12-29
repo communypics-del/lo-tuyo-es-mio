@@ -1,0 +1,3 @@
+#!/bin/bash
+# corre varias pruebas a la vez: tools/corre.sh "of" "pb cordoba" ...
+cd "$(dirname "$0")/.."; for t in "$@"; do ( set -- $t; n=$1; shift; timeout 175 node tools/$n.cjs "$@" 2>&1 | tail -${L:-7} | cut -c1-${C:-420} | sed "s/^/[$t] /" ) & done; wait

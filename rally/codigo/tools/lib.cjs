@@ -4,4 +4,4 @@ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader',
 const t=Date.now();await p.goto('http://localhost:'+srv.address().port);await p.waitForFunction(()=>window.__g&&__g.E.est==='menu'||/No se pudo/.test(document.querySelector('#cm').textContent),null,{timeout:90000}).catch(e=>console.log('no abre',e.message.slice(0,90)));p.carga=Date.now()-t;
 p.pasa=(s,f)=>p.evaluate(([s,f])=>{const g=f?eval('('+f+')'):null,n=Math.round(s*60);for(let i=0;i<n;i++){if(g&&g(i/60)===true)return i/60;__g.mundo(1/60)}return s},[s,f?String(f):null]);
 p.foto=async n=>{await p.evaluate(()=>{__g.mundo(1/60);__g.M.pasa(__g.W.t||1,__g.cam,__g.c.pos,true);__g.pinta1()});await p.screenshot({path:exports.T+n+'.png'})};
-p.fin=async()=>{console.log('errores',p.errs.length,p.errs.slice(0,3).join('\n'));await b.close();srv.close();process.exit(p.errs.length?1:0)};return p};
+p.T=exports.T;p.fin=async()=>{console.log('errores',p.errs.length,p.errs.slice(0,3).join('\n'));await b.close();srv.close();process.exit(p.errs.length?1:0)};return p};
