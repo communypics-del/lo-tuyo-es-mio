@@ -1,0 +1,2 @@
+import {Coche,AUTO,DT} from '../src/fisica.js';import {ficha,COMUN} from '../src/taller.js';import {maneja} from '../src/piloto.js';
+for(const tr of['4x4','del','tras']){const c=new Coche(ficha(AUTO,{...COMUN,traccion:tr}));c.pone(170,1);let o=[],t=0,rec=0;for(let i=0;i<240*60;i++){if(i%4===0)maneja(c,1,.7);c.paso(DT);t+=DT;if(i%720===0)o.push(`${c.s|0}/${(c.v*3.6)|0}/${c.marcha}/${c.ctl.gas.toFixed(1)}/${(c.r[0].om*.325*3.6)|0}/${c.lat?.toFixed?.(1)}`)}console.log(tr,o.join(' '))}

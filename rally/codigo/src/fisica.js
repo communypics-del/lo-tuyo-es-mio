@@ -1,7 +1,7 @@
 // Fisica del auto, 240 pasos por segundo: cuerpo rigido, cuatro suspensiones, neumaticos sobre grava, turbo, diferenciales y golpes.
 // Parte de la estructura (suspension por rayo, curva combinada, anclaje en reposo) viene de drive-game, (c) 2026 bwchoi, licencia MIT (ver LICENCIAS.txt).
 import {Vector3,Quaternion,Matrix4} from 'three';import {pisa,H,pose} from './camino.js';
-const G=9.81,clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,V=()=>new Vector3();export const DT=1/240;
+const G=9.81,clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,V=()=>new Vector3();export const DT=1/240;const UNO=[1,1,1,1];
 export const AUTO={nombre:'Puma 16T',masa:1360,inercia:[1720,1850,560],comH:.5,ejeD:-1.13,ejeT:1.36,trocha:.76,radio:.325,largo:[-1.98,1.93],ancho:.87,
   k:[50000,45000],rebote:[4300,4000],bache:[2700,2500],barra:[9000,13000],resto:.30,tope:.2,anclaY:.045,
   rpm:[800,1500,2200,2800,3400,4000,4800,5500,6200,6800,7200],nm:[130,190,290,395,435,440,425,395,350,300,120],ralenti:950,corte:7050,
@@ -15,6 +15,7 @@ export class Coche{
     this.ctl={dir:0,gas:0,freno:0,mano:0};this.ayuda={trac:.6,estab:.6,abs:true};this.auto=true;this.a=[V(),V(),V(),V(),V(),V()];this.sano();this.rompe=1;this.con=new Map();this.golpes=[];this.rocas=null;this.uv=99;this.ug=0;this._n=V();this._v=V();this._l=V();this.agarre=1;this.cero()}
   cero(){this.marcha=1;this.rpm=this.e.ralenti;this.tc=0;this.cd=0;this.hold=0;this.turbo=0;this.corta=0;this.volc=0;this.aire=0;this.caida=0;this.g=V();this.golpe=0;this.s=0;this.lat=0;this.panza=0;this.descarga=0}
   pone(s,sentido=1){const p=pose(s),m=new Matrix4().lookAt(V(),new Vector3(p.tx*sentido,(pose(s+3).y-pose(s-3).y)/6*sentido,p.tz*sentido),new Vector3(0,1,0));this.q.setFromRotationMatrix(m);this.vel.set(0,0,0);this.w.set(0,0,0);this.pos.set(p.x,Math.max(p.y,H(p.x,p.z))+this.e.comH+.03,p.z);this.cero();for(const r of this.r){r.om=0;r.comp=.07;r.sa=0}this.s=s}
+  equipa(e){this.e=e;for(const r of this.r){r.x=(r.i&1?1:-1)*e.trocha;r.z=r.del?e.ejeD:e.ejeT;r.rad=e.radio}}
   topeM(){const c=this.dano.caja,n=this.e.marchas.length;return c>.85?2:c>.6?3:c>.35?n-2:n}
   sube(){if(this.marcha<0)this.marcha=1;else if(this.marcha<this.topeM()&&this.tc<=0){this.marcha++;this.tc=.13+this.dano.caja*.5;this.hold=2.5}}
   baja(){if(this.marcha>1&&this.tc<=0){const o=(this.r[0].om+this.r[1].om+this.r[2].om+this.r[3].om)/4;if(o*this.e.marchas[this.marcha-2]*this.e.final*9.55<this.e.corte+350){this.marcha--;this.tc=.12;this.hold=2.5}}else if(this.marcha===1&&Math.abs(this.v)<2)this.marcha=-1}
@@ -42,18 +43,18 @@ export class Coche{
   paso(dt){const e=this.e,F=this.F.set(0,-e.masa*G,0),T=this.T.set(0,0,0),A=this.a,c=this.ctl,D=this.dano;this.iq.copy(this.q).invert();const up=this.up.set(0,1,0).applyQuaternion(this.q),fw=this.fw.set(0,0,-1).applyQuaternion(this.q),rt=this.rt.set(1,0,0).applyQuaternion(this.q),R=this.r;
     const v=this.v=this.vel.dot(fw),vl=this.vel.dot(rt);this.beta=Math.abs(v)>4?Math.atan2(vl,Math.abs(v)):0;
     // direccion: el tope baja con la velocidad y la ayuda contravolantea hacia donde va el auto
-    let dir=c.dir*this.tope();const b=this.beta,mu=.05;if(v>5&&Math.abs(b)>mu)dir+=clamp((b-Math.sign(b)*mu)*(.35+.55*this.ayuda.estab),-.42,.42);dir=clamp(dir,-.62*(1-.9*D.izq*D.izq*(D.izq>.25?1:.5)),.62*(1-.9*D.der*D.der*(D.der>.25?1:.5)));this.desgasta(dt);
+    let dir=c.dir*Math.min(.62,this.tope()*(e.direc||1));const b=this.beta,mu=.05;if(v>5&&Math.abs(b)>mu)dir+=clamp((b-Math.sign(b)*mu)*(.35+.55*this.ayuda.estab),-.42,.42);dir=clamp(dir,-.62*(1-.9*D.izq*D.izq*(D.izq>.25?1:.5)),.62*(1-.9*D.der*D.der*(D.der>.25?1:.5)));this.desgasta(dt);
     // motor, embrague y turbo
     const rel=(this.marcha<0?e.atras:e.marchas[this.marcha-1])*e.final,sg=this.marcha<0?-1:1,om=e.reparto*(R[0].om+R[1].om)/2+(1-e.reparto)*(R[2].om+R[3].om)/2,rr=Math.abs(om)*rel*9.549,ru=Math.abs(v)/e.radio*rel*9.549;
     this.tc-=dt;this.ug-=dt;this.cd-=dt;this.hold-=dt;const lanza=Math.abs(this.marcha)===1&&c.gas>.1&&rr<e.ralenti+c.gas*3300,pat=lanza?e.ralenti+c.gas*3300:rr;this.rpm+=(clamp(pat,e.ralenti,e.corte+150)-this.rpm)*Math.min(1,dt*(this.tc>0?14:45));
     const pisado=c.freno>.55||c.mano>.3,suelto=this.tc>0||lanza||pisado&&rr<1800||c.mano>.3;
-    if(this.auto&&this.marcha>0&&this.tc<=0&&this.cd<=0&&this.hold<=0&&!lanza){if(ru>e.corte-450&&rr>e.corte-500&&this.marcha<this.topeM()){this.marcha++;this.tc=.12+D.caja*.5;this.cd=.5}else if(this.marcha>1){const m=Math.max(ru,rr*.8)*e.marchas[this.marcha-2]/e.marchas[this.marcha-1],lim=c.freno>.2?e.corte-900:c.gas>.7?5300:4300;if(m<lim){this.marcha--;this.tc=.1;this.cd=.3}}}
+    if(this.auto&&this.marcha>0&&this.tc<=0&&this.cd<=0&&this.hold<=0&&!lanza){if(ru>e.corte-450&&rr>e.corte-500&&this.marcha<this.topeM()){this.marcha++;this.tc=.12+D.caja*.5;this.cd=.5}else if(this.marcha>1){const m=Math.max(ru,rr*.8)*e.marchas[this.marcha-2]/e.marchas[this.marcha-1],lim=c.freno>.2?e.corte-900:c.gas>.7?e.corte-1750:e.corte-2750;if(m<lim){this.marcha--;this.tc=.1;this.cd=.3}}}
     let gas=this.tc>0?0:c.gas;gas*=1-this.corta;if(this.rpm>=e.corte)gas=0;const met=gas*clamp((this.rpm-1500)/2000,.05,1),antes=this.turbo;this.turbo+=(met-this.turbo)*dt*(met>this.turbo?3.4:5);if(c.gas<.15&&antes>.6&&this.descarga<=0)this.descarga=.45;this.descarga-=dt;
     let par0=par(e,this.rpm)*(D.muerto==='motor'||this.tos>0?0:gas)*(.5+.5*this.turbo*(1-.6*D.motor))*(1-.5*D.motor);let tm=par0*rel*.88*sg;const fm=suelto&&!lanza?0:(1-gas)*(18+.0095*this.rpm)*rel*.88;tm-=Math.sign(om)*Math.min(1,Math.abs(om)/3)*fm;if(c.mano>.3)tm=sg*par0*rel*.88*.45;
     const quieto=c.gas<.03&&c.freno<.03&&c.mano<.1&&this.vel.lengthSq()<.5&&this.marcha>0;
-    const dc=c.mano>.3?0:clamp(((R[0].om+R[1].om)-(R[2].om+R[3].om))*70,-900,900),dd=clamp((R[0].om-R[1].om)*110,-420,420),dt2=clamp((R[2].om-R[3].om)*160,-900,900),k0=quieto?0:1,rf=c.mano>.3?1:e.reparto;
+    const dc=c.mano>.3?0:clamp(((R[0].om+R[1].om)-(R[2].om+R[3].om))*70*(e.centro??1),-900,900),dd=clamp((R[0].om-R[1].om)*110,-420,420),dt2=clamp((R[2].om-R[3].om)*160,-900,900),k0=quieto?0:1,rf=c.mano>.3?1:e.reparto;
     const td=[tm*rf/2-(dd+dc/2)*k0,tm*rf/2+(dd-dc/2)*k0,tm*(1-rf)/2-(dt2-dc/2)*k0,tm*(1-rf)/2+(dt2+dc/2)*k0],Im=suelto?0:.16*rel*rel/4;
-    let cont=0,pat2=0,clava=0,past=0;
+    let cont=0,pat2=0,clava=0,past=0;const go=e.goma||UNO;
     for(let i=0;i<4;i++){const r=R[i],q=r.p;r.dir=(r.del?dir*(r.x*dir>0?1.04:.96):0)+r.tor;const rad=r.rad,resto=e.resto-.10*r.sus*(r.sus>.3?1:.4);if(r.perd)td[i]=0;const o=A[0].set(r.x,e.anclaY,r.z).applyQuaternion(this.q).add(this.pos);let gx=o.x,gz=o.z,L=0;const uy=Math.max(.35,up.y);
       for(let k=0;k<2;k++){pisa(gx,gz,q);L=(o.y-q.y)/uy;if(k<1){gx=o.x-up.x*L;gz=o.z-up.z*L}}
       const comp=resto+rad-L,ant=r.comp;r.toca=comp>-.01&&up.y>.15;let fren=c.freno*e.freno*(r.del?e.sesgo:1-e.sesgo)/2+(r.del?0:c.mano*2600)+(quieto?800:0);fren*=r.freno;const Iw=1.15+Im;
@@ -62,7 +63,7 @@ export class Coche{
       r.c.copy(o).addScaledVector(up,-(L-rad));const n=A[1].set(q.nx,q.ny,q.nz),p=A[2].copy(o).addScaledVector(up,-L);this.suma(p,n,N);if(N<2){r.om+=td[i]*dt/Iw;continue}
       const cs=Math.cos(r.dir),sn=Math.sin(r.dir),f=A[3].copy(fw).multiplyScalar(cs).addScaledVector(rt,sn);f.addScaledVector(n,-f.dot(n)).normalize();const vc=this.velEn(p,this._v||(this._v=V())),lx=vc.dot(f),l=(this._l||(this._l=V())).crossVectors(f,n).normalize(),ly=vc.dot(l),av=Math.abs(lx);
       // neumatico: en grava suelta el pico llega con mas deriva, y al deslizar amontona piedras que frenan
-      const su=q.suelta,pa=q.pasto,kp=mix(.1,.2,su)+.05*pa,ap=mix(.125,.215,su)+.05*pa,C=mix(1.42,1.2,Math.max(su,pa)),B=Math.tan(Math.PI/(2*C)),m0=(r.del?1.02:e.cola)*this.agarre*mix(mix(.86,.66,su),.54,pa)*(1-1.6e-5*(N-3400))*(r.perd?.45:.68+.32*r.aire)*(1-.15*r.sus);
+      const su=q.suelta,pa=q.pasto,kp=mix(.1,.2,su)+.05*pa,ap=mix(.125,.215,su)+.05*pa,C=mix(1.42,1.2,Math.max(su,pa)),B=Math.tan(Math.PI/(2*C)),m0=(r.del?1.02:e.cola)*(this.agarre<1?1-(1-this.agarre)*(2-go[3]):1)*mix(mix(go[0],go[1],su),go[2],pa)*mix(mix(.86,.66,su),.54,pa)*(1-1.6e-5*(N-3400))*(r.perd?.45:.68+.32*r.aire)*(1-.15*r.sus);
       const sr=(r.om*rad-lx)/Math.max(av,2.2),sa=Math.atan2(ly,Math.max(av,1));r.sa+=(sa-r.sa)*Math.min(1,(av+2)*dt/.32);r.sr=sr;
       const sx=sr/kp,sy=r.sa/ap,ro=Math.max(1e-4,Math.hypot(sx,sy)),t=Math.sin(C*Math.atan(B*ro));let fx=m0*N*t*sx/ro,fy=-m0*N*t*sy/ro;
       const dx=r.om*rad-lx,vd=Math.hypot(dx,ly),am=(.17*su+.12*pa)*N*Math.min(1,vd/5);if(vd>.05){const bl=Math.min(1,av/4);fx+=am*dx/vd*.6;fy-=am*ly/vd*bl}
