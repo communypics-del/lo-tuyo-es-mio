@@ -1,0 +1,13 @@
+// Fantasma: guarda por donde fue tu mejor pasada y la muestra como un auto transparente.
+import * as THREE from 'three';import {coche} from './cochecito.js';
+const HZ=6,K='sierras-fantasmas',MAX=24;let bd=null;const abre=()=>bd||(bd=new Promise((s,n)=>{const r=indexedDB.open(K,1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>s(r.result);r.onerror=()=>n(r.error)}));
+const usa=async(m,f)=>{const d=await abre();return new Promise((s,n)=>{const t=d.transaction('v',m),r=f(t.objectStore('v'));t.oncomplete=()=>s(r?.result);t.onerror=()=>n(t.error)})};
+export function creaFantasma(){let S=null,g=null,cinta=[],D=null,sig=0,clave='';const q=new THREE.Quaternion(),q2=new THREE.Quaternion(),e=new THREE.Euler();
+  const arma=()=>{g=new THREE.Mesh(coche(1),new THREE.MeshBasicMaterial({color:0x7fd0ff,transparent:true,opacity:.34,depthWrite:false,fog:true}));g.visible=false;g.renderOrder=3;S.add(g)};
+  return{get hay(){return!!D},get largo(){return D?.t||0},escena(s){S=s},async pide(k){clave=k;D=null;try{const v=await usa('readonly',o=>o.get(k));if(clave===k&&v?.d?.length>12)D=v}catch{}},
+    empieza(){cinta=[];sig=0;if(g)g.visible=false},
+    graba(t,c){if(t<sig)return;sig+=1/HZ;if(cinta.length>7*HZ*1500)return;q.copy(c.q);e.setFromQuaternion(q,'YXZ');cinta.push(Math.round(c.pos.x*20),Math.round((c.pos.y-c.e.comH)*20),Math.round(c.pos.z*20)|0,Math.round(e.y*5000),Math.round(e.x*5000),Math.round(e.z*5000),Math.round(t*100)%30000)},
+    async guarda(k,t,s){const d=Int32Array.from(cinta);if(d.length<70)return;const v={t,d,s,f:Date.now()};if(clave===k)D=v;try{await usa('readwrite',o=>o.put(v,k));const L=await usa('readonly',o=>o.getAllKeys());if(L.length>MAX){const T=await Promise.all(L.map(async k=>[k,(await usa('readonly',o=>o.get(k)))?.f||0]));T.sort((a,b)=>a[1]-b[1]);for(const[k]of T.slice(0,L.length-MAX))await usa('readwrite',o=>o.delete(k))}}catch{}},
+    pasa(t,ver,c){if(!D||!ver){if(g)g.visible=false;return}if(!g)arma();const n=D.d.length/7,u=t*HZ,i=Math.min(n-2,u|0),f=Math.min(1,u-i),a=i*7,b=a+7,d=D.d,m=(k,s)=>(d[a+k]+(d[b+k]-d[a+k])*f)/s;if(u>n+HZ*2){g.visible=false;return}g.position.set(m(0,20),m(1,20),m(2,20));q.setFromEuler(e.set(d[a+4]/5000,d[a+3]/5000,d[a+5]/5000,'YXZ'));q2.setFromEuler(e.set(d[b+4]/5000,d[b+3]/5000,d[b+5]/5000,'YXZ'));g.quaternion.copy(q).slerp(q2,f).multiply(giro);const l=Math.hypot(g.position.x-c.pos.x,g.position.z-c.pos.z);g.material.opacity=.34*Math.min(1,Math.max(0,(l-2.5)/5));g.visible=l>2.5&&l<700},
+    esconde(){if(g)g.visible=false}}}
+const giro=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI);

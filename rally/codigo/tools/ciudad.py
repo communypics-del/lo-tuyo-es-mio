@@ -113,7 +113,7 @@ Pq=[];tip={'park':1,'recreation':1,'agriculture':2,'cemetery':1,'managed':1,'cam
 for r in L('land_use'):
     if r['subtype'] in tip:
         for g in polis(tr(r['g']).intersection(B)):
-            if g.area>60:Pq.append((tip[r['subtype']],nn(nom(r)),list(g.simplify(.6).exterior.coords)[:-1]))
+            if g.area>60:Pq.append((tip[r['subtype']],nn(nom(r) if nom(r) and any(w in nom(r) for w in('Plaz','Parque','Pinar','Paseo','Club','Deportiva')) else ''),list(g.simplify(.6).exterior.coords)[:-1]))
 for r in L('water'):
     if r['g']['type']!='LineString' and r['class'] in('river','water'):
         for g in polis(tr(r['g']).intersection(B)):Pq.append((9 if r['class']=='river' else 8,0,list(g.simplify(1.).exterior.coords)[:-1]))
