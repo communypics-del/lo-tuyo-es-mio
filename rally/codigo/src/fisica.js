@@ -12,8 +12,8 @@ const P0=PUNTOS;const AFUERA=PUNTOS.map((p,i)=>i<4?new Vector3(0,-.75,Math.sign(
 export class Coche{
   constructor(e=AUTO){this.e=e;this.pos=V();this.vel=V();this.q=new Quaternion();this.w=V();this.iq=new Quaternion();this.F=V();this.T=V();this.up=V();this.fw=V();this.rt=V();
     this.r=[0,1,2,3].map(i=>({i,del:i<2,x:(i&1?1:-1)*e.trocha,z:i<2?e.ejeD:e.ejeT,om:0,giro:0,comp:.07,rate:0,carga:0,toca:false,sa:0,sr:0,desl:0,p:{},c:V(),dir:0,pin:0}));
-    this.ctl={dir:0,gas:0,freno:0,mano:0};this.ayuda={trac:.6,estab:.6,abs:true};this.auto=true;this.a=[V(),V(),V(),V(),V(),V()];this.sano();this.rompe=1;this.con=new Map();this.golpes=[];this.rocas=null;this.uv=99;this.ug=0;this._n=V();this._v=V();this._l=V();this.agarre=1;this.cero()}
-  cero(){this.marcha=1;this.rpm=this.e.ralenti;this.tc=0;this.cd=0;this.hold=0;this.turbo=0;this.corta=0;this.volc=0;this.aire=0;this.caida=0;this.g=V();this.golpe=0;this.s=0;this.lat=0;this.panza=0;this.descarga=0}
+    this.ctl={dir:0,gas:0,freno:0,mano:0};this.ayuda={trac:.6,estab:.6,abs:true};this.auto=true;this.a=[V(),V(),V(),V(),V(),V()];this.sano();this.rompe=1;this.con=new Map();this.golpes=[];this.rocas=null;this.uv=99;this.ug=0;this._n=V();this._v=V();this._l=V();this.agarre=1;this.vivo=1;this.cero()}
+  cero(){this.marcha=1;this.rpm=this.e.ralenti;this.tc=0;this.cd=0;this.hold=0;this.turbo=0;this.corta=0;this.volc=0;this.aire=0;this.caida=0;this.g=V();this.golpe=0;this.s=0;this.lat=0;this.panza=0;this.descarga=0;this.der=0;this.derT=0;this.fv=0;this.vh=null}
   ponEn(x,z,tx,tz){const y=H(x,z),m=new Matrix4().lookAt(V(),new Vector3(tx,(H(x+tx*2,z+tz*2)-H(x-tx*2,z-tz*2))/4,tz),new Vector3(0,1,0));this.q.setFromRotationMatrix(m);this.vel.set(0,0,0);this.w.set(0,0,0);this.pos.set(x,y+this.e.comH+.03,z);this.cero();for(const r of this.r){r.om=0;r.comp=.07;r.sa=0}this.ult=[x,z,tx,tz]}
   pone(s,sentido=1){this.ult=null;const p=pose(s),m=new Matrix4().lookAt(V(),new Vector3(p.tx*sentido,(pose(s+3).y-pose(s-3).y)/6*sentido,p.tz*sentido),new Vector3(0,1,0));this.q.setFromRotationMatrix(m);this.vel.set(0,0,0);this.w.set(0,0,0);this.pos.set(p.x,Math.max(p.y,H(p.x,p.z))+this.e.comH+.03,p.z);this.cero();for(const r of this.r){r.om=0;r.comp=.07;r.sa=0}this.s=s}
   equipa(e){this.e=e;if(e.dim){const{L,W,H:h}=e.dim,c=e.comH,f=-L[1]-.03,t=-L[0],w=W-.07,x=W*.60;PUNTOS=[[-w,.2-c,f],[w,.2-c,f],[-w,.2-c,t],[w,.2-c,t],[-x,h-.01-c,-.05+e.ejeD+1.13],[x,h-.01-c,-.05+e.ejeD+1.13],[-x,h-.09-c,.75+e.ejeD+1.13],[x,h-.09-c,.75+e.ejeD+1.13],[-W,.12,f+.15],[W,.12,f+.15],[-W,.2,t-.08],[W,.2,t-.08],[0,.17-c,-.4],[0,.17-c,.8]].map(p=>new Vector3(...p))}else PUNTOS=P0;for(const r of this.r){r.x=(r.i&1?1:-1)*e.trocha;r.z=r.del?e.ejeD:e.ejeT;r.rad=e.radio}}
@@ -44,7 +44,7 @@ export class Coche{
   paso(dt){const e=this.e,F=this.F.set(0,-e.masa*G,0),T=this.T.set(0,0,0),A=this.a,c=this.ctl,D=this.dano;this.iq.copy(this.q).invert();const up=this.up.set(0,1,0).applyQuaternion(this.q),fw=this.fw.set(0,0,-1).applyQuaternion(this.q),rt=this.rt.set(1,0,0).applyQuaternion(this.q),R=this.r;
     const v=this.v=this.vel.dot(fw),vl=this.vel.dot(rt);this.beta=Math.abs(v)>4?Math.atan2(vl,Math.abs(v)):0;
     // direccion: el tope baja con la velocidad y la ayuda contravolantea hacia donde va el auto
-    let dir=c.dir*Math.min(.62,this.tope()*(e.direc||1));const b=this.beta,mu=.05;if(v>5&&Math.abs(b)>mu)dir+=clamp((b-Math.sign(b)*mu)*(.35+.55*this.ayuda.estab),-.42,.42);dir=clamp(dir,-.62*(1-.9*D.izq*D.izq*(D.izq>.25?1:.5)),.62*(1-.9*D.der*D.der*(D.der>.25?1:.5)));this.desgasta(dt);
+    const vivo=this.vivo&&this.marcha>0;let dir=c.dir*Math.min(.62,this.tope()*(e.direc||1)*(vivo?1.12:1));const b=this.beta,mu=.05;if(vivo&&v>5&&this.der>.02){const k=this.der;dir=dir*(1-.62*k)+clamp(b*.92,-.58,.58)*k+(1-k)*(Math.abs(b)>mu?(b-Math.sign(b)*mu)*.6:0)}else if(v>5&&Math.abs(b)>mu)dir+=clamp((b-Math.sign(b)*mu)*(.35+.55*this.ayuda.estab),-.42,.42);dir=clamp(dir,-.62*(1-.9*D.izq*D.izq*(D.izq>.25?1:.5)),.62*(1-.9*D.der*D.der*(D.der>.25?1:.5)));this.desgasta(dt);
     // motor, embrague y turbo
     const rel=(this.marcha<0?e.atras:e.marchas[this.marcha-1])*e.final,sg=this.marcha<0?-1:1,om=e.reparto*(R[0].om+R[1].om)/2+(1-e.reparto)*(R[2].om+R[3].om)/2,rr=Math.abs(om)*rel*9.549,ru=Math.abs(v)/e.radio*rel*9.549;
     this.tc-=dt;this.ug-=dt;this.cd-=dt;this.hold-=dt;const lanza=Math.abs(this.marcha)===1&&c.gas>.1&&rr<e.ralenti+c.gas*3300,pat=lanza?e.ralenti+c.gas*3300:rr;this.rpm+=(clamp(pat,e.ralenti,e.corte+150)-this.rpm)*Math.min(1,dt*(this.tc>0?14:45));
@@ -64,7 +64,7 @@ export class Coche{
       r.c.copy(o).addScaledVector(up,-(resto-r.comp));const n=A[1].set(q.nx,q.ny,q.nz),p=A[2].copy(o).addScaledVector(up,-L);this.suma(p,n,N);if(N<2){r.om+=td[i]*dt/Iw;continue}
       const cs=Math.cos(r.dir),sn=Math.sin(r.dir),f=A[3].copy(fw).multiplyScalar(cs).addScaledVector(rt,sn);f.addScaledVector(n,-f.dot(n)).normalize();const vc=this.velEn(p,this._v||(this._v=V())),lx=vc.dot(f),l=(this._l||(this._l=V())).crossVectors(f,n).normalize(),ly=vc.dot(l),av=Math.abs(lx);
       // neumatico: en grava suelta el pico llega con mas deriva, y al deslizar amontona piedras que frenan
-      const su=q.suelta,pa=q.pasto,asf=q.asf||0,nie=q.nie||0,kp=mix(.1-.015*asf,.2,su)+.05*pa,ap=mix(.125-.018*asf,.215,su)+.05*pa,C=mix(1.42,1.2,Math.max(su,pa)),B=Math.tan(Math.PI/(2*C)),m0=(r.del?1.02:e.cola)*(this.agarre<1?1-(1-this.agarre)*(2-go[3]):1)*mix(mix(go[0],go[1],su),go[2],pa)*mix(mix(.86+.15*asf,.66,su),.54,pa)*(1-nie*(.56-.30*(go[4]||0)))*(1-1.6e-5*(N-3400))*(r.perd?.45:.68+.32*r.aire)*(1-.15*r.sus);
+      const su=q.suelta,pa=q.pasto,asf=q.asf||0,nie=q.nie||0,kp=mix(.1-.015*asf,.2,su)+.05*pa,ap=mix(.125-.018*asf,.215,su)+.05*pa,C=mix(1.42,1.2,Math.max(su,pa)),B=Math.tan(Math.PI/(2*C)),m0=(r.del?1.02:e.cola)*(this.agarre<1?1-(1-this.agarre)*(2-go[3]):1)*mix(mix(go[0],go[1],su),go[2],pa)*mix(mix(.86+.15*asf,.66,su),.54,pa)*(1-nie*(.56-.30*(go[4]||0)))*(1-1.6e-5*(N-3400))*(r.perd?.45:.68+.32*r.aire)*(1-.15*r.sus)*(vivo?1.20+.14*nie:1);
       const sr=(r.om*rad-lx)/Math.max(av,2.2),sa=Math.atan2(ly,Math.max(av,1));r.sa+=(sa-r.sa)*Math.min(1,(av+2)*dt/.32);r.sr=sr;
       const sx=sr/kp,sy=r.sa/ap,ro=Math.max(1e-4,Math.hypot(sx,sy)),t=Math.sin(C*Math.atan(B*ro));let fx=m0*N*t*sx/ro,fy=-m0*N*t*sy/ro;
       const dx=r.om*rad-lx,vd=Math.hypot(dx,ly),am=(.17*su+.12*pa)*N*Math.min(1,vd/5);if(vd>.05){const bl=Math.min(1,av/4);fx+=am*dx/vd*.6;fy-=am*ly/vd*bl}
@@ -73,8 +73,8 @@ export class Coche{
       if(this.ayuda.abs&&c.freno>.1&&av>4&&sr<-kp*1.5&&c.mano<.3)fren*=.35;
       const w0=r.om,wl=lx/rad;r.om+=(td[i]-fx*rad)*dt/Iw;if((w0-wl)*(r.om-wl)<0&&Math.abs(td[i])<150)r.om=wl;const k=fren*dt/Iw;r.om=Math.abs(r.om)<=k?0:r.om-Math.sign(r.om)*k;
       if(c.gas>.1&&sr>kp*1.6)pat2=Math.max(pat2,(sr-kp*1.6)*1.5)}
-    const at=this.ayuda.trac;let cor=pat2*at;if(at>0&&v>8&&Math.abs(b)>.42)cor=Math.max(cor,(Math.abs(b)-.42)*1.6*at);this.corta+=(clamp(cor,0,.75)-this.corta)*Math.min(1,dt*16);
-    if(this.ayuda.estab>0&&cont>2&&v>7){const wy=this.w.dot(up);this.T.addScaledVector(up,-wy*Math.max(0,Math.abs(wy)-.9)*2300*this.ayuda.estab)}
+    const at=this.ayuda.trac;let cor=pat2*at;if(vivo)cor*=1-.8*this.der;else if(at>0&&v>8&&Math.abs(b)>.42)cor=Math.max(cor,(Math.abs(b)-.42)*1.6*at);this.corta+=(clamp(cor,0,.75)-this.corta)*Math.min(1,dt*16);
+    if(vivo)this.maneja(dt,c,v,b,cont,up,fw,rt,e,past);else if(this.ayuda.estab>0&&cont>2&&v>7){const wy=this.w.dot(up);this.T.addScaledVector(up,-wy*Math.max(0,Math.abs(wy)-.9)*2300*this.ayuda.estab)}
     // fuera del camino la loma es tierra blanda: si se mete de punta se clava y pierde velocidad en vez de saltar
     if(clava>0){const k=Math.exp(-dt*Math.min(9,clava*.85));this.vel.multiplyScalar(k);this.w.multiplyScalar(k)}
     if(past>.2&&this.vel.y>2.6)this.vel.multiplyScalar(Math.exp(-dt*past*Math.min(6,(this.vel.y-2.6)*3)));
@@ -96,6 +96,26 @@ export class Coche{
     this.pos.addScaledVector(this.vel,dt);const q=this.q,o=this.w,dq=this._q||(this._q=new Quaternion());dq.set(o.x*dt/2,o.y*dt/2,o.z*dt/2,0).multiply(q);q.set(q.x+dq.x,q.y+dq.y,q.z+dq.z,q.w+dq.w).normalize();for(const r of R)r.giro=(r.giro+r.om*dt)%6.2831853;
     this.volc=up.y<.35?this.volc+dt:0;const pi=R[0].p,pd=R[3].p;if(pi.i>=0&&pd.i>=0){this.s=(pi.s+pd.s)/2;this.lat=(pi.d+pd.d)/2;this.fuera=Math.abs(this.lat)>pi.w+2.5}else this.fuera=true;
     if(!isFinite(this.pos.x+this.vel.x+this.q.w+this.w.x)){this.ult?this.ponEn(...this.ult):this.pone(this.s||10)}}
+  // manejo vivo: el volante pide un angulo de derrape y el auto lo busca y lo sostiene, sin trompos. Con el volante derecho se endereza solo
+  maneja(dt,c,v,b,cont,up,fw,rt,e,past){const I=e.inercia,sp=Math.hypot(this.vel.x,this.vel.z),h=sp>2?Math.atan2(-this.vel.x,-this.vel.z):null;
+    // cuanto gira la trayectoria: sirve para acompanar la curva mientras va de costado
+    if(h!==null&&this.vh!=null){const d=Math.atan2(Math.sin(h-this.vh),Math.cos(h-this.vh))/dt;this.fv+=(clamp(d,-2.2,2.2)-this.fv)*Math.min(1,dt*14)}else this.fv*=.98;this.vh=h;
+    if(cont<2){ // en el aire se acomoda para caer derecho
+      if(cont===0&&up.y>.3){const k=e.masa*2.6*Math.min(1,this.aire*4);const ex=-up.z,ez=up.x,m=k*2.2;this.T.x+=ex*m;this.T.z+=ez*m;const wy=this.w.dot(up);this.T.x-=(this.w.x-up.x*wy)*e.masa*1.6;this.T.z-=(this.w.z-up.z*wy)*e.masa*1.6;this.T.addScaledVector(up,-wy*I[1]*1.5)}
+      this.der=Math.max(0,this.der-dt*.6);return}
+    if(up.y<.55||v<4){this.der=Math.max(0,this.der-dt*4);return}
+    const p2=this.r[2].p,su=(p2.suelta||0)+(p2.pasto||0)+(p2.nie||0),d=c.dir,ad=Math.abs(d),ab=Math.abs(b);this.afo=ad>.85&&c.gas>.5&&v>9&&su>.25?(this.afo||0)+dt:0;const entra=this.afo>.38||c.mano>.3&&ad>.12&&v>6||ab>.27&&c.gas>.25&&ad>.2||c.freno>.45&&ad>.55&&v>12;
+    if(entra)this.derT=.55;else this.derT-=dt*(ad<.15?2.2:c.gas>.2?.0:1);const q=this.derT>0&&(ab>.07||entra||ad>.35)?1:0;this.der+=(q-this.der)*Math.min(1,dt*(q?9:5));const k=this.der,wy=this.w.dot(up);
+    // agarrado: giro que pide el volante, con el limite que da el piso
+    const gi=Math.sign(d)*Math.min(Math.abs(v*Math.tan(ad*.42)/2.6),(13.5-4*past)/Math.max(v,6)*Math.min(1,ad*1.25)),bA=-Math.sign(d)*ad*ad*(c.freno>.2?.28:.18),wA=-gi*.62+this.fv*.38+(bA-b)*3.6;
+    // mano amiga: si en un ratito se va del camino, lo arrima para adentro. Con el auto bien puesto no se siente
+    let wh=0;const am=this.ayuda.guia||0;if(am>0&&!this.libre&&sp>8&&this.r[0].p.i>=0){const p0=pose(this.s),u=(this.vel.x*p0.tx+this.vel.z*p0.tz)/sp;if(Math.abs(u)>.5&&Math.abs(this.lat)<p0.w+2.2){const t=.8,p=pose(this.s+u*sp*t),o=(this.pos.x+this.vel.x*t-p.x)*-p.tz+(this.pos.z+this.vel.z*t-p.z)*p.tx,ex=Math.abs(o)-Math.max(.5,p.w-1.2);if(ex>0){const a=Math.min(7.5,ex*3.2)*am*(cont/4),q=-Math.sign(o),fx=-p.tz*q*a,fz=p.tx*q*a;this.F.x+=fx*e.masa;this.F.z+=fz*e.masa;wh=(fx*this.vel.z-fz*this.vel.x)/sp/sp*.62;if(am>.9&&ex>1.5){const g=Math.min(2.5,ex*.5)*e.masa/sp;this.F.x-=this.vel.x*g;this.F.z-=this.vel.z*g}}}}
+    // de costado: angulo pedido por el volante
+    const fr=c.mano>.3?1.12:1,bt=clamp(-Math.sign(d)*Math.pow(ad,.85)*(.80-.0042*Math.max(0,v-14))*fr,-.92,.92),wB=this.fv*.9+clamp((bt-b)*4.6,-2.7,2.7);
+    const wt=(wA+wh)*(1-k)+wB*k,f=Math.min(1,sp/9);this.T.addScaledVector(up,clamp((wt-wy)*(5+8*k),-15,15)*I[1]*f);
+    // de costado no se muere la velocidad, y la trayectoria acompana hacia donde dobla
+    if(k>.05&&sp>3){const vx=this.vel.x/sp,vz=this.vel.z/sp,sb=Math.min(1,Math.abs(Math.sin(b))*1.25),F=this.F,m=e.masa;const em=c.gas*sb*k*(sp<20?5.2+Math.max(0,13-sp)*.75:sp<30?3.6:1.8)*(1-(sp<13?.25:.55)*ad)*(1-.6*past);F.x+=vx*em*m;F.z+=vz*em*m;const la=d*k*Math.min(1,ab*3)*3.8;F.x+=-vz*la*m;F.z+=vx*la*m}
+    if(k<.95&&sp>7){const vx=this.vel.x/sp,vz=this.vel.z/sp,la=d*ad*(1-k)*3.4*(1-.6*past)*e.masa;this.F.x-=vz*la;this.F.z+=vx*la}}
   // piedras, postes y troncos: la chapa cede y absorbe el golpe, por eso el auto queda abrazado a lo que choca
   choca(dt){const e=this.e,A=this.a,C=this.con;for(const[o,k]of C)if(++k.lib>90){this.cierra(k);C.delete(o)}
     for(const o of this.rocas(this.pos.x,this.pos.z)){if(o.roto)continue;const dx=o.x-this.pos.x,dz=o.z-this.pos.z,al=o.r+2.3;if(dx*dx+dz*dz>al*al||o.p&&Math.abs(o.y-this.pos.y)>1.9)continue;const l=A[0].set(dx,o.p?0:o.y-this.pos.y,dz).applyQuaternion(this.iq),c=A[1].set(clamp(l.x,-e.ancho,e.ancho),clamp(l.y,-.3,.45),clamp(l.z,e.largo[0],e.largo[1])),d=A[2].copy(c).sub(l),L=d.length();let k=C.get(o),pen,nl;if(L>=o.r)continue;
