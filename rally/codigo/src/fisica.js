@@ -53,12 +53,12 @@ export class Coche{
     const quieto=c.gas<.03&&c.freno<.03&&c.mano<.1&&this.vel.lengthSq()<.5&&this.marcha>0;
     const dc=c.mano>.3?0:clamp(((R[0].om+R[1].om)-(R[2].om+R[3].om))*70,-900,900),dd=clamp((R[0].om-R[1].om)*110,-420,420),dt2=clamp((R[2].om-R[3].om)*160,-900,900),k0=quieto?0:1,rf=c.mano>.3?1:e.reparto;
     const td=[tm*rf/2-(dd+dc/2)*k0,tm*rf/2+(dd-dc/2)*k0,tm*(1-rf)/2-(dt2-dc/2)*k0,tm*(1-rf)/2+(dt2+dc/2)*k0],Im=suelto?0:.16*rel*rel/4;
-    let cont=0,pat2=0;
+    let cont=0,pat2=0,clava=0;
     for(let i=0;i<4;i++){const r=R[i],q=r.p;r.dir=(r.del?dir*(r.x*dir>0?1.04:.96):0)+r.tor;const rad=r.rad,resto=e.resto-.10*r.sus*(r.sus>.3?1:.4);if(r.perd)td[i]=0;const o=A[0].set(r.x,e.anclaY,r.z).applyQuaternion(this.q).add(this.pos);let gx=o.x,gz=o.z,L=0;const uy=Math.max(.35,up.y);
       for(let k=0;k<2;k++){pisa(gx,gz,q);L=(o.y-q.y)/uy;if(k<1){gx=o.x-up.x*L;gz=o.z-up.z*L}}
       const comp=resto+rad-L,ant=r.comp;r.toca=comp>-.01&&up.y>.15;let fren=c.freno*e.freno*(r.del?e.sesgo:1-e.sesgo)/2+(r.del?0:c.mano*2600)+(quieto?800:0);fren*=r.freno;const Iw=1.15+Im;
       if(!r.toca){r.comp=Math.max(-.05,ant-dt*2.2);r.rate=0;r.carga=0;r.sr=0;r.desl=0;r.sa*=.98;r.om+=td[i]*dt/Iw;const k=fren*dt/Iw;r.om=Math.abs(r.om)<=k?0:r.om-Math.sign(r.om)*k;r.om=clamp(r.om,-260,260);r.c.copy(o).addScaledVector(up,-(resto-r.comp));continue}
-      cont++;r.comp=Math.min(comp,e.tope+.07);const vr=r.rate=clamp((r.comp-ant)/dt,-4.5,4.5),ej=r.del?0:1,ds=1-.4*r.sus,da=1-.82*r.sus;let N=e.k[ej]*Math.max(0,r.comp)*ds+vr*(vr>0?e.bache[ej]:e.rebote[ej])*da;if(r.comp>e.tope*.8)N+=(r.comp-e.tope*.8)*e.k[ej]*5;N+=e.barra[ej]*(r.comp-R[i^1].comp);N=clamp(N,0,26000);r.carga=N;
+      cont++;r.comp=Math.min(comp,e.tope+.07);const vr=r.rate=clamp((r.comp-ant)/dt,-4.5,4.5),ej=r.del?0:1,ds=1-.4*r.sus,da=1-.82*r.sus;let N=e.k[ej]*Math.max(0,r.comp)*ds+vr*(vr>0?e.bache[ej]:e.rebote[ej])*da;if(r.comp>e.tope*.8)N+=(r.comp-e.tope*.8)*e.k[ej]*5;N+=e.barra[ej]*(r.comp-R[i^1].comp);N=clamp(N,0,26000);{const o_=this.velEn(r.c,this._v),n_=o_.x*q.nx+o_.y*q.ny+o_.z*q.nz,cu=up.x*q.nx+up.y*q.ny+up.z*q.nz;N*=clamp((2.1-n_)/1.3,0,1)*clamp(cu*1.8-.4,0,1);clava+=Math.max(0,-n_-1.6)*q.pasto}r.carga=N;
       r.c.copy(o).addScaledVector(up,-(L-rad));const n=A[1].set(q.nx,q.ny,q.nz),p=A[2].copy(o).addScaledVector(up,-L);this.suma(p,n,N);if(N<2){r.om+=td[i]*dt/Iw;continue}
       const cs=Math.cos(r.dir),sn=Math.sin(r.dir),f=A[3].copy(fw).multiplyScalar(cs).addScaledVector(rt,sn);f.addScaledVector(n,-f.dot(n)).normalize();const vc=this.velEn(p,this._v||(this._v=V())),lx=vc.dot(f),l=(this._l||(this._l=V())).crossVectors(f,n).normalize(),ly=vc.dot(l),av=Math.abs(lx);
       // neumatico: en grava suelta el pico llega con mas deriva, y al deslizar amontona piedras que frenan
@@ -73,12 +73,15 @@ export class Coche{
       if(c.gas>.1&&sr>kp*1.6)pat2=Math.max(pat2,(sr-kp*1.6)*1.5)}
     const at=this.ayuda.trac;let cor=pat2*at;if(at>0&&v>8&&Math.abs(b)>.42)cor=Math.max(cor,(Math.abs(b)-.42)*1.6*at);this.corta+=(clamp(cor,0,.75)-this.corta)*Math.min(1,dt*16);
     if(this.ayuda.estab>0&&cont>2&&v>7){const wy=this.w.dot(up);this.T.addScaledVector(up,-wy*Math.max(0,Math.abs(wy)-.9)*2300*this.ayuda.estab)}
+    // fuera del camino la loma es tierra blanda: si se mete de punta se clava y pierde velocidad en vez de saltar
+    if(clava>0){const k=Math.exp(-dt*Math.min(9,clava*.85));this.vel.multiplyScalar(k);this.w.multiplyScalar(k)}
     this.volar=cont===0;if(cont===0)this.aire+=dt;else{if(this.aire>.22)this.caida=clamp(this.aire*.9+Math.abs(this.vel.y)*.05,0,1);this.aire=0}this.caida=Math.max(0,this.caida-dt*2.4);
     const v2=this.vel.lengthSq();if(v2>.2){const s=Math.sqrt(v2);F.addScaledVector(this.vel,-.6*e.cda*s);const bj=.6*e.cla*v2;this.suma(A[0].copy(this.pos).addScaledVector(fw,-.2),A[1].copy(up).negate(),bj)}
     // la carroceria contra el suelo
     this.panza=Math.max(0,this.panza-dt*5);this.golpe=Math.max(0,this.golpe-dt*3);for(let k=0;k<PUNTOS.length;k++){const P=PUNTOS[k],u=AFUERA[k],p=A[0].copy(P).addScaledVector(u,-this.cr[k]).applyQuaternion(this.q).add(this.pos),y=H(p.x,p.z),h=y-p.y;if(h<=0)continue;const o=this._o||(this._o={});pisa(p.x,p.z,o);const n=A[1].set(o.nx,o.ny,o.nz),vc=this.velEn(p,A[2]),vn=vc.dot(n);
       if(vn<-2.4&&this.ug<=0||vn<-this.uv*1.4){const v=-vn*.85,ln=n.clone().applyQuaternion(this.iq).negate(),d=Math.max(0,ln.dot(u)),a=this.cr[k],b=Math.min(TOPE_C[k],a+clamp((v-1.9)*.040,0,.20)*d);this.ug=.12;this.uv=v;this.cr[k]=b;this.registra(P.clone(),ln,v*(.55+.45*d),{r:1.15,ant:a,pen:b,c:P.clone().addScaledVector(u,1.15),n:u.clone(),suelo:1})}
-      const N=clamp(h*90000-vn*5200,0,60000);const f=A[3].copy(vc).addScaledVector(n,-vn),L=f.length();this.suma(p,n,N);if(L>.05)this.suma(p,f.divideScalar(L),-N*.42*Math.min(1,L));this.panza=Math.max(this.panza,clamp(N/20000*Math.min(1,L/3),0,1))}if(this.ug<-.5)this.uv=99;
+      // choque sin rebote: el suelo saca la velocidad de entrada y empuja afuera despacio, nunca devuelve energia
+      const hp=h*n.y,M=this.masaEn(p,n),sal=Math.min(.9,Math.max(0,hp-.015)*7),j=Math.max(0,sal-vn)*M*(vn<-.5?.8:.45);if(j<=0)continue;const f=A[3].copy(vc).addScaledVector(n,-vn),L=f.length();this.empuje(p,n,j);if(L>.05){f.divideScalar(-L);this.empuje(p,f,Math.min(j*(.42+.6*(o.i<0?1:o.pasto)*clamp((-vn-1)/3,0,1)),L*this.masaEn(p,f)*.5))}this.panza=Math.max(this.panza,clamp(j/dt/20000*Math.min(1,L/3),0,1))}if(this.ug<-.5)this.uv=99;
     // integra
     const g=A[0].copy(F).divideScalar(e.masa);this.g.lerp(A[1].copy(g).applyQuaternion(this.iq),Math.min(1,dt*14));this.vel.addScaledVector(g,dt);const t=T.applyQuaternion(this.iq),w=A[1].copy(this.w).applyQuaternion(this.iq),I=e.inercia;w.set(w.x+(t.x-w.y*w.z*(I[2]-I[1]))/I[0]*dt,w.y+(t.y-w.z*w.x*(I[0]-I[2]))/I[1]*dt,w.z+(t.z-w.x*w.y*(I[1]-I[0]))/I[2]*dt).multiplyScalar(1-.08*dt);const wm=w.length();if(wm>16)w.multiplyScalar(16/wm);this.w.copy(w.applyQuaternion(this.q));
     if(quieto&&cont>2){this.vel.x=0;this.vel.z=0;this.w.multiplyScalar(.98)}
