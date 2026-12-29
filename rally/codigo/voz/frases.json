@@ -1,16 +1,104 @@
-{"menu":["¡Qué hacé, che! ¿Salimo a dar una vuelta?"],
-"prepara":["Ponete el cinto, che, que ya arrancamo.","Agarrate fuerte, que ahí vamo."],
-"n5":["cinco"],"n4":["cuatro"],"n3":["tre"],"n2":["do"],"n1":["uno"],
-"ya":["¡Dale, dale, dale!","¡Metele, metele!"],
-"llega":["¡Llegamo, che! ¡Qué manera de andar!","¡Listo, llegamo entero!"],
-"record":["¡Nooo, qué animal! ¡El mejor tiempo!","¡Una maza, che! ¡Tiempazo!"],
-"golpe":["¡Uuh! ¡Cuidado con la chapa, che!","¡Eeh! ¡Que el auto es prestado!","¡Qué palo nos dimo, mamita!"],
-"afuera":["¡Nos fuimo al pasto!","¡El camino está para allá, che!","¿Adónde vamo, a buscar peperina?"],
-"vuelve":["Bueno, acá no pasó nada. Dale, seguí.","Ya está, ya está. Metele de nuevo."],
-"vuelco":["¡Quedamo pata para arriba, che!"],
-"contra":["¡Es para el otro lado, che!"],
-"bien":["¡Venimo a las chapas!","¡Así, así, qué bien que venimo!"],
-"mal":["Metele pata, che, que venimo dormido.","Dale, que se nos va la siesta."],
-"salto":["¡Agarrate, que volamo!"],
-"pausa":["Bueno, pará, que me preparo un fernecito."],
-"d30":["treinta"],"d50":["cincuenta"],"d80":["ochenta"],"d100":["cien"],"d150":["ciento cincuenta"],"d200":["dosciento"]}
+{
+"menu": [
+"¡Qué hacé, che! ¿Salimo a dar una vuelta?"
+],
+"prepara": [
+"Ponete el cinto, che, que ya arrancamo.",
+"Agarrate fuerte, que ahí vamo."
+],
+"n5": [
+"cinco"
+],
+"n4": [
+"cuatro"
+],
+"n3": [
+"tre"
+],
+"n2": [
+"do"
+],
+"n1": [
+"uno"
+],
+"ya": [
+"¡Dale, dale, dale!",
+"¡Metele, metele!"
+],
+"llega": [
+"¡Llegamo, che! ¡Qué manera de andar!",
+"¡Listo, llegamo entero!"
+],
+"record": [
+"¡Nooo, qué animal! ¡El mejor tiempo!",
+"¡Una maza, che! ¡Tiempazo!"
+],
+"golpe": [
+"¡Uuh! ¡Cuidado con la chapa, che!",
+"¡Eeh! ¡Que el auto es prestado!",
+"¡Qué palo nos dimo, mamita!"
+],
+"afuera": [
+"¡Nos fuimo al pasto!",
+"¡El camino está para allá, che!",
+"¿Adónde vamo, a buscar peperina?"
+],
+"vuelve": [
+"Bueno, acá no pasó nada. Dale, seguí.",
+"Ya está, ya está. Metele de nuevo."
+],
+"vuelco": [
+"¡Quedamo pata para arriba, che!"
+],
+"contra": [
+"¡Es para el otro lado, che!"
+],
+"bien": [
+"¡Venimo a las chapas!",
+"¡Así, así, qué bien que venimo!"
+],
+"mal": [
+"Metele pata, che, que venimo dormido.",
+"Dale, que se nos va la siesta."
+],
+"salto": [
+"¡Agarrate, que volamo!"
+],
+"pausa": [
+"Bueno, pará, que me preparo un fernecito."
+],
+"d30": [
+"treinta"
+],
+"d50": [
+"cincuenta"
+],
+"d80": [
+"ochenta"
+],
+"d100": [
+"cien"
+],
+"d150": [
+"ciento cincuenta"
+],
+"d200": [
+"dosciento"
+],
+"roto": [
+"¡Lo hiciste pelota, che! Hasta acá llegamo.",
+"Se rompió todo, culiado. Vamo caminando."
+],
+"goma": [
+"¡Pinchamo, che! ¡Tenémela derecha!"
+],
+"rueda": [
+"¡Se nos fue una rueda, mamita!"
+],
+"humo": [
+"¡Está largando humo, che! Aflojale un poco."
+],
+"pieza": [
+"¡Eh! ¡Se nos cayó un pedazo del auto!"
+]
+}

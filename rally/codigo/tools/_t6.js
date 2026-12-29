@@ -1,0 +1,2 @@
+import {Coche,DT} from '../src/fisica.js';const f=(x,n=2)=>(+x).toFixed(n);const G=(d,k)=>{const c=new Coche();c.pone(1500);if(k)c.rueda(c.r[1],k,-1),c.junta_();for(let i=0;i<200;i++)c.paso(DT);c.vel.copy(c.fw).multiplyScalar(8);c.r.forEach(r=>r.om=8/.325);let a=Math.atan2(c.fw.x,-c.fw.z);for(let i=0;i<300;i++){c.ctl.gas=.3;c.ctl.dir=d;c.paso(DT)}let g=Math.atan2(c.fw.x,-c.fw.z)-a;return f(Math.atan2(Math.sin(g),Math.cos(g))*57,0)};
+for(const k of[0,.3,.55,.75])console.log('golpe rueda derecha',k,'izq',G(-1,k),'recto',G(0,k),'der',G(1,k));

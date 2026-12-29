@@ -88,7 +88,7 @@ def piel(nombre,m,dentro=0):
                 fs.append([v(a,b,s) for a,b in f]);uv.append([uvl(s*SEC[a][b][0],SEC[a][b][1],SEC[a][b][2],max(zo,1),s) for a,b in f])
     if not dentro:
         for i,zo in((len(YS)-1,3),(0,4)):
-            M=9
+            M=26
             for j in range(3,NP-1):
                 def p(j,k):
                     x,y,z=SEC[i][j];t=k/M*2-1;xx=x*t;q=.085*((xx/.8)**2-(x/.8)**2)+.02*((xx/.8)**6-(x/.8)**6);yy=y-q if zo==3 else y+q*.55;return xx,yy,z
@@ -114,7 +114,7 @@ for yw,rr in((EJ[0],.372),(EJ[1],.380)):
             a=math.radians(-25+230*i/36);co,si=math.cos(a),math.sin(a);f=lambda r,dx:(s*(xlado(yw+r*co,.325+r*si)+dx),yw+r*co,.325+r*si);S.append([f(rr+.012,-.002),f(rr+.004,.006),f(rr-.006,.005),f(rr-.010,-.006),f(rr-.008,-.035)]);x0=xlado(yw+rr*co,.325+rr*si)-.01;S2.append([(s*x0,yw+(rr+.012)*co,.325+(rr+.012)*si),(s*.52,yw+(rr+.012)*co,.325+(rr+.012)*si)])
         loft('labio',S,'pintura',cerrada=False,tapas=False);loft('tunel',S2,'plastico',cerrada=False,tapas=False)
         nuevo('fondo',[(s*.52,yw+.40*math.cos(q),.325+.40*math.sin(q)) for q in[2*PI*k/20 for k in range(20)]],[tuple(range(20))],'plastico')
-caja('piso',-.62,.62,-1.8,1.78,.165,.175,'plastico',0)
+_n=14;_m=40;nuevo('piso',[(-.62+1.24*i/_n,-1.8+3.58*j/_m,.166) for j in range(_m+1) for i in range(_n+1)],[(j*(_n+1)+i,(j+1)*(_n+1)+i,(j+1)*(_n+1)+i+1,j*(_n+1)+i+1) for j in range(_m) for i in range(_n)],'plastico')
 # ---------- frente: faros dobles hundidos, parrilla, trompa
 yf=lambda x,z:1.92-(.085*(x/.8)**2+.02*(x/.8)**6+(z-.43)*.10*(1 if z>.43 else -.12))
 def optica(x,y,z,r,aro='plastico',ribs=0,prof=.05):
