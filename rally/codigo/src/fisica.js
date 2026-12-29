@@ -11,7 +11,7 @@ const PUNTOS=[[-.8,-.3,-1.95],[.8,-.3,-1.95],[-.8,-.3,1.88],[.8,-.3,1.88],[-.55,
 export class Coche{
   constructor(e=AUTO){this.e=e;this.pos=V();this.vel=V();this.q=new Quaternion();this.w=V();this.iq=new Quaternion();this.F=V();this.T=V();this.up=V();this.fw=V();this.rt=V();
     this.r=[0,1,2,3].map(i=>({i,del:i<2,x:(i&1?1:-1)*e.trocha,z:i<2?e.ejeD:e.ejeT,om:0,giro:0,comp:.07,rate:0,carga:0,toca:false,sa:0,sr:0,desl:0,p:{},c:V(),dir:0,pin:0}));
-    this.ctl={dir:0,gas:0,freno:0,mano:0};this.ayuda={trac:.6,estab:.6,abs:true};this.auto=true;this.a=[V(),V(),V(),V(),V(),V()];this.dano={motor:0,dir:0,susp:0,caja:0,lado:0};this.golpes=[];this.rocas=null;this.cero()}
+    this.ctl={dir:0,gas:0,freno:0,mano:0};this.ayuda={trac:.6,estab:.6,abs:true};this.auto=true;this.a=[V(),V(),V(),V(),V(),V()];this.dano={motor:0,dir:0,susp:0,caja:0,lado:0};this.golpes=[];this.rocas=null;this.agarre=1;this.cero()}
   cero(){this.marcha=1;this.rpm=this.e.ralenti;this.tc=0;this.cd=0;this.hold=0;this.turbo=0;this.corta=0;this.volc=0;this.aire=0;this.caida=0;this.g=V();this.golpe=0;this.s=0;this.lat=0;this.panza=0;this.descarga=0}
   pone(s,sentido=1){const p=pose(s),m=new Matrix4().lookAt(V(),new Vector3(p.tx*sentido,(pose(s+3).y-pose(s-3).y)/6*sentido,p.tz*sentido),new Vector3(0,1,0));this.q.setFromRotationMatrix(m);this.vel.set(0,0,0);this.w.set(0,0,0);this.pos.set(p.x,Math.max(p.y,H(p.x,p.z))+this.e.comH+.03,p.z);this.cero();for(const r of this.r){r.om=0;r.comp=.07;r.sa=0}this.s=s}
   sube(){if(this.marcha<0)this.marcha=1;else if(this.marcha<this.e.marchas.length&&this.tc<=0){this.marcha++;this.tc=.13;this.hold=2.5}}
@@ -45,7 +45,7 @@ export class Coche{
       r.c.copy(o).addScaledVector(up,-(L-e.radio));const n=A[1].set(q.nx,q.ny,q.nz),p=A[2].copy(o).addScaledVector(up,-L);this.suma(p,n,N);if(N<2){r.om+=td[i]*dt/Iw;continue}
       const cs=Math.cos(r.dir),sn=Math.sin(r.dir),f=A[3].copy(fw).multiplyScalar(cs).addScaledVector(rt,sn);f.addScaledVector(n,-f.dot(n)).normalize();const vc=this.velEn(p,this._v||(this._v=V())),lx=vc.dot(f),l=(this._l||(this._l=V())).crossVectors(f,n).normalize(),ly=vc.dot(l),av=Math.abs(lx);
       // neumatico: en grava suelta el pico llega con mas deriva, y al deslizar amontona piedras que frenan
-      const su=q.suelta,pa=q.pasto,kp=mix(.1,.2,su)+.05*pa,ap=mix(.125,.215,su)+.05*pa,C=mix(1.42,1.2,Math.max(su,pa)),B=Math.tan(Math.PI/(2*C)),m0=(r.del?1.02:e.cola)*mix(mix(.86,.66,su),.54,pa)*(1-1.6e-5*(N-3400));
+      const su=q.suelta,pa=q.pasto,kp=mix(.1,.2,su)+.05*pa,ap=mix(.125,.215,su)+.05*pa,C=mix(1.42,1.2,Math.max(su,pa)),B=Math.tan(Math.PI/(2*C)),m0=(r.del?1.02:e.cola)*this.agarre*mix(mix(.86,.66,su),.54,pa)*(1-1.6e-5*(N-3400));
       const sr=(r.om*e.radio-lx)/Math.max(av,2.2),sa=Math.atan2(ly,Math.max(av,1));r.sa+=(sa-r.sa)*Math.min(1,(av+2)*dt/.32);r.sr=sr;
       const sx=sr/kp,sy=r.sa/ap,ro=Math.max(1e-4,Math.hypot(sx,sy)),t=Math.sin(C*Math.atan(B*ro));let fx=m0*N*t*sx/ro,fy=-m0*N*t*sy/ro;
       const dx=r.om*e.radio-lx,vd=Math.hypot(dx,ly),am=(.17*su+.12*pa)*N*Math.min(1,vd/5);if(vd>.05){const bl=Math.min(1,av/4);fx+=am*dx/vd*.6;fy-=am*ly/vd*bl}

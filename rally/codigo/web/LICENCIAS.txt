@@ -27,3 +27,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Voz del copiloto: frases sintetizadas con el modelo Piper es_AR "daniela" (larcanio), entrenado con el corpus OpenSLR 61
+(español de Argentina), licencia CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+Se modificaron duraciones y entonación. Los audios (voz.bin) se comparten con la misma licencia.

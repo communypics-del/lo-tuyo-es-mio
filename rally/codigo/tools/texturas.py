@@ -53,5 +53,5 @@ for m in range(4):
             u=i/11;s=b*(.5+.62*u);xx0=min(max(P[i][0],512*m+3),512*m+508),P[i][1];x1=min(max(P[i+1][0],512*m+3),512*m+508),P[i+1][1];d.line([xx0,x1],fill=(*[int(min(255,v*s)) for v in c],255),width=max(2,int(6*(1-u)+1.5)))
 A=A.resize((1024,512),Image.LANCZOS);a=np.asarray(A).copy();al=a[...,3:]/255.;rgb=np.where(al>.02,a[...,:3],(140,122,74));Image.fromarray(np.dstack([rgb,a[...,3]]).astype(np.uint8)).save('src/data/matas.webp',quality=80,method=6)
 # humo de polvo
-q=512;Y,X=np.mgrid[0:q,0:q]/q*2-1.;r=np.hypot(X,Y);f=fbm(5,6,.6,51)[:q,:q];al=np.clip((1-r)*1.5-.55+f*.75,0,1)*np.clip((1-r)*4,0,1);sh=.78+.3*fbm(4,5,.6,52)[:q,:q]
+q=512;Y,X=np.mgrid[0:q,0:q]/q*2-1.;r=np.hypot(X,Y);f=fbm(5,6,.6,51)[:q,:q];al=np.clip((1-r)*1.25-.95+f*1.55,0,1)**1.25*np.clip((1-r)*3,0,1);sh=np.clip(.30+1.5*(fbm(5,6,.62,52)[:q,:q]-.32)-.22*Y,0,1)
 Image.fromarray(np.dstack([np.clip(sh[...,None].repeat(3,2),0,1)*255,al*255]).astype(np.uint8)).resize((256,256)).save('src/data/polvo.webp',quality=80)

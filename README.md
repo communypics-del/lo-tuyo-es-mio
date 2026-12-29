@@ -1,4 +1,10 @@
-# Lo tuyo es mío
+# Dos juegos para iPad y navegador
+
+Al abrir el enlace se elige: **Sierras Rally** (carpeta `rally/`) o **Lo tuyo es mío** (carpeta `isla/`). Los dos funcionan sin conexión.
+
+**Jugar:** https://communypics-del.github.io/lo-tuyo-es-mio/
+
+## Lo tuyo es mío
 
 Diez náufragos. Una isla. Nadie quiere obedecer.
 

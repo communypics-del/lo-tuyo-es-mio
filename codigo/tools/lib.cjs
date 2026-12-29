@@ -1,6 +1,6 @@
 // arranque comun de las pruebas: abre dist/ en un navegador sin ventana, con una partida ya empezada
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
-exports.T=process.env.T||'/tmp/isla/';
+exports.T=process.env.T||'/tmp/juegos/';
 exports.abrir=async(S={},o={})=>{const D=process.env.DIST||path.join(__dirname,'../dist');const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0],f=path.join(D,u==='/'?'index.html':u);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png'}[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))}).listen(0);
   const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const c=await b.newContext({viewport:{width:o.w||900,height:o.h||620},deviceScaleFactor:1,serviceWorkers:'block',hasTouch:!!o.touch});const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(String(e.stack||e).slice(0,500)));p.on('console',m=>{if(m.type()==='error')p.errs.push(m.text().slice(0,300))});
   await p.addInitScript(s=>{window.__hold=true;if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('lotuyoesmio-1',s)}},JSON.stringify({v:1,look:{done:1,name:'Prueba'},q:'low',intro:1,reparto:1,...S}));

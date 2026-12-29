@@ -1,0 +1,2 @@
+// un clima en varias camaras: node tools/c1.cjs clima s1 s2 s3
+const {abrir}=require('./lib.cjs');(async()=>{const[k,...S]=process.argv.slice(2);const p=await abrir({cfg:{clima:k,cam:2}});await p.evaluate(()=>document.body.classList.add('foto'));await p.foto(k+'_0');await p.evaluate(()=>{__g.larga(1);__g.W.cnt=.5;__g.W.piloto=.72});for(const[i,s]of S.entries()){await p.evaluate(([s,i])=>{__g.cfg.cam=[2,2,0,1][i];__g.c.pone(+s,1);__g.W.avz=s-170;__g.cop.salta(+s);__g.A.barro.value=.18*i},[s,i]);await p.pasa(3.4);await p.foto(k+'_'+(i+1))}await p.fin()})();
