@@ -19,7 +19,7 @@ export const RUBROS=[
   {k:'llanta',t:'Llanta',o:[['chapa','De chapa'],['doce','Doce agujeros'],['cinco','Cinco rayos'],['seis','Seis rayos'],['ocho','Ocho rayos'],['dobles','Rayos dobles'],['malla','De malla'],['turbina','Turbina']]},{k:'cLlanta',t:'Color de la llanta',c:1},{k:'aLlanta',t:'Acabado de la llanta',o:[['pintada','Pintada'],['metal','Metálica'],['cromo','Cromada']]},
   {k:'goma',t:'Gomas',o:[['calle','De calle'],['ripio','De ripio'],['barro','De barro'],['asfalto','De asfalto'],['nieve','De nieve']]},{k:'presion',t:'Presión',o:[[-1,'Baja'],[0,'Normal'],[1,'Alta']]}]},
  {n:'Carrocería',v:'cola',L:[
-  {k:'aleron',t:'Alerón trasero',o:SN},{k:'cAler',t:'Color de las puntas del alerón',c:1},{k:'labio',t:'Labio delantero',o:SN},{k:'toma',t:'Toma de aire del techo',o:SN},{k:'barreros',t:'Barreros',o:SN},{k:'cBarro',t:'Color de barreros y ganchos',c:1},{k:'ganchos',t:'Ganchos de remolque',o:SN},{k:'antena',t:'Antena',o:SN},{k:'espejos',t:'Espejos',o:SN}]},
+  {k:'aleron',t:'Alerón trasero',o:SN,o2:[[0,'No'],[1,'De serie'],[2,'Grande']]},{k:'ensanche',t:'Ensanches remachados',o:SN,j:1},{k:'cAler',t:'Color de las puntas del alerón',c:1},{k:'labio',t:'Labio delantero',o:SN},{k:'toma',t:'Toma de aire del techo',o:SN},{k:'barreros',t:'Barreros',o:SN},{k:'cBarro',t:'Color de barreros y ganchos',c:1},{k:'ganchos',t:'Ganchos de remolque',o:SN},{k:'antena',t:'Antena',o:SN},{k:'espejos',t:'Espejos',o:SN}]},
  {n:'Luces y vidrios',v:'frente',L:[
   {k:'barral',t:'Faros largos de rally',o:SN},{k:'luz',t:'Color de la luz',o:[['calida','Cálida'],['blanca','Blanca'],['amarilla','Amarilla']]},{k:'vidrio',t:'Vidrios',o:[['claro','Transparentes'],['normal','Normales'],['oscuro','Oscuros'],['espejo','Espejados']]}]},
  {n:'Adentro y ropa',v:'dentro',L:[

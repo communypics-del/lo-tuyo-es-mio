@@ -2,20 +2,20 @@
 // Parte de la estructura (suspension por rayo, curva combinada, anclaje en reposo) viene de drive-game, (c) 2026 bwchoi, licencia MIT (ver LICENCIAS.txt).
 import {Vector3,Quaternion,Matrix4} from 'three';import {pisa,H,pose} from './camino.js';
 const G=9.81,clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,V=()=>new Vector3();export const DT=1/240;const UNO=[1,1,1,1];
-export const AUTO={nombre:'Puma 16T',masa:1360,inercia:[1720,1850,560],comH:.5,ejeD:-1.13,ejeT:1.36,trocha:.76,radio:.325,largo:[-1.98,1.93],ancho:.87,
+export const AUTO={nombre:'Zonda 82',masa:1360,inercia:[1720,1850,560],comH:.5,ejeD:-1.13,ejeT:1.36,trocha:.76,radio:.325,largo:[-1.98,1.93],ancho:.87,
   k:[50000,45000],rebote:[4300,4000],bache:[2700,2500],barra:[9000,13000],resto:.30,tope:.2,anclaY:.045,
   rpm:[800,1500,2200,2800,3400,4000,4800,5500,6200,6800,7200],nm:[130,190,290,395,435,440,425,395,350,300,120],ralenti:950,corte:7050,
   marchas:[3.05,2.12,1.6,1.27,1.04,.86],final:4.35,atras:3,reparto:.4,freno:4700,sesgo:.57,cola:.955,cda:.78,cla:.35};
 const par=(e,r)=>{const R=e.rpm,N=e.nm;if(r<=R[0])return N[0];for(let i=1;i<R.length;i++)if(r<=R[i])return mix(N[i-1],N[i],(r-R[i-1])/(R[i]-R[i-1]));return 0};
-const PUNTOS=[[-.8,-.3,-1.95],[.8,-.3,-1.95],[-.8,-.3,1.88],[.8,-.3,1.88],[-.50,.73,-.05],[.50,.73,-.05],[-.52,.64,.75],[.52,.64,.75],[-.86,.12,-1.8],[.86,.12,-1.8],[-.86,.2,1.8],[.86,.2,1.8],[0,-.33,-.4],[0,-.33,.8]].map(p=>new Vector3(...p));
-const AFUERA=PUNTOS.map((p,i)=>i<4?new Vector3(0,-.75,Math.sign(p.z)*.66):i<8?new Vector3(0,1,0):i<12?new Vector3(Math.sign(p.x),0,0):new Vector3(0,-1,0)),TOPE_C=PUNTOS.map((p,i)=>i<4?.12:i<8?.32:i<12?.18:.05);
+let PUNTOS=[[-.8,-.3,-1.95],[.8,-.3,-1.95],[-.8,-.3,1.88],[.8,-.3,1.88],[-.50,.73,-.05],[.50,.73,-.05],[-.52,.64,.75],[.52,.64,.75],[-.86,.12,-1.8],[.86,.12,-1.8],[-.86,.2,1.8],[.86,.2,1.8],[0,-.33,-.4],[0,-.33,.8]].map(p=>new Vector3(...p));
+const P0=PUNTOS;const AFUERA=PUNTOS.map((p,i)=>i<4?new Vector3(0,-.75,Math.sign(p.z)*.66):i<8?new Vector3(0,1,0):i<12?new Vector3(Math.sign(p.x),0,0):new Vector3(0,-1,0)),TOPE_C=PUNTOS.map((p,i)=>i<4?.12:i<8?.32:i<12?.18:.05);
 export class Coche{
   constructor(e=AUTO){this.e=e;this.pos=V();this.vel=V();this.q=new Quaternion();this.w=V();this.iq=new Quaternion();this.F=V();this.T=V();this.up=V();this.fw=V();this.rt=V();
     this.r=[0,1,2,3].map(i=>({i,del:i<2,x:(i&1?1:-1)*e.trocha,z:i<2?e.ejeD:e.ejeT,om:0,giro:0,comp:.07,rate:0,carga:0,toca:false,sa:0,sr:0,desl:0,p:{},c:V(),dir:0,pin:0}));
     this.ctl={dir:0,gas:0,freno:0,mano:0};this.ayuda={trac:.6,estab:.6,abs:true};this.auto=true;this.a=[V(),V(),V(),V(),V(),V()];this.sano();this.rompe=1;this.con=new Map();this.golpes=[];this.rocas=null;this.uv=99;this.ug=0;this._n=V();this._v=V();this._l=V();this.agarre=1;this.cero()}
   cero(){this.marcha=1;this.rpm=this.e.ralenti;this.tc=0;this.cd=0;this.hold=0;this.turbo=0;this.corta=0;this.volc=0;this.aire=0;this.caida=0;this.g=V();this.golpe=0;this.s=0;this.lat=0;this.panza=0;this.descarga=0}
   pone(s,sentido=1){const p=pose(s),m=new Matrix4().lookAt(V(),new Vector3(p.tx*sentido,(pose(s+3).y-pose(s-3).y)/6*sentido,p.tz*sentido),new Vector3(0,1,0));this.q.setFromRotationMatrix(m);this.vel.set(0,0,0);this.w.set(0,0,0);this.pos.set(p.x,Math.max(p.y,H(p.x,p.z))+this.e.comH+.03,p.z);this.cero();for(const r of this.r){r.om=0;r.comp=.07;r.sa=0}this.s=s}
-  equipa(e){this.e=e;for(const r of this.r){r.x=(r.i&1?1:-1)*e.trocha;r.z=r.del?e.ejeD:e.ejeT;r.rad=e.radio}}
+  equipa(e){this.e=e;if(e.dim){const{L,W,H:h}=e.dim,c=e.comH,f=-L[1]-.03,t=-L[0],w=W-.07,x=W*.60;PUNTOS=[[-w,.2-c,f],[w,.2-c,f],[-w,.2-c,t],[w,.2-c,t],[-x,h-.01-c,-.05+e.ejeD+1.13],[x,h-.01-c,-.05+e.ejeD+1.13],[-x,h-.09-c,.75+e.ejeD+1.13],[x,h-.09-c,.75+e.ejeD+1.13],[-W,.12,f+.15],[W,.12,f+.15],[-W,.2,t-.08],[W,.2,t-.08],[0,.17-c,-.4],[0,.17-c,.8]].map(p=>new Vector3(...p))}else PUNTOS=P0;for(const r of this.r){r.x=(r.i&1?1:-1)*e.trocha;r.z=r.del?e.ejeD:e.ejeT;r.rad=e.radio}}
   topeM(){const c=this.dano.caja,n=this.e.marchas.length;return c>.85?2:c>.6?3:c>.35?n-2:n}
   sube(){if(this.marcha<0)this.marcha=1;else if(this.marcha<this.topeM()&&this.tc<=0){this.marcha++;this.tc=.13+this.dano.caja*.5;this.hold=2.5}}
   baja(){if(this.marcha>1&&this.tc<=0){const o=(this.r[0].om+this.r[1].om+this.r[2].om+this.r[3].om)/4;if(o*this.e.marchas[this.marcha-2]*this.e.final*9.55<this.e.corte+350){this.marcha--;this.tc=.12;this.hold=2.5}}else if(this.marcha===1&&Math.abs(this.v)<2)this.marcha=-1}

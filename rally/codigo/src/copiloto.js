@@ -16,10 +16,11 @@ export const LISTA=()=>[...UNID.map(u=>['n:'+u,u,'Curvas']),...['30','50','80','
 const bd=()=>new Promise((s,n)=>{const r=indexedDB.open('sierras-voz',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>s(r.result);r.onerror=()=>n(r.error)}),tx=async(m,f)=>{const d=await bd();return new Promise((s,n)=>{const t=d.transaction('v',m),r=f(t.objectStore('v'));t.oncomplete=()=>{s(r?.result);d.close()};t.onerror=()=>{n(t.error);d.close()}})};
 // Voz grabada con tonada; si falta una frase habla la voz del aparato.
 export class Voz{constructor(){this.on='speechSynthesis'in self;this.vol=1;this.v=null;this.fin=0;this.B={};this.P={};this.propia=true;this.src=[];this.leeP();this.ul={};this.busca();if(this.on)speechSynthesis.addEventListener?.('voiceschanged',()=>this.busca())}
-  async leeP(){try{const K=await tx('readonly',o=>o.getAllKeys()),V_=await tx('readonly',o=>o.getAll());K.forEach((k,i)=>this.P[k]={d:V_[i].d,sr:V_[i].sr})}catch{}}
+  async leeP(){try{const K=await tx('readonly',o=>o.getAllKeys()),V_=await tx('readonly',o=>o.getAll());this.P={};const Q=this.quien||'';K.forEach((k,i)=>{const j=k.indexOf('|'),q=j<0?'':k.slice(0,j);if(q===Q)this.P[j<0?k:k.slice(j+1)]={d:V_[i].d,sr:V_[i].sr}})}catch{}}
+  cl(k){return this.quien?this.quien+'|'+k:k}
   get cuantas(){return Object.keys(this.P).length}
-  async guarda(k,d,sr){this.P[k]={d,sr};await tx('readwrite',o=>o.put({d,sr},k))}
-  async borra(k){if(k){delete this.P[k];await tx('readwrite',o=>o.delete(k))}else{this.P={};await tx('readwrite',o=>o.clear())}}
+  async guarda(k,d,sr){this.P[k]={d,sr};await tx('readwrite',o=>o.put({d,sr},this.cl(k)))}
+  async borra(k){if(k){delete this.P[k];await tx('readwrite',o=>o.delete(this.cl(k)))}else{const K=Object.keys(this.P).map(k=>this.cl(k));this.P={};await tx('readwrite',o=>{for(const k of K)o.delete(k)})}}
   buf(k){const p=this.P[k];if(!p)return null;if(!p.b){p.b=this.C.createBuffer(1,p.d.length,p.sr);const f=p.b.getChannelData(0);for(let i=0;i<f.length;i++)f[i]=p.d[i]/32768}return p.b}
   // copia para guardar aparte o pasar a otro aparato
   copia(){const K=Object.keys(this.P),j=JSON.stringify(K.map(k=>[k,this.P[k].sr,this.P[k].d.length]));const h=new TextEncoder().encode(j);return new Blob([new Uint32Array([0x5a4f5631,h.length]),h,...K.map(k=>this.P[k].d)],{type:'application/octet-stream'})}
