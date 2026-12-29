@@ -48,10 +48,12 @@ export class Coche{
     // motor, embrague y turbo
     const rel=(this.marcha<0?e.atras:e.marchas[this.marcha-1])*e.final,sg=this.marcha<0?-1:1,om=e.reparto*(R[0].om+R[1].om)/2+(1-e.reparto)*(R[2].om+R[3].om)/2,rr=Math.abs(om)*rel*9.549,ru=Math.abs(v)/e.radio*rel*9.549;
     this.tc-=dt;this.ug-=dt;this.cd-=dt;this.hold-=dt;const lanza=Math.abs(this.marcha)===1&&c.gas>.1&&rr<e.ralenti+c.gas*3300,pat=lanza?e.ralenti+c.gas*3300:rr;this.rpm+=(clamp(pat,e.ralenti,e.corte+150)-this.rpm)*Math.min(1,dt*(this.tc>0?14:45));
+    // freno de mano: un toque cruza el auto; si se mantiene, corta la fuerza y tambien frena (menos que el pedal)
+    this.tmano=c.mano>.3?(this.tmano||0)+dt:0;const rampa=clamp((this.tmano-.15)/.35,0,1);
     const pisado=c.freno>.55||c.mano>.3,suelto=this.tc>0||lanza||pisado&&rr<1800||c.mano>.3;
     if(this.auto&&this.marcha>0&&this.tc<=0&&this.cd<=0&&this.hold<=0&&!lanza){if(ru>e.corte-450&&rr>e.corte-500&&this.marcha<this.topeM()){this.marcha++;this.tc=.12+D.caja*.5;this.cd=.5}else if(this.marcha>1){const m=Math.max(ru,rr*.8)*e.marchas[this.marcha-2]/e.marchas[this.marcha-1],lim=c.freno>.2?e.corte-900:c.gas>.7?e.corte-1750:e.corte-2750;if(m<lim){this.marcha--;this.tc=.1;this.cd=.3}}}
     let gas=this.tc>0?0:c.gas;gas*=1-this.corta;if(this.rpm>=e.corte)gas=0;const met=gas*clamp((this.rpm-1500)/2000,.05,1),antes=this.turbo;this.turbo+=(met-this.turbo)*dt*(met>this.turbo?3.4:5);if(c.gas<.15&&antes>.6&&this.descarga<=0)this.descarga=.45;this.descarga-=dt;
-    let par0=par(e,this.rpm)*(D.muerto==='motor'||this.tos>0?0:gas)*(.5+.5*this.turbo*(1-.6*D.motor))*(1-.5*D.motor);let tm=par0*rel*.88*sg;const fm=suelto&&!lanza?0:(1-gas)*(18+.0095*this.rpm)*rel*.88;tm-=Math.sign(om)*Math.min(1,Math.abs(om)/3)*fm;if(c.mano>.3)tm=sg*par0*rel*.88*.45;
+    let par0=par(e,this.rpm)*(D.muerto==='motor'||this.tos>0?0:gas)*(.5+.5*this.turbo*(1-.6*D.motor))*(1-.5*D.motor);let tm=par0*rel*.88*sg;const fm=suelto&&!lanza?0:(1-gas)*(18+.0095*this.rpm)*rel*.88;tm-=Math.sign(om)*Math.min(1,Math.abs(om)/3)*fm;if(c.mano>.3)tm=sg*par0*rel*.88*.45*(1-.9*rampa);
     const quieto=c.gas<.03&&c.freno<.03&&c.mano<.1&&this.vel.lengthSq()<.5&&this.marcha>0;
     const dc=c.mano>.3?0:clamp(((R[0].om+R[1].om)-(R[2].om+R[3].om))*70*(e.centro??1),-900,900),dd=clamp((R[0].om-R[1].om)*110,-420,420),dt2=clamp((R[2].om-R[3].om)*160,-900,900),k0=quieto?0:1,rf=c.mano>.3?1:e.reparto;
     const td=[tm*rf/2-(dd+dc/2)*k0,tm*rf/2+(dd-dc/2)*k0,tm*(1-rf)/2-(dt2-dc/2)*k0,tm*(1-rf)/2+(dt2+dc/2)*k0],Im=suelto?0:.16*rel*rel/4;
@@ -114,7 +116,7 @@ export class Coche{
     const fr=c.mano>.3?1.12:1,bt=clamp(-Math.sign(d)*Math.pow(ad,.85)*(.80-.0042*Math.max(0,v-14))*fr,-.92,.92),wB=this.fv*.9+clamp((bt-b)*4.6,-2.7,2.7);
     const wt=(wA+wh)*(1-k)+wB*k,f=Math.min(1,sp/9);this.T.addScaledVector(up,clamp((wt-wy)*(5+8*k),-15,15)*I[1]*f);
     // de costado no se muere la velocidad, y la trayectoria acompana hacia donde dobla
-    if(k>.05&&sp>3){const vx=this.vel.x/sp,vz=this.vel.z/sp,sb=Math.min(1,Math.abs(Math.sin(b))*1.25),F=this.F,m=e.masa;const em=c.gas*sb*k*(sp<20?5.2+Math.max(0,13-sp)*.75:sp<30?3.6:1.8)*(1-(sp<13?.25:.55)*ad)*(1-.6*past);F.x+=vx*em*m;F.z+=vz*em*m;const la=d*k*Math.min(1,ab*3)*3.8;F.x+=-vz*la*m;F.z+=vx*la*m}
+    if(k>.05&&sp>3){const vx=this.vel.x/sp,vz=this.vel.z/sp,sb=Math.min(1,Math.abs(Math.sin(b))*1.25),F=this.F,m=e.masa;const em=c.gas*(1-clamp(((this.tmano||0)-.15)/.35,0,1))*sb*k*(sp<20?5.2+Math.max(0,13-sp)*.75:sp<30?3.6:1.8)*(1-(sp<13?.25:.55)*ad)*(1-.6*past);F.x+=vx*em*m;F.z+=vz*em*m;const la=d*k*Math.min(1,ab*3)*3.8;F.x+=-vz*la*m;F.z+=vx*la*m}
     if(k<.95&&sp>7){const vx=this.vel.x/sp,vz=this.vel.z/sp,la=d*ad*(1-k)*3.4*(1-.6*past)*e.masa;this.F.x-=vz*la;this.F.z+=vx*la}}
   // piedras, postes y troncos: la chapa cede y absorbe el golpe, por eso el auto queda abrazado a lo que choca
   choca(dt){const e=this.e,A=this.a,C=this.con;for(const[o,k]of C)if(++k.lib>90){this.cierra(k);C.delete(o)}
