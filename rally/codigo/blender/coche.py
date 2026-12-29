@@ -107,6 +107,7 @@ def piel(nombre,m,dentro=0):
         for l,(a,b) in zip(p.loop_indices,q):u[l].uv=(a/2048,1-b/2560)
     b=bmesh.new();b.from_mesh(me);bmesh.ops.remove_doubles(b,verts=b.verts,dist=.0004);b.to_mesh(me);b.free();o['bev']=0;o['seg']=0;o['ang']=0;o['liso']=True;o['uv']=1;OBJ.append(o);return o
 def trae():
+    ydel=EJ[0]
     """malla importada -> objetos del juego; devuelve los triangulos para medir"""
     vs=[];fs=[]
     for kk,Pq,Uq,Tq,pzq in IMP:
@@ -117,7 +118,7 @@ def trae():
             if kk=='vidrio':
                 m=(C[:,1]<yc+.12)&(C[:,1]>yb-.12)&(C[:,2]>cin(0)-.14*K)&(np.abs(C[:,0])<W);grupos=[('vidrio',T[m]),('lente',T[~m])]
             elif kk=='faro':
-                if F['src']=='T930':m=C[:,1]<0;l=(C[:,1]>0)&(C[:,2]<.47*K);grupos=[('rojo',T[m]),('naranja',T[l]),('faro',T[~m&~l])]
+                if F['src']=='T930':m=C[:,1]<0;l=~m&((C[:,2]<.47*K)&(C[:,2]>.33*K)|(C[:,1]<ydel));b_=~m&~l&(C[:,1]<EJ[0]+.535*K)&(C[:,2]>.55*K);grupos=[('rojo',T[m]),('naranja',T[l]),('foco',T[b_]),('faro',T[~m&~l&~b_])]
             for mt,T in grupos:
                 if not len(T):continue
                 u,inv=np.unique(T,return_inverse=True);inv=inv.reshape(-1,3);me=bpy.data.meshes.new('imp');me.from_pydata(Q[u].tolist(),[],inv.tolist());me.update();mm='piel' if mt=='resto' else mt
@@ -131,16 +132,34 @@ def trae():
                         e=[x for x in bm.edges if x.calc_length()>.14]
                         if not e:break
                         bmesh.ops.subdivide_edges(bm,edges=e,cuts=1);bmesh.ops.triangulate(bm,faces=[f for f in bm.faces if len(f.verts)>3])
+                if mm=='piel' and zq==0 and F.get('arco'):
+                    ro=R*F['arco'];cerca=lambda p:min(abs(math.hypot(p.y-e,p.z-R)-ro) for e in EJ)
+                    for _ in range(7):
+                        e=[x for x in bm.edges if x.calc_length()>.014 and min(abs(x.verts[0].co.x),abs(x.verts[1].co.x))>W-.62*K and min(cerca(x.verts[0].co),cerca(x.verts[1].co),cerca((x.verts[0].co+x.verts[1].co)/2))<x.calc_length()*.6]
+                        if not e:break
+                        bmesh.ops.subdivide_edges(bm,edges=e,cuts=1);bmesh.ops.triangulate(bm,faces=[f for f in bm.faces if len(f.verts)>3])
+                    q=[f for f in bm.faces if (lambda c:abs(c.x)>W-.60*K and min(math.hypot(c.y-e,c.z-R) for e in EJ)<ro+.012)(f.calc_center_median())];bmesh.ops.delete(bm,geom=q,context='FACES')
                 bm.to_mesh(me);bm.free()
                 o['bev']=0;o['seg']=0;o['ang']=0;o['liso']=True;o['pz']=int(zq);o['imp']=1;OBJ.append(o)
-                if len(me.polygons)>14000 and mm!='piel':aplica(o,'DECIMATE',ratio=(9000 if mm=='plastico' else 5000)/len(me.polygons))
+                if len(me.polygons)>14000 and mm!='piel':aplica(o,'DECIMATE',ratio=(22000 if mm=='plastico' else 9000)/len(me.polygons))
                 elif len(me.polygons)>60000:aplica(o,'DECIMATE',ratio=50000/len(me.polygons))
                 if mm=='faro' and o.get('pz')==0:
-                    # optica: vidrio afuera, cuenco espejado adentro
-                    c2=me.copy();o2=bpy.data.objects.new('cuenco',c2);bpy.context.collection.objects.link(o2);c2.materials.clear();c2.materials.append(mat('reflector'))
-                    for v in c2.vertices:v.co=v.co-v.normal*.028*K
-                    for k_i in('bev','seg','ang','liso','pz','imp'):o2[k_i]=o[k_i]
-                    OBJ.append(o2);me.materials.clear();me.materials.append(mat('lente'))
+                    # optica: vidrio afuera, cuenco espejado adentro. Se corre entera por pieza: por normales sueltas se hacia astillas
+                    if F['src']!='T930':
+                        bm=bmesh.new();bm.from_mesh(me);vis=set()
+                        for v0 in bm.verts:
+                            if v0 in vis:continue
+                            pi=[v0];vis.add(v0)
+                            for v in pi:
+                                for e in v.link_edges:
+                                    w=e.other_vert(v)
+                                    if w not in vis:vis.add(w);pi.append(w)
+                            c=sum((v.co for v in pi),V((0,0,0)))/len(pi);d=V((-.012 if c.x>0 else .012,0,0)) if abs(c.y)<ydel and abs(c.x)>W*.85 else V((0,-.03*K if c.y>0 else .03*K,0))
+                            for v in pi:v.co=c+(v.co-c)*.95+d
+                        c2=bpy.data.meshes.new('cuenco');bm.to_mesh(c2);bm.free();o2=bpy.data.objects.new('cuenco',c2);bpy.context.collection.objects.link(o2);c2.materials.append(mat('reflector'))
+                        for k_i in('bev','seg','ang','liso','pz','imp'):o2[k_i]=o[k_i]
+                        OBJ.append(o2)
+                    me.materials.clear();me.materials.append(mat('lente'))
     return vs,fs
 if IMP is None:
     cuerpo=piel('cuerpo','piel');piel('forro','forro',.018);vid=piel('vidrio','vidrio',.004);b=bmesh.new();b.from_mesh(vid.data);bmesh.ops.reverse_faces(b,faces=b.faces);bmesh.ops.delete(b,geom=[f for f in b.faces if (lambda c:c.z<cin(c.y)-.05 or c.y<yb-.04 or c.y>yc+.02)(f.calc_center_median())],context='FACES');b.to_mesh(vid.data);b.free()
@@ -202,18 +221,23 @@ for yw,ro in((EJ[0],RC),(EJ[1],RC*1.02)):
         for i in range(37):
             a=math.radians(-25+230*i/36);co,si=math.cos(a),math.sin(a);f=lambda r,dx:(s*(xlado(yw+r*co,R+r*si)+dx),yw+r*co,R+r*si);A1.append([f(ro+.012,-.002),f(ro+.004,.006),f(ro-.006,.005),f(ro-.010,-.006),f(ro-.008,-.035)]);x0=xlado(yw+ro*co,R+ro*si)-.01;xi=W-.36*K;q=yw+(ro+.012)*co;zq=R+(ro+.012)*si;A2.append([(s*x0,q,min(zq,zarr(x0*.97,q)-.012)),(s*xi,q,min(zq,zarr(xi,q)-.02))])
         if IMP is None:loft('labio',A1,'pintura',cerrada=False,tapas=False)
-        if IMP is None or F.get('tun'):loft('tunel',A2,'plastico',cerrada=False,tapas=False);nuevo('fondo',[(s*xi,yw+ro*1.05*math.cos(q),min(R+ro*1.05*math.sin(q),zarr(xi,yw+ro*1.05*math.cos(q))-.022)) for q in[2*PI*k/20 for k in range(20)]],[tuple(range(20))],'plastico')
+        if IMP is None or F.get('tun',1):loft('tunel',A2,'plastico',cerrada=False,tapas=False);nuevo('fondo',[(s*xi,yw+ro*1.05*math.cos(q),min(R+ro*1.05*math.sin(q),zarr(xi,yw+ro*1.05*math.cos(q))-.022)) for q in[2*PI*k/20 for k in range(20)]],[tuple(range(20))],'plastico')
+        if F.get('arco'):
+            ra=R*F['arco'];n=56;A=[math.radians(-20+220*i/n) for i in range(n+1)];pt=lambda r,a:(yw+r*math.cos(a),R+r*math.sin(a));X=np.array([max(xlado(*pt(ra+q*K,a)) for q in(.012,.03,.045)) for a in A]);X=np.array([np.median(X[max(0,i-3):i+4]) for i in range(n+1)]);h=np.hanning(9)[1:-1];X=np.convolve(np.pad(X,3,mode='edge'),h/h.sum(),'valid')
+            loft('arco',[[(s*x,*pt(ra+r*K,a)) for r,x in((.034,X[i]-.010),(.030,X[i]+.004),(.016,X[i]+.012*K),(.002,X[i]+.012*K),(-.006,X[i]+.004),(-.006,X[i]-.06*K))] for i,a in enumerate(A)],'plastico',cerrada=False,tapas=False)
         # ensanche remachado: se pone y se saca
         kit=F.get('kit',.065)*K
         def ens():
             # arco liso: la base sigue la piel pero alisada, asi no copia sus quiebres
-            n=48;A=[math.radians(-14+208*i/n) for i in range(n+1)];pt=lambda r,a:(yw+r*math.cos(a),R+r*math.sin(a));xl=lambda r,a:min(W+.03,max(W-.16*K,xlado(*pt(r,a))))
+            n=48;A=[math.radians(-14+208*i/n) for i in range(n+1)];pt=lambda r,a:(yw+(ro+(r-ro)*F.get('ensr',1))*math.cos(a),R+(ro+(r-ro)*F.get('ensr',1))*math.sin(a));xl=lambda r,a:min(W+.03,max(W-.16*K,xlado(*pt(r,a))))
             bo=np.array([xl(ro+.105*K,a) for a in A]);ba=np.array([max(xl(ro+q*K,a) for q in(.0,.03,.06,.09)) for a in A])
             def liso(v,w):v=np.pad(v,w,mode='edge');v=np.array([v[i:i+2*w+1].max() for i in range(len(v)-2*w)]) if w>3 else v[w:-w];h=np.hanning(2*w+3)[1:-1];return np.convolve(np.pad(v,w,mode='edge'),h/h.sum(),'valid')
             ba=liso(ba,5);L=[]
             for i,a in enumerate(A):
-                t=i/n;q=.30+.70*min(1,math.sin(PI*t)*1.9)**.7;e=ba[i]+kit*q;bx=min(bo[i],ba[i]);g=lambda r,x:(s*x,*pt(ro+r*K,a))
+                t=i/n;q=.10+.90*min(1,math.sin(PI*t)*1.7)**.8;e=ba[i]+kit*q;bx=min(bo[i],ba[i]);g=lambda r,x:(s*x,*pt(ro+r*K,a))
                 L.append([g(.108,bx-.012),g(.088,mix(bx,e,.22)),g(.066,mix(ba[i],e,.55)),g(.042,mix(ba[i],e,.84)),g(.018,mix(ba[i],e,.97)),g(.0,e),g(-.012,e-.004),g(-.014,e-.016),g(-.004,ba[i]-.04)])
+            if F.get('baja'):
+                D_=np.array([[max(0,p[2]-zarr(min(abs(p[0]),W-.03*K)*.985,p[1])-.010*K) for p in q] for q in L]).max(1);D_=np.array([D_[max(0,i-3):i+4].max() for i in range(len(D_))]);h=np.hanning(11)[1:-1];D_=np.convolve(np.pad(D_,4,mode='edge'),h/h.sum(),'valid');L=[[(p[0],p[1],p[2]-d*(1 if j<4 else max(0,1-(j-3)/3))) for j,p in enumerate(q)] for q,d in zip(L,D_)]
             loft('ens',L,'pintura',cerrada=False,tapas=False)
         pz(25,ens)
 n_,m_=14,40;xp=W-.22*K;nuevo('piso',[(-xp+2*xp*i/n_,y0+.36*K+(y1-y0-.70*K)*j/m_,.180*K) for j in range(m_+1) for i in range(n_+1)],[(j*(n_+1)+i,(j+1)*(n_+1)+i,(j+1)*(n_+1)+i+1,j*(n_+1)+i+1) for j in range(m_) for i in range(n_)],'plastico')
@@ -280,7 +304,7 @@ if IMP is not None:
         for x,z,r in F.get('foc',[]):
             x,z,r=x*K*s,z*K,r*K;h,no=pega('f',x,z)
             if h is None:continue
-            y=h.y-.032*K;torno('aroluz',[(-.02,r*.96),(.0,r*.98),(.004,r*1.1),(-.02,r*1.16)],'cromo',(x,y,z),'y',22);torno('cuenco',[(-.05*K,.01),(-.035*K,r*.6),(-.004,r*.97)],'reflector',(x,y,z),'y',22);torno('bulbo',[(-.045*K,0),(-.02*K,r*.42),(-.012*K,0)],'foco',(x,y,z),'y',12)
+            al=-.017*K if F['src'] in('IMP','SKY','RX7') else .0025;parche('f',circ(x,z,r*1.0,24),'plastico',al,0,3);parche('f',circ(x,z,r*.90,24),'reflector',al+.0015,-.0015,4);parche('f',circ(x,z,r*.40,16),'foco',al+.003,.006*K,3)
 if F.get('cromos'):
     def par_(d,n,z0):
         a=len(OBJ);w=W*.90;sg=1 if d=='f' else -1;L=[]
@@ -412,6 +436,27 @@ def alerones(t):
         for s,x,zz in((0,-W*.90,-.20),(0,-W*.895,-.08),(0,-W*.86,-.01),(0,-W*.76,.01),(0,0,.015),(0,W*.76,.01),(0,W*.86,-.01),(0,W*.895,-.08),(0,W*.90,-.20)):
             v=abs(x)>W*.87;L.append([(x+(dz*(-1 if x>0 else 1) if v else 0),ya+dy*K,z+zz*K+(0 if v else dz)) for dy,dz in((.15,-.004),(.15,.008),(.0,.022),(-.15,.030),(-.155,.022),(.0,.002))])
         loft('lazo',L,'pintura')
+# tapa lisa que cierra el baul cuando se saca el aleron de fabrica (pieza 27)
+def tapa_ala(ya,yb_,xw):
+    n,m=20,14;xs=np.linspace(-xw,xw,n+1);ys=np.linspace(ya,yb_,m+1)
+    def z_(x,y,dx,dy): # altura de la chapa justo afuera del hueco
+        for k in range(1,9):
+            z=zarr(x+dx*k*.012,y+dy*k*.012)
+            if z>.5*K:return z
+        return zarr(x,y)
+    f=np.array([z_(x,ya,0,1) for x in xs]);t=np.array([z_(x,yb_,0,-1) for x in xs]);l=np.array([z_(-xw,y,-1,0) for y in ys]);r=np.array([z_(xw,y,1,0) for y in ys]);md=lambda v:np.array([np.median(v[max(0,i-2):i+3]) for i in range(len(v))]);f,t,l,r=map(md,(f,t,l,r));P=[]
+    for j,y in enumerate(ys):
+        for i,x in enumerate(xs):
+            u,v=i/n,j/m;z=(1-v)*f[i]+v*t[i]+(1-u)*l[j]+u*r[j]-((1-u)*(1-v)*f[0]+u*(1-v)*f[-1]+(1-u)*v*t[0]+u*v*t[-1]);P.append((x,y,z-.002+.012*K*16*u*(1-u)*v*(1-v)))
+    o=nuevo('tapa_ala',P,[(j*(n+1)+i,(j+1)*(n+1)+i,(j+1)*(n+1)+i+1,j*(n+1)+i+1) for j in range(m) for i in range(n)],'pintura')
+    if sum(q.normal.z for q in o.data.polygons)<0:
+        b=bmesh.new();b.from_mesh(o.data);bmesh.ops.reverse_faces(b,faces=b.faces);b.to_mesh(o.data);b.free()
+if isinstance(F.get('tapa'),tuple):
+    a_,b_,w_=F['tapa'];pz(27,lambda:tapa_ala((a_-F['_y1']+nose)*K,(b_-F['_y1']+nose)*K,w_*K))
+elif F.get('tapa'):
+    # el aleron era parte de la chapa: se copia su contorno aplastado contra la cola
+    for o in [o for o in OBJ if o.get('pz')==7 and o.data.materials[0].name=='piel']:
+        c=[v.co for v in o.data.vertices];print('ala',ID,[round(float(q),3) for q in(min(v.x for v in c),max(v.x for v in c),min(v.y for v in c),max(v.y for v in c),min(v.z for v in c),max(v.z for v in c))],file=sys.stderr)
 if F.get('ale'):pz(7,lambda:alerones(F['ale']))
 if F.get('ala2'):pz(26,lambda:alerones(F['ala2']))
 # ---------- interior a medida
@@ -419,7 +464,7 @@ import base as _B
 _B.DIG=F.get('dig',ID not in('vinchuca','bolita','torcaza','yaguar'))
 n0=len(OBJ)
 # burlete: tapa las ranuras entre el techo y los costados por donde se veia el interior
-if IMP is not None:
+if IMP is not None and F.get('bur',1):
     vt,ft=[],[]
     for o in OBJ[:n0]:
         if o.data.materials[0].name in('goma','llanta','metal','interior','forro'):continue
@@ -458,14 +503,33 @@ def aj(p):
     return (x*mix(1,min(1,lim/.60),t) if abs(x)>.40 else x*(1 if wi>.9 else wi)*1.0)*(wi if abs(x)>.40 else 1),y3,z2
 for o in INT:
     for v in o.data.vertices:v.co=aj(v.co)
+    if IMP is not None and o.name.split('.')[0] not in('j','acol','cinta','oreja','asiento','cinto','base','puerta'):
+        for v in o.data.vertices:
+            if v.co.y<yc-.75*K:continue
+            h=BV.ray_cast(V((v.co.x,v.co.y,3)),V((0,0,-1)))
+            mg=(.03+.03*ss(yc-.45*K,yc-.15*K,v.co.y))*K
+            if h[0] is not None and v.co.z>h[0].z-mg:v.co.z=h[0].z-mg
+            if o.name.split('.')[0]=='tab':v.co.z=min(v.co.z,cin(v.co.y)+.10*K*max(0,1-(abs(v.co.x)/xb0)**3))
     if o.name.split('.')[0]=='puerta':
         c=sum((v.co.x for v in o.data.vertices))
         for v in o.data.vertices:v.co.y=pu0-.03 if v.co.y>pu1+.3*K else pu1+.03
         o['pz']=2 if c>0 else 1
+        if IMP is not None:
+            # el tapizado no pasa la linea de la ventanilla ni asoma por la chapa
+            for v in o.data.vertices:
+                v.co.z=min(v.co.z,cin(v.co.y)-.045*K);v.co.y=min(v.co.y,yc-.06*K);x=xlado(v.co.y,v.co.z)-.05*K
+                if abs(v.co.x)>x>W*.6:v.co.x=math.copysign(x,v.co.x)
+if IMP is not None:
+    # estante negro entre el tablero y la base del parabrisas: tapa piernas y piso
+    P=[];n,m=16,10;ya_=yc-.66*K+.46*K;yz_=yc+.16*K
+    for j in range(m+1):
+        for i in range(n+1):
+            y=mix(ya_,yz_,j/m);x=(xb0-.02)*(2*i/n-1);h=BV.ray_cast(V((x,y,3)),V((0,0,-1)));P.append((x,y,min(cin(0)-.05*K,(h[0].z if h[0] is not None else 9)-.045*K)))
+    nuevo('estante',P,[(j*(n+1)+i,j*(n+1)+i+1,(j+1)*(n+1)+i+1,(j+1)*(n+1)+i) for j in range(m) for i in range(n)],'tablero')
 # la jaula (y lo que la acompana) queda siempre del lado de adentro de la chapa
 _v,_f=[],[]
 for o in OBJ[:n0]:
-    if o.data.materials[0].name in('goma','llanta','rueda','metal','cuero') or o.get('pz',0) in(7,8,26):continue
+    if o.data.materials[0].name in('goma','llanta','rueda','metal','cuero') or o.get('pz',0) in(7,8,26,27):continue
     a=len(_v);_v+=[v.co.copy() for v in o.data.vertices];_f+=[tuple(a+i for i in q.vertices) for q in o.data.polygons]
 _T=BVHTree.FromPolygons(_v,_f);_mov=0;_mx=0
 def adentro(c,r):
@@ -485,9 +549,29 @@ def adentro(c,r):
         n=(c-q[0])/q[3];t=V((-c.x,0,.75*roof-c.z))
         if n.dot(t)>0:c=c+n*(ho-q[3])
     return c
-for o in INT:
+CANO=[] # caminos de los canos: (antes, despues)
+for o in sorted(INT,key=lambda o:o.name.split('.')[0]!='j'):
     n=o.name.split('.')[0]
     if n not in('j','acol','cinta','oreja','asiento'):continue
+    if n in('acol','cinta'):
+        # la goma y las cintas abrazan al cano: siguen su camino ya corregido
+        vs_=o.data.vertices;N=16;R_=[[vs_[i+k].co.copy() for k in range(N)] for i in range(0,len(vs_)-N+1,N)];C=[sum(q,V((0,0,0)))/N for q in R_]
+        def lugar(c):
+            m=None
+            for A,B in CANO:
+                for i in range(len(A)-1):
+                    d=A[i+1]-A[i];t=max(0,min(1,(c-A[i]).dot(d)/max(1e-9,d.length_squared)));e=(A[i]+d*t-c).length
+                    if m is None or e<m[0]:m=(e,B[i]+(B[i+1]-B[i])*t)
+            return m[1]
+        P=[lugar(c) for c in C]
+        for i,q in enumerate(R_):
+            a_,b_=max(0,i-1),min(len(C)-1,i+1);t0=C[b_]-C[a_];t1=P[b_]-P[a_];ro_=max((x-C[i]).length for x in q);rq=t0.rotation_difference(t1) if t1.length>1e-5 and t0.length>1e-5 else None;nr=(.036 if n=='acol' else .0385)
+            tt=t0.normalized()
+            for k,x in enumerate(q):
+                d=x-C[i];d=d-tt*d.dot(tt)
+                if rq is not None:d=rq@d
+                vs_[i*N+k].co=P[i]+d.normalized()*(nr if ro_>.01 else ro_)
+        continue
     vs_=o.data.vertices;N={'j':14,'acol':16,'cinta':16,'oreja':4,'asiento':6}[n]
     G=[]
     for i in range(0,len(vs_)-N+1,N):
@@ -499,13 +583,21 @@ for o in INT:
             for i in range(len(G)):
                 m=(H[max(0,i-1)]+H[min(len(G)-1,i+1)])/2
                 if m.length>G[i].length:G[i]=m
+        if n=='j':
+            A_=[sum((vs_[i*N+k].co for k in range(N)),V((0,0,0)))/N for i in range(len(G))];CANO.append((A_,[a+g for a,g in zip(A_,G)]))
     for i,e in enumerate(G):
         if e.length>1e-4:
             _mov+=1;_mx=max(_mx,e.length)
             for k in range(N):vs_[i*N+k].co+=e
 print('jaula',ID,'anillos corridos',_mov,'max %.3f'%_mx,file=sys.stderr)
 VO=V(aj(VO));FMA=V(aj((-.002,.054,.90)))
-ybk=yb+.10*K;zk=cen(ybk)-.03;nuevo('mampara',[(-(W-.14*K),ybk,.3*K),((W-.14*K),ybk,.3*K),(rails(ybk)[4]-.02,ybk,min(cin(ybk),zk)-.02),(-(rails(ybk)[4]-.02),ybk,min(cin(ybk),zk)-.02)],[(0,1,2,3)],'interior')
+ybk=yb+.10*K;zk=cen(ybk)-.03
+if IMP is not None:
+    zt_=min(cin(ybk),zk)-.02;P=[]
+    for i in range(9):
+        z=mix(.3*K,zt_,i/8);x=min(min(xlado(ybk+q,z) for q in(-.05,0,.05))-.05*K,mix(W-.14*K,rails(ybk)[4]-.02,i/8));P+=[(-x,ybk,z),(x,ybk,z)]
+    nuevo('mampara',P,[(2*i,2*i+1,2*i+3,2*i+2) for i in range(8)],'interior')
+else:nuevo('mampara',[(-(W-.14*K),ybk,.3*K),((W-.14*K),ybk,.3*K),(rails(ybk)[4]-.02,ybk,min(cin(ybk),zk)-.02),(-(rails(ybk)[4]-.02),ybk,min(cin(ybk),zk)-.02)],[(0,1,2,3)],'interior')
 if yb-.0<yr-.35*K:nuevo('bandeja',[(-(xb0-.05),ybk,cin(ybk)-.03),((xb0-.05),ybk,cin(ybk)-.03),((xb0-.05),yr+.0,cin(yr)-.05),(-(xb0-.05),yr+.0,cin(yr)-.05)],[(0,1,2,3)],'interior')
 # ---------- mapa para la pintura y los danos
 def ventana(a,b,pi,po):
@@ -534,7 +626,7 @@ rng=np.random.default_rng(3);D=[V(d/np.linalg.norm(d)) for d in rng.normal(size=
 grupo=lambda o:'volante' if o in VOL else 'piloto' if o.name.split('.')[0] in('torsop','cascop','visorp','viserap','piernap') else 'brazos' if o.name.split('.')[0] in('brazop','mano') else 'auto'
 vs,fs=[],[]
 for o in OBJ:
-    if o in VOL or o.data.materials[0].name in('vidrio','lente') or o.get('pz',0) in(7,8,20,22,24,25,26):continue
+    if o in VOL or o.data.materials[0].name in('vidrio','lente') or o.get('pz',0) in(7,8,20,22,24,25,26,27):continue
     n=len(vs);vs+=[v.co.copy() for v in o.data.vertices];fs+=[tuple(n+i for i in p.vertices) for p in o.data.polygons]
 n=len(vs);vs+=[V((-9,-9,0)),V((9,-9,0)),V((9,9,0)),V((-9,9,0))];fs.append((n,n+1,n+2,n+3));AR=BVHTree.FromPolygons(vs,fs)
 SAL={}
@@ -548,7 +640,7 @@ for o in OBJ:
         for p in me.polygons:
             N=p.normal
             for l in p.loop_indices:
-                x,y,z=me.vertices[me.loops[l].vertex_index].co;zo=1 if abs(N.x)>max(abs(N.y)*.9,abs(N.z)*.75) else 2 if N.z>abs(N.y)*.62 else 3 if N.y>0 else 4;a,b=uvl(x,y,z,zo,-1 if N.x<0 else 1);uv[l].uv=(a/2048,1-b/2560)
+                x,y,z=me.vertices[me.loops[l].vertex_index].co;zo=1 if IMP is not None and abs(p.center.x)>W*.45 and p.center.z>cin(p.center.y) and yf-.02<p.center.y<yc+.05*K and abs(N.x)>.25*abs(N.z) else 1 if IMP is not None and abs(p.center.x)>W*.80 and p.center.z<cin(p.center.y) and abs(N.x)>.30*N.z and abs(N.x)>abs(N.y)*(.45 if F.get('src')=='HI' else .9) else 3 if F.get('src') in('HI','ES') and p.center.y>EJ[0]+R*1.05 and p.center.z<.59*K and N.z>.3 and abs(N.x)<.75 else 4 if F.get('src') in('HI','ES') and p.center.y<EJ[1]-R*1.05 and p.center.z<.59*K and abs(N.z)>.3 and abs(N.x)<.75 else 1 if abs(N.x)>max(abs(N.y)*.9,abs(N.z)*.75) else 2 if N.z>abs(N.y)*.62 else 3 if N.y>0 else 4;a,b=uvl(x,y,z,zo,-1 if N.x<0 else 1);uv[l].uv=(a/2048,1-b/2560)
     inv=-1 if o.name.startswith('forro') else 1;AO=np.ones(len(me.vertices))
     if o not in VOL:
         for i,v in enumerate(me.vertices):

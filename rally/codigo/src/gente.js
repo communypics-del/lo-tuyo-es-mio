@@ -92,17 +92,21 @@ export class Persona{
 }
 const EU=new THREE.Euler();export const PELOS={h:['short01','short02','short03','short04','afro01'],m:['ponytail01','bob01','long01','short04','braid01']};
 // ---------- adentro del auto
+const COLA=.14,TACO=.115; // de la cadera a la cola y del tobillo al taco, en metros de la persona
 export class Tripu{
   constructor(per,o){this.p=per;this.o=o;this.t=0;this.k={x:0,z:0,y:0,mi:0,ma:0,pg:0};per.g.rotation.y=Math.PI;per.g.scale.setScalar(1/o.esc);this.ojo=V(...o.ojo);this.vol=o.vol;this.qv=o.qv;const e=per.D.J.ojo;this.e0=V(0,e[1],e[2])}
   // punto del auto -> espacio de la persona
   den(v){return v.clone().sub(this.p.g.position).applyQuaternion(QY).multiplyScalar(this.o.esc)}
   pasa(dt,c,copi){const p=this.p,k=this.k,u=1-Math.exp(-dt*7),g=c.g||V();this.t+=dt;k.x+=(cl((g.x||0)*.011,-.16,.16)-k.x)*u;k.z+=(cl((g.z||0)*.008,-.10,.10)-k.z)*u;k.y+=(cl((g.y||0)*.0016,-.02,.02)-k.y)*u;const vo=c.volv||0;k.mi+=(cl(vo*.20,-.42,.42)-k.mi)*u*.6;p.limpia();
-    const re=-.20,s=copi?-1:1;p.loc('cad',re-.12,0,0);p.loc('es1',.10,0,-k.x*.3);p.loc('es2',.12-k.z*.4,0,-k.x*.4);p.loc('es3',.10-k.z*.3,0,-k.x*.3);const baja=copi?(.30+.12*Math.sin(this.t*.55))*(Math.sin(this.t*.37)>-.55?1:.1):0;k.pg+=(baja-k.pg)*u*.35;
-    p.loc('cue',.02+k.pg*.4-k.z*.5,k.mi*.35*(copi?.4:1),-k.x*.7);p.loc('cab',.06+k.pg*.75-k.z*.6,k.mi*.65*(copi?.4:1),-k.x*.9+k.mi*.10);
-    if(!this.fi){p.calc();const i=p.n.cab,q=this.e0.clone().sub(p.r0[i]).applyQuaternion(p.W[i]).add(p.P[i]);this.fi=1;p.g.position.copy(this.ojo).sub(q.applyQuaternion(QY).multiplyScalar(1/this.o.esc))}
+    const re=this.re??-.20,s=copi?-1:1;p.loc('cad',re-.12,0,0);p.loc('es1',.10,0,-k.x*.3);p.loc('es2',.12-k.z*.4,0,-k.x*.4);p.loc('es3',.10-k.z*.3,0,-k.x*.3);const baja=copi?(.30+.12*Math.sin(this.t*.55))*(Math.sin(this.t*.37)>-.55?1:.1):0;k.pg+=(baja-k.pg)*u*.35;
+    p.loc('cue',.02+(this.inc||0)+k.pg*.4-k.z*.5,k.mi*.35*(copi?.4:1),-k.x*.7);p.loc('cab',.06+(this.inc||0)+k.pg*.75-k.z*.6,k.mi*.65*(copi?.4:1),-k.x*.9+k.mi*.10);
+    if(!this.fi){p.calc();
+      // en los autos bajos se recuesta hasta que la cola queda arriba del piso
+      if(this.o.piso!==undefined){const F=this.o.piso+.02;for(let k=0;k<12&&this.ojo.y-(this.e0.clone().sub(p.r0[p.n.cab]).applyQuaternion(p.W[p.n.cab]).add(p.P[p.n.cab]).y-p.P[p.n.cad].y+COLA)/this.o.esc<F;k++){this.re=(this.re??-.20)-.05;p.loc('cad',this.re-.12,0,0);p.loc('cab',.06-(this.re+.20)*.5,0,0);p.loc('cue',.02-(this.re+.20)*.5,0,0);p.calc()}this.inc=-((this.re??-.20)+.20)*.5}
+      const i=p.n.cab,q=this.e0.clone().sub(p.r0[i]).applyQuaternion(p.W[i]).add(p.P[i]);this.fi=1;p.g.position.copy(this.ojo).sub(q.applyQuaternion(QY).multiplyScalar(1/this.o.esc))}
     p.ra.y=k.y;p.calc();
     // piernas
-    for(const l of'LR'){const x=l==='L'?1:-1,h=p.P[p.n['mus'+l]],pi=l==='R'?(c.ctl?.gas||0)*.03:(c.ctl?.freno||0)*.03,des=V(h.x+x*.035,h.y-.17,h.z+(copi?.72:.70)+pi);p.dos('mus'+l,'pan'+l,'pie'+l,des,V(x*.12,1,.2),Q().setFromEuler(EU.set(-.75+pi*3,x*.10,0,'YXZ')),V(1,0,0))}
+    for(const l of'LR'){const x=l==='L'?1:-1,h=p.P[p.n['mus'+l]],pi=l==='R'?(c.ctl?.gas||0)*.03:(c.ctl?.freno||0)*.03,des=V(h.x+x*.035,h.y-.17,h.z+(copi?.72:.70)+pi);if(this.o.piso!==undefined)des.y=Math.max(des.y,this.den(V(0,this.o.piso,0)).y+TACO);p.dos('mus'+l,'pan'+l,'pie'+l,des,V(x*.12,1,.2),Q().setFromEuler(EU.set(-.75+pi*3,x*.10,0,'YXZ')),V(1,0,0))}
     p.calc();
     if(!copi)this.maneja(dt,c,vo);else this.notas(dt,c);p.aplica()}
   maneja(dt,c,vo){const p=this.p,o=this.o,R=o.dig?.172:.178,cV=this.den(this.vol),E=o.esc,qW=QY.clone().multiply(this.qv),fr=x=>Math.sign(x)*(Math.abs(x)<1.75?Math.abs(x):1.75+(Math.abs(x)-1.75)*.25),th=-fr(vo);this.k.ma+=((c.ctl?.mano>.3?1:0)-this.k.ma)*(1-Math.exp(-dt*14));

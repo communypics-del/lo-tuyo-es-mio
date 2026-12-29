@@ -79,6 +79,11 @@ def junta(c):
     return np.concatenate(P).astype(float),np.concatenate(U).astype(float),np.concatenate(T),np.array(K)
 
 def limpia(m,c):
+    if c=='ES': # puntitos blancos sueltos en las juntas de las puertas
+        from scipy import ndimage as N
+        g=tex(c)[0].min(2);b=m<.8;b=b&~N.binary_dilation(N.binary_opening(b,np.ones((5,5))),iterations=2)&(g>.18);r=m.copy();r[b]=1;return r
+    return limpia_(m,c)
+def limpia_(m,c):
     """tapa con pintura las manchas chicas (escudos y letras) que quedan adentro de la pintura"""
     if c not in('CS','TC6','TL2','NSX','Z35','B96'):return m
     from scipy import ndimage as N
@@ -108,7 +113,7 @@ def carga(o):
         q=[]
         for m,P,U,T in L:
             P=P-[dx,0,dz]
-            if RE('tire|rim|disk|caliper|plate|sticker|wunder|interior|^material|int0',m):continue
+            if RE('tire|rim|disk|caliper|plate|sticker|wunder|interior|^material|int0|refraction',m):continue
             k='piel' if RE('paint',m) else 'vidrio' if RE('window|glass__',m) else 'rojo' if RE('red|R_light',m) else 'naranja' if RE('orange|_Y_',m) else 'faro' if RE('W_light|white|930_lights',m) else 'cromo' if RE('mirror|chrome',m) else 'plastico'
             if c=='RX7' and RE('Dark_grey_2|Front_W',m):k='faro'
             q.append([k,P,U,T])
@@ -146,7 +151,7 @@ def carga(o):
         t=claro(P,T,ru);T=T[t]
         if k in('resto','plastico') or c not in LP:
             C=P[T].mean(1)
-            ca=o['cab']
+            ca=o.get('cabr',o['cab'])
             if k!='piel' and k!='vidrio':T=T[~((np.abs(C[:,0])<W-.13)&(C[:,1]<ca[0])&(C[:,1]>ca[1])&(C[:,2]>.30))]
         if o.get('sacap') and k in('piel','resto'):
             co=comps(P,T);ma=np.ones(len(T),bool)
@@ -172,9 +177,9 @@ def carga(o):
         co=comps(P,T);pz=np.zeros(len(T),int);C=P[T].mean(1)
         for a in np.unique(co):
             t=co==a;q=P[T[t].ravel()];m=(q.min(0)+q.max(0))/2
-            if al and q[:,2].min()>al[1] and q[:,1].max()<al[0]:pz[t]=7
+            if al and q[:,2].min()>al[1]-o.get('alt',.13) and q[:,1].max()<al[0]+.1 and q[:,2].max()>al[1]:pz[t]=7
             elif abs(m[0])>W-.10 and m[2]>o['cin']-.12 and m[1]>0 and q[:,1].max()-q[:,1].min()<.5 and np.abs(q[:,0]).min()>W-.35:pz[t]=13 if m[0]<0 else 14
-        if al:
+        if al and o.get('altri'):
             t=(pz==0)&(C[:,1]<al[0])&(C[:,2]>al[1]);pz[t]=7
         t=(pz==0)&(np.abs(C[:,0])>W+.015)&(C[:,2]>o['cin']-.10)&(C[:,1]>0);pz[t]=np.where(C[t][:,0]<0,13,14)
         out.append((k,P,U,T,pz))
