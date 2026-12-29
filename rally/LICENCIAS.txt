@@ -55,3 +55,6 @@ CC BY 4.0: creativecommons.org/licenses/by/4.0 - CC BY-SA: creativecommons.org/l
 
 PERSONAS
 Cuerpos, caras, pelo y ropa de calle: MakeHuman Community (makehumancommunity.org), dominio publico CC0. Buzos, cascos y guantes son propios.
+
+RECORDS
+Firmas: noble-curves y noble-hashes (Paul Miller), licencia MIT.

@@ -32,3 +32,5 @@ body[data-t=botones] #tdir,body[data-t=inclinar] #tdir{display:none}body[data-t=
 @media(orientation:portrait) and (max-width:600px){#not{top:calc(124px + var(--sa))}#dan{top:calc(250px + var(--sa))}#bvu{top:calc(72px + var(--sa));font-size:17px;height:42px}#tt{font-size:36px}#tgas{width:84px}#tfre,#tman{width:78px;right:calc(116px + var(--sr));font-size:17px}#tb{width:150px;margin-left:-75px}#pr{width:110px}.no{width:70px}}
 
 body[data-in="1"] #vel{display:none}
+
+#mc .rk{font-variant-numeric:tabular-nums}#mc .rk td:first-child{width:34px;opacity:.7}#mc .rk td:nth-child(2){font-weight:700}#mc .rk td:nth-child(3){text-align:right;padding-right:14px}#mc .rk td:nth-child(4){opacity:.75;font-size:17px}#mc .rk .yo td{color:var(--sol);opacity:1}.tx::placeholder{color:#14181b66;text-transform:none}

@@ -1,0 +1,1 @@
+{"name":"sierras-rally","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"@fontsource/barlow-condensed":"^6.0.1","@noble/curves":"^2.5.2","@noble/hashes":"^2.5.1","esbuild":"^0.28.2","fflate":"^0.8.4","three":"^0.170.0","ws":"^8.23.4"}}

@@ -50,8 +50,8 @@ export function creaPublico(J,{S,grupo,mete,rocas,casas,gr,q}){const z=azar(4001
   const max=q>2?250:q>1?190:110,camp=[];
   const zona=(s,l,m,aud)=>{for(let k=0;k<m*4&&m>0;k++){const ds=(z()-.5)*(8+m*1.0),dentro=z()<aud,i=cl(Math.round((s+ds)/PASO),0,n-1),d=dentro?l*rw[i]*(.35+z()*.75):l*(rw[i]+1.5+z()**1.4*6.5);if(pone(s+ds,d,!dentro&&z()<.12?{c:chicos[z()*2|0]}:{}))m--}};
   // largada y llegada: mucha gente. Despues, grupos en las curvas y en los saltos
-  for(const s of[26,LARGO-26])for(const l of[1,-1])zona(s,l,q>1?11:7,0);
-  let u=95;while(u<LARGO-90&&L.length<max){const i=u/PASO|0;let k=0,bi=i;for(let a=0;a<28;a++){const v=Math.abs(rk[Math.min(n-1,i+a)]);if(v>k){k=v;bi=i+a}}const l=k>.012?-Math.sign(rk[bi]):z()<.5?-1:1,m=4+z()*(k>.05?11:7)|0;zona(bi*PASO,l,m,z()<.62?.34:0);if(z()<.45)zona(bi*PASO+6,-l,3+z()*4|0,0);if(z()<.55||!camp.length)camp.push([bi*PASO+(z()-.5)*30,l]);u=bi*PASO+70+z()*95}
+  for(const s of[184,LARGO-184])for(const l of[1,-1])zona(s,l,q>1?12:7,0);
+  let u=235;while(u<LARGO-250&&L.length<max){const i=u/PASO|0;let k=0,bi=i;for(let a=0;a<28;a++){const v=Math.abs(rk[Math.min(n-1,i+a)]);if(v>k){k=v;bi=i+a}}const l=k>.012?-Math.sign(rk[bi]):z()<.5?-1:1,m=4+z()*(k>.05?11:7)|0;zona(bi*PASO,l,m,z()<.62?.34:0);if(z()<.45)zona(bi*PASO+6,-l,3+z()*4|0,0);if(z()<.55||!camp.length)camp.push([bi*PASO+(z()-.5)*30,l]);u=bi*PASO+70+z()*95}
   // ---- campamentos
   const CJ=[],cosa=(t,x,zz,g,e=1,c)=>{const y=H(x,zz),o={x,z:zz,y,g,t,e,c:c||new THREE.Color('#fff')};CJ.push(o);return o};
   const gC=cosas(),RAD=[1.25,.55,.28,.3,1.1,.45,1.7,.3],fuegos=[];
