@@ -396,6 +396,8 @@ def alerones(t):
 if F.get('ale'):pz(7,lambda:alerones(F['ale']))
 if F.get('ala2'):pz(26,lambda:alerones(F['ala2']))
 # ---------- interior a medida
+import base as _B
+_B.DIG=F.get('dig',ID not in('vinchuca','bolita','torcaza','yaguar'))
 n0=len(OBJ);VO=interior();VOL=volante();INT=[o for o in OBJ[n0:] if o not in VOL];roof=max(z for _,z in F['cen'])*K;kz=(roof-.17-.012)/(1.24-.17)*.885;wi=min(1.0,(W-.055*K)/.845);lar=(yc-(yb+.02))/(.66+.93)
 xt=tec-.012;xb0=rails(mix(yc,yb,.5))[4]
 def aj(p):
@@ -409,7 +411,7 @@ for o in INT:
         c=sum((v.co.x for v in o.data.vertices))
         for v in o.data.vertices:v.co.y=pu0-.03 if v.co.y>pu1+.3*K else pu1+.03
         o['pz']=2 if c>0 else 1
-VO=V(aj(VO))
+VO=V(aj(VO));FMA=V(aj((-.002,.054,.90)))
 ybk=yb+.10*K;zk=cen(ybk)-.03;nuevo('mampara',[(-(W-.14*K),ybk,.3*K),((W-.14*K),ybk,.3*K),(rails(ybk)[4]-.02,ybk,min(cin(ybk),zk)-.02),(-(rails(ybk)[4]-.02),ybk,min(cin(ybk),zk)-.02)],[(0,1,2,3)],'interior')
 if yb-.0<yr-.35*K:nuevo('bandeja',[(-(xb0-.05),ybk,cin(ybk)-.03),((xb0-.05),ybk,cin(ybk)-.03),((xb0-.05),yr+.0,cin(yr)-.05),(-(xb0-.05),yr+.0,cin(yr)-.05)],[(0,1,2,3)],'interior')
 # ---------- mapa para la pintura y los danos
@@ -482,4 +484,4 @@ if IMP is not None:
     J['mod']=1
     if ATL is not None:
         import io;from PIL import Image;w=io.BytesIO();Image.fromarray((np.clip(ATL,0,1)*255).astype('u1')).save(w,'WEBP',quality=86);w=w.getvalue();J['det']=[len(out),len(w)];out+=w+b'\0'*(-len(w)%4)
-J['vol']=[VO.x,VO.z,-VO.y,math.radians(-22)];j=json.dumps(rd(J),separators=(',',':')).encode();j+=b' '*(-len(j)%4);DST=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../src/data/autos/');open(DST+ID+'.auto','wb').write(struct.pack('<I',len(j))+j+out);print(ID,'e=%.3f'%E_,'tri',sum(h[3] for h in H)//3,'KB',(len(j)+len(out))//1024)
+J['dig']=int(_B.DIG);J['fm']=[FMA.x,FMA.y,FMA.z];J['vol']=[VO.x,VO.z,-VO.y,math.radians(-22)];j=json.dumps(rd(J),separators=(',',':')).encode();j+=b' '*(-len(j)%4);DST=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../src/data/autos/');open(DST+ID+'.auto','wb').write(struct.pack('<I',len(j))+j+out);print(ID,'e=%.3f'%E_,'tri',sum(h[3] for h in H)//3,'KB',(len(j)+len(out))//1024)

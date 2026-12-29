@@ -47,3 +47,4 @@ auto('calandria',**{**H_,'esc':(.925,.965,.965),'def':polo},sacap=CAPO,ala=(-1.4
 auto('huron',**{**dict(src='FN',suelo=-.72,eje=(1.47,-1.18),R=.33,cab=(.9,-1.5),cin=.97,pu=(1.25,2.50),cg=.54),'esc':(1.07,1.075,.97),'def':coreano},sacap=[(-.6,.6,-1.8,-1.25,1.2,1.5)],ala=(-1.95,1.12),ale='gt',ala2='alto',kit=.09,foc=[(.60,.68,.06)])
 auto('tijereta',**{**H_,'esc':(.94,.985,1.0),'def':citro},ala=(-1.52,1.20),ala2='gt',kit=.07,foc=[(.60,.68,.05)])
 auto('carancho',**{**H_,'esc':(.935,.97,.975),'def':yari},ala=(-1.45,1.17),ale='alto',ala2='gt',kit=.08,foc=[(.60,.64,.05)])
+auto('zorro',src='ES',suelo=-.61,eje=(1.365,-1.265),R=.33,cab=(.95,-1.55),cin=.98,ala=(-1.75,1.08),pu=(1.38,2.30),ala2='alto',foc=[(.60,.62,.05)],cg=.55)
