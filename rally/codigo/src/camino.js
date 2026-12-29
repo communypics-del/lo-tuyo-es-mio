@@ -1,0 +1,45 @@
+// El camino y el suelo: una sola funcion de altura H(x,z) que usan por igual el dibujo y la fisica.
+import J from './data/camino.json';import BIN from './data/terreno.bin';
+const I16=new Int16Array(BIN.buffer.slice(BIN.byteOffset,BIN.byteOffset+BIN.byteLength)),N=J.n,NL=J.nl;
+export const DEM={n:N,paso:J.paso,x0:J.x0,z0:J.z0,nl:NL,pl:J.pl,xl:J.xl,zl:J.zl,base:J.base,lejos:(i,j)=>I16[N*N+j*NL+i]/10};
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t;export const ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const h2=(x,y)=>{let n=Math.imul(x,374761393)+Math.imul(y,668265263)|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
+export const ruido=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let f=x-i,g=y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);return mix(mix(h2(i,j),h2(i+1,j),f),mix(h2(i,j+1),h2(i+1,j+1),f),g)*2-1};
+export const azar=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+// alturas reales, suavizadas con una B-spline
+const bs=t=>{const u=1-t;return[u*u*u/6,(3*t*t*t-6*t*t+4)/6,(-3*t*t*t+3*t*t+3*t+1)/6,t*t*t/6]};
+export function dem(x,z){const u=clamp((x-J.x0)/J.paso,1,N-3.001),v=clamp((z-J.z0)/J.paso,1,N-3.001),i=u|0,j=v|0,a=bs(u-i),b=bs(v-j);let h=0;for(let q=0;q<4;q++){const o=(j+q-1)*N+i-1;h+=b[q]*(a[0]*I16[o]+a[1]*I16[o+1]+a[2]*I16[o+2]+a[3]*I16[o+3])}return h/10}
+// ---- eje del camino: puntos cada 2 m
+export const PASO=2;let P=J.cam.map(p=>[...p]);
+for(let k=0;k<2;k++){const q=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];q.push(a.map((v,c)=>v*.75+b[c]*.25),a.map((v,c)=>v*.25+b[c]*.75))}q.push(P.at(-1));P=q}
+const remuestrea=(P,paso)=>{const o=[P[0]];let r=paso;for(let i=1;i<P.length;i++){let a=P[i-1];const b=P[i];let L=Math.hypot(b[0]-a[0],b[1]-a[1]);while(L>=r){const t=r/L;a=a.map((v,c)=>v+(b[c]-v)*t);o.push(a);L-=r;r=paso}r-=L}return o};
+P=remuestrea(P,PASO);for(let k=0;k<9;k++)P=P.map((p,i)=>i&&i<P.length-1?p.map((v,c)=>v*.5+(P[i-1][c]+P[i+1][c])*.25):p);P=remuestrea(P,PASO);
+export const n=P.length,rx=new Float32Array(n),rz=new Float32Array(n),ry=new Float32Array(n),tx=new Float32Array(n),tz=new Float32Array(n),rk=new Float32Array(n),rw=new Float32Array(n);
+for(let i=0;i<n;i++){rx[i]=P[i][0];rz[i]=P[i][1]}
+for(let i=0;i<n;i++){const a=Math.max(0,i-1),b=Math.min(n-1,i+1),L=Math.hypot(rx[b]-rx[a],rz[b]-rz[a]);tx[i]=(rx[b]-rx[a])/L;tz[i]=(rz[b]-rz[a])/L}
+{const k=new Float32Array(n);for(let i=2;i<n-2;i++){const a=Math.atan2(tz[i-2],tx[i-2]);let d=Math.atan2(tz[i+2],tx[i+2])-a;d=Math.atan2(Math.sin(d),Math.cos(d));k[i]=d/(4*PASO)}for(let i=0;i<n;i++){let s=0,w=0;for(let q=-3;q<=3;q++)if(k[i+q]!==undefined){s+=k[i+q]*(4-Math.abs(q));w+=4-Math.abs(q)}rk[i]=s/w}}   // + = derecha
+for(let i=0;i<n;i++){const s=i*PASO;let k=0;for(let q=-8;q<=8;q++)k=Math.max(k,Math.abs(rk[clamp(i+q,0,n-1)]));rw[i]=2.75+.45*ruido(s/60,3)+Math.min(1.1,k*22);
+  ry[i]=P[i][2]+.55*ruido(s/75,7)+.22*ruido(s/27,8.5)}
+export const LARGO=(n-1)*PASO;export const RASANTES=[];
+for(let i=60,u=-400;i<n-60;i++){let r=1;for(let q=-14;q<=22;q++)if(Math.abs(rk[i+q])>.011)r=0;if(r&&i*PASO-u>260){u=i*PASO;RASANTES.push(u);for(let q=-22;q<=22;q++){const d=q*PASO;ry[i+q]+=1.05*Math.exp(-(d<0?d*d/210:d*d/95))}}}
+// ---- indice rapido: que parte del camino hay cerca de cada punto
+const C=4,RAD=26,gx0=Math.min(...rx)-40,gz0=Math.min(...rz)-40,GW=Math.ceil((Math.max(...rx)+40-gx0)/C),GH=Math.ceil((Math.max(...rz)+40-gz0)/C),gi=new Int16Array(GW*GH).fill(-1),gd=new Float32Array(GW*GH).fill(1e9),gy=new Float32Array(GW*GH),gwt=new Float32Array(GW*GH);
+for(let i=0;i<n;i++){const a=(rx[i]-gx0)/C|0,b=(rz[i]-gz0)/C|0,r=Math.ceil(RAD/C);for(let v=-r;v<=r;v++)for(let u=-r;u<=r;u++){const X=a+u,Y=b+v;if(X<0||Y<0||X>=GW||Y>=GH)continue;const c=Y*GW+X,dx=gx0+X*C-rx[i],dz=gz0+Y*C-rz[i],d=dx*dx+dz*dz;if(d>RAD*RAD)continue;const w=1/((d+4)*(d+4));gy[c]+=w*ry[i];gwt[c]+=w;if(d<gd[c]){gd[c]=d;gi[c]=i}}}
+for(let c=0;c<gy.length;c++)if(gwt[c])gy[c]/=gwt[c];
+export const cerca={i:-1,s:0,d:0,y:0,w:3,gy:0};     // resultado de busca(): indice, avance, corrimiento lateral (+ derecha), alto, medio ancho
+export function busca(x,z){const u=(x-gx0)/C,v=(z-gz0)/C,a=Math.round(u),b=Math.round(v);cerca.i=-1;if(a<1||b<1||a>=GW-1||b>=GH-1)return cerca;let i=gi[b*GW+a];if(i<0)return cerca;
+  let m=1e9;for(let q=Math.max(0,i-4),e=Math.min(n-1,i+4);q<=e;q++){const dx=x-rx[q],dz=z-rz[q],d=dx*dx+dz*dz;if(d<m){m=d;i=q}}
+  let t=(x-rx[i])*tx[i]+(z-rz[i])*tz[i],k=i,f=t/PASO;if(f<0&&i){k=i-1;f+=1}if(k>n-2){k=n-2;f=1}f=clamp(f,0,1);const g=f*f,cx=mix(rx[k],rx[k+1],f),cz=mix(rz[k],rz[k+1],f),ax=mix(tx[k],tx[k+1],f),az=mix(tz[k],tz[k+1],f);
+  cerca.i=i;cerca.s=(k+f)*PASO;cerca.d=-(x-cx)*az+(z-cz)*ax;const L=Math.hypot(x-cx,z-cz);if(L>Math.abs(cerca.d)+.3)cerca.d=cerca.d<0?-L:L;
+  const y0=ry[k-1]??ry[k],y1=ry[k],y2=ry[k+1],y3=ry[k+2]??y2;cerca.y=y1+.5*f*(y2-y0+f*(2*y0-5*y1+4*y2-y3+f*(3*(y1-y2)+y3-y0)));cerca.w=mix(rw[k],rw[k+1],f);cerca.k=mix(rk[k],rk[k+1],f);
+  const i0=u|0,j0=v|0,fu=u-i0,fv=v-j0,o=j0*GW+i0;let s=0,w=0;for(const[c,q]of[[o,(1-fu)*(1-fv)],[o+1,fu*(1-fv)],[o+GW,(1-fu)*fv],[o+GW+1,fu*fv]])if(gwt[c]){s+=gy[c]*q;w+=q}cerca.gy=w>.01?s/w:cerca.y;return cerca}
+const lomas=(x,z)=>1.5*ruido(x/31,z/31)+.55*ruido(x/11+9,z/11)+.16*ruido(x/3.7,z/3.7+5);
+const perfil=(d,s,k)=>{const p=clamp(k*2.2,-.055,.055),h=Math.abs(d);return -d*-p*-1-.012*h*h*.35-.045*(Math.exp(-((h-.78)**2)/.05))+.03*Math.exp(-d*d/.12)};
+export function H(x,z){const c=busca(x,z);if(c.i<0)return dem(x,z)+lomas(x,z);const h=Math.abs(c.d),e=c.w;
+  let y=c.y+perfil(clamp(c.d,-e,e),c.s,c.k)+.016*ruido(x/.9,z/.9)+.022*ruido(x/2.6,z/2.6+3);if(h<=e)return y;
+  y=mix(y,c.gy,ss(e+1,e+6,h));const base=dem(x,z)+lomas(x,z)*ss(e,e+9,h),sube=base-y,t=ss(e+.9,e+(sube>0?7.5:12),h);
+  const q=(h-e)/1.1,cuneta=q<2?Math.sin(Math.min(1,q/2)*Math.PI)*(sube>0?-.24:.16):0;return mix(y,base,t)+cuneta+.05*ruido(x/1.3,z/1.3)*ss(e,e+1,h)}
+// lo que pisa una rueda: alto, normal, cuanta grava suelta hay y si es pasto
+export function pisa(x,z,o){const y=H(x,z),e=.22;const i=cerca.i,d=cerca.d,w=cerca.w,s=cerca.s;const a=H(x+e,z),b=H(x,z+e),nx=(y-a)/e,nz=(y-b)/e,L=1/Math.hypot(nx,1,nz);o.y=y;o.nx=nx*L;o.ny=L;o.nz=nz*L;o.i=i;o.d=d;o.s=s;o.w=w;const h=Math.abs(d);
+  o.pasto=i<0?1:ss(w-.1,w+.7,h);o.suelta=clamp(.42-.42*Math.exp(-((h-.78)**2)/.16)+.55*ss(w-1.3,w,h)+.22*ruido(x/4,z/4),0,1);return o}
+export const pose=s=>{const u=clamp(s/PASO,0,n-1.001),k=u|0,f=u-k;return{x:mix(rx[k],rx[k+1],f),z:mix(rz[k],rz[k+1],f),y:mix(ry[k],ry[k+1],f),tx:mix(tx[k],tx[k+1],f),tz:mix(tz[k],tz[k+1],f),k:mix(rk[k],rk[k+1],f),w:mix(rw[k],rw[k+1],f)}};

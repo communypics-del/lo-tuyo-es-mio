@@ -1,0 +1,1 @@
+import {hoja} from '../src/copiloto.js';for(const d of[1,-1]){const N=hoja(d);console.log(N.length,'notas',JSON.stringify(N.reduce((a,o)=>(a[o.g]=(a[o.g]||0)+1,a),{})));console.log(N.slice(6,40).map(o=>`${o.s} ${o.txt} ${o.dist||'·'}`).join(' | '))}

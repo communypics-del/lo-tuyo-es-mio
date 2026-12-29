@@ -1,0 +1,6 @@
+import {Coche,DT} from '../src/fisica.js';import {maneja} from '../src/piloto.js';import {LARGO} from '../src/camino.js';
+const f=(x,n=1)=>x.toFixed(n);
+{const c=new Coche();c.pone(1200);for(let i=0;i<480;i++)c.paso(DT);console.log('reposo comp',c.r.map(r=>f(r.comp,3)).join(' '),'carga',c.r.map(r=>f(r.carga,0)).join(' '),'v',f(c.vel.length(),3),'alto',f(c.pos.y,2));}
+import * as C from '../src/camino.js';
+for(const[g,est]of[[.45,0],[.6,.6],[.6,0],[.72,.6]])for(const dir of[1,-1]){const c=new Coche();c.ayuda={trac:est,estab:est,abs:!!est};const a=dir>0?170:LARGO-170,b=dir>0?LARGO-190:190;c.pone(a,dir);let t=0,vm=0,fuera=0,res=0,sal=0,bm=0,vol=0,m=[],t100=0;const t0=performance.now();while(t<420&&(b-c.s)*dir>0){maneja(c,dir,g);c.paso(DT);t+=DT;vm=Math.max(vm,c.v);bm=Math.max(bm,Math.abs(c.beta));if(c.volar)sal+=DT;m[c.marcha]=(m[c.marcha]||0)+DT;if(c.fuera||c.volc>1.5){fuera++;const s=c.s;(res++<6)&&console.log('   sale en',f(s,0),'v',f(c.v*3.6,0),'volc',f(c.volc,1));c.pone(Math.min(LARGO-20,Math.max(20,s+6*dir)),dir)}}
+ console.log('garra',g,'ayuda',est,dir>0?'sube':'baja','t',f(t),'media km/h',f((Math.abs(b-a))/t*3.6),'max',f(vm*3.6,0),'salidas',res,'aire',f(sal),'deriva max',f(bm*57,0),'dano',f(c.dano.susp,2),f(c.dano.motor,2),'marchas',m.map(x=>f(x||0,0)).join('/'),'x real',f(t/((performance.now()-t0)/1000),0))}

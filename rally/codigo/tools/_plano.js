@@ -1,0 +1,1 @@
+let S=+(globalThis.SUELTA??.45);export const setS=v=>S=v;export const H=(x,z)=>0;export const pisa=(x,z,o)=>{o.y=0;o.nx=0;o.ny=1;o.nz=0;o.i=1;o.d=0;o.s=0;o.w=99;o.pasto=0;o.suelta=S;return o};export const pose=s=>({x:0,y:0,z:-s,tx:0,tz:-1,k:0,w:9});
