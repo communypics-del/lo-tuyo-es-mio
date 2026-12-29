@@ -349,7 +349,7 @@ for s in(-1,1):
         yt=mix(pu1,EJ[1],.55);zt=min(cin(yt)-.10*K,R*2+.13*K);torno('tapa',[(.010,0),(.011,.034),(.007,.042),(-.01,.045)],'pintura',(xlado(yt,zt),yt,zt),'x',26)
     def bar():
         for y in(EJ[0]-RC-.05*K,EJ[1]-RC-.04*K):
-            w=xlado(max(y,y0+.03),.26*K);caja('barrero',s*w-.19*K,s*w-.006*K,y,y+.006,.075,.27*K,'rojop',.003)
+            w=xlado(max(y,y0+.03),.26*K);caja('barrero',*sorted((s*(w-.19*K),s*(w-.006*K))),y,y+.006,.075,.27*K,'rojop',.003)
     pz(20,bar)
     # zocalo
     L=[]
@@ -417,6 +417,38 @@ if F.get('ala2'):pz(26,lambda:alerones(F['ala2']))
 # ---------- interior a medida
 import base as _B
 _B.DIG=F.get('dig',ID not in('vinchuca','bolita','torcaza','yaguar'))
+n0=len(OBJ)
+# burlete: tapa las ranuras entre el techo y los costados por donde se veia el interior
+if IMP is not None:
+    vt,ft=[],[]
+    for o in OBJ[:n0]:
+        if o.data.materials[0].name in('goma','llanta','metal','interior','forro'):continue
+        a=len(vt);vt+=[v.co.copy() for v in o.data.vertices];ft+=[tuple(a+i for i in q.vertices) for q in o.data.polygons]
+    TT=BVHTree.FromPolygons(vt,ft);n=0;ys=np.arange(yr-.10*K,yf+.12*K,.03)
+    for s in(1,-1):
+        A=[]
+        for y in ys:
+            zc=cen(y);bs=None
+            for ang in(0,.35):
+                d=V((-s*math.sin(ang),0,-math.cos(ang)));pv=None;ab=None
+                for k in range(0,int((W-tec*.4)/.003)):
+                    x=s*(tec*.4+k*.003);h=TT.ray_cast(V((x,y,zc))-d*.4,d,.62);ok=h[0] is not None and h[0].z>zc-.17*K
+                    if ok:
+                        if ab is not None and (h[0]-ab).length>.004:
+                            if (h[0]-ab).length<.11 and abs(h[0].x)>abs(ab.x)-.004 and (bs is None or abs(ab.x)<abs(bs[0].x)-.004 or abs(abs(ab.x)-abs(bs[0].x))<.02 and (h[0]-ab).length>(bs[1]-bs[0]).length):bs=(ab,h[0].copy())
+                        pv=h[0].copy();ab=None
+                    elif pv is not None and ab is None:ab=pv
+            A.append(bs)
+        idx=[i for i,q in enumerate(A) if q]
+        if len(idx)<6:continue
+        P=np.array([[*A[i][0],*A[i][1]] for i in idx]);Yq=ys[idx[0]:idx[-1]+1]
+        for c in(0,2,3,5): # mediana corrida: una punta suelta no manda
+            v=P[:,c].copy();P[:,c]=[np.median(v[max(0,i-3):i+4]) for i in range(len(v))]
+        C=[np.interp(Yq,ys[idx],P[:,c]) for c in(0,2,3,5)];S=[]
+        for y,xa,za,xb,zb in zip(Yq,*C):
+            xm,zm=(xa+xb)/2,(za+zb)/2;S.append([(xa-s*.025,y,za-.006),(xm,y,zm-.007),(xb+s*.012,y,zb-.012),(xb+s*.010,y,zb-.018),(xm,y,zm-.014),(xa-s*.025,y,za-.012)])
+        n+=len(S);loft('burlete',S,'negro')
+    print('burlete',ID,n,file=sys.stderr)
 n0=len(OBJ);VO=interior();VOL=volante();INT=[o for o in OBJ[n0:] if o not in VOL];roof=max(z for _,z in F['cen'])*K;kz=(roof-.17-.012)/(1.24-.17)*.885;wi=min(1.0,(W-.055*K)/.845);lar=(yc-(yb+.02))/(.66+.93)
 xt=tec-.012;xb0=rails(mix(yc,yb,.5))[4]
 def aj(p):
@@ -430,6 +462,48 @@ for o in INT:
         c=sum((v.co.x for v in o.data.vertices))
         for v in o.data.vertices:v.co.y=pu0-.03 if v.co.y>pu1+.3*K else pu1+.03
         o['pz']=2 if c>0 else 1
+# la jaula (y lo que la acompana) queda siempre del lado de adentro de la chapa
+_v,_f=[],[]
+for o in OBJ[:n0]:
+    if o.data.materials[0].name in('goma','llanta','rueda','metal','cuero') or o.get('pz',0) in(7,8,26):continue
+    a=len(_v);_v+=[v.co.copy() for v in o.data.vertices];_f+=[tuple(a+i for i in q.vertices) for q in o.data.polygons]
+_T=BVHTree.FromPolygons(_v,_f);_mov=0;_mx=0
+def adentro(c,r):
+    ho=r+.034;tot=V((0,0,0))
+    C=[]
+    for d in(V((1 if c.x>0 else -1,0,0)),V((0,0,1))):
+        if d.z==0 and abs(c.x)<.25*K or d.z and c.z<cin(min(max(c.y,yb),yc)):continue
+        h=_T.ray_cast(c,d,.9)
+        if h[0] is not None:
+            if h[3]<ho:c=c-d*(ho-h[3])
+        else:
+            h=_T.ray_cast(c,-d,.30)
+            if h[0] is not None:C.append((h[3]+ho,d))
+    if C:h,d=min(C,key=lambda q:q[0]);c=c-d*h
+    q=_T.find_nearest(c)
+    if q[0] is not None and q[3]<ho and q[3]>1e-5:
+        n=(c-q[0])/q[3];t=V((-c.x,0,.75*roof-c.z))
+        if n.dot(t)>0:c=c+n*(ho-q[3])
+    return c
+for o in INT:
+    n=o.name.split('.')[0]
+    if n not in('j','acol','cinta','oreja','asiento'):continue
+    vs_=o.data.vertices;N={'j':14,'acol':16,'cinta':16,'oreja':4,'asiento':6}[n]
+    G=[]
+    for i in range(0,len(vs_)-N+1,N):
+        q=[vs_[i+k].co.copy() for k in range(N)];c=sum(q,V((0,0,0)))/N;r=.021 if n=='j' else max((x-c).length for x in q)*(1 if n in('acol','cinta') else .7);G.append((adentro(c.copy(),r)-c) if n in('j','acol','cinta') else V((0,0,0)))
+    if n in('j','acol') and len(G)>3: # un pico suelto no vale: manda la mediana de los vecinos
+        G=[sorted([G[max(0,i-1)],G[i],G[min(len(G)-1,i+1)]],key=lambda v:v.length)[1].copy() for i in range(len(G))]
+        for _ in range(3):
+            H=[g.copy() for g in G]
+            for i in range(len(G)):
+                m=(H[max(0,i-1)]+H[min(len(G)-1,i+1)])/2
+                if m.length>G[i].length:G[i]=m
+    for i,e in enumerate(G):
+        if e.length>1e-4:
+            _mov+=1;_mx=max(_mx,e.length)
+            for k in range(N):vs_[i*N+k].co+=e
+print('jaula',ID,'anillos corridos',_mov,'max %.3f'%_mx,file=sys.stderr)
 VO=V(aj(VO));FMA=V(aj((-.002,.054,.90)))
 ybk=yb+.10*K;zk=cen(ybk)-.03;nuevo('mampara',[(-(W-.14*K),ybk,.3*K),((W-.14*K),ybk,.3*K),(rails(ybk)[4]-.02,ybk,min(cin(ybk),zk)-.02),(-(rails(ybk)[4]-.02),ybk,min(cin(ybk),zk)-.02)],[(0,1,2,3)],'interior')
 if yb-.0<yr-.35*K:nuevo('bandeja',[(-(xb0-.05),ybk,cin(ybk)-.03),((xb0-.05),ybk,cin(ybk)-.03),((xb0-.05),yr+.0,cin(yr)-.05),(-(xb0-.05),yr+.0,cin(yr)-.05)],[(0,1,2,3)],'interior')

@@ -24,6 +24,10 @@ def loft(n,secs,m,cerrada=True,tapas=True,**k):
     return nuevo(n,v,f,m,**k)
 def tubo(n,pts,r,m,lados=8,cer=False):
     pts=[V(p) for p in pts];S=[];u=None
+    if m=='jaula' or n=='acol': # muchos tramos cortos: despues la jaula se amolda al techo y a las puertas de cada auto
+        q=[pts[0]]
+        for a,b in zip(pts,pts[1:]):k=max(1,int((b-a).length/.06));q+=[a+(b-a)*(i+1)/k for i in range(k)]
+        pts=q
     for i,p in enumerate(pts):
         a=pts[i-1] if i or cer else p;b=pts[(i+1)%len(pts)] if i<len(pts)-1 or cer else p;t=(b-a).normalized();u=(u-t*u.dot(t)).normalized() if u else t.orthogonal().normalized();w=t.cross(u);S.append([p+(u*math.cos(q)+w*math.sin(q))*r for q in [2*PI*k/lados for k in range(lados)]])
     if cer:S.append(S[0])
@@ -64,7 +68,7 @@ def interior():
     J=.021
     for s in(-1,1):
         p=lambda x,y,z:(s*x,y,z)
-        tubo('j',[p(.60,.44,.35),p(.625,.45,.85),p(.545,.0,1.285),p(.545,-.60,1.315),p(.545,-1.25,1.27)],J,'jaula',14);tubo('j',[p(.61,-.62,.35),p(.625,-.62,.93),p(.545,-.61,1.31)],J,'jaula',14);tubo('j',[p(.545,-.62,1.30),p(.52,-1.5,.72)],J,'jaula',14);tubo('j',[p(.6,-.6,.42),p(.62,.44,.62)],J,'jaula',14)
+        tubo('j',[p(.60,.44,.35),p(.625,.45,.85),p(.545,.0,1.285),p(.545,-.60,1.315),p(.545,-1.25,1.27)],J,'jaula',14);tubo('j',[p(.61,-.62,.35),p(.625,-.62,.93),p(.545,-.61,1.31)],J,'jaula',14);tubo('j',[p(.545,-.62,1.30),p(.36,-1.42,.72)],J,'jaula',14);tubo('j',[p(.6,-.6,.42),p(.62,.44,.62)],J,'jaula',14)
     for s in(-1,1):
         a,b=V((s*.625,.45,.85)),V((s*.545,.0,1.285));tubo('acol',[a+(b-a)*.10,a+(b-a)*.94],.036,'negro',16)
         for t in(.10,.94,.32,.62):p=a+(b-a)*t;tubo('cinta',[p-(b-a)*.018,p+(b-a)*.018],.0385,'cuero',16)

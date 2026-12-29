@@ -74,7 +74,7 @@ export function creaPublico(J,{S,grupo,mete,rocas,casas,gr,q}){const z=azar(4001
   const nuevo=(p,c)=>{if(p.b===c)return;p.a=p.m>.5?p.b:p.a;p.b=c;p.m=0};let nivel=0,susto=0,tt=0;
   // ir hacia un punto caminando o corriendo
   const va=(p,x,zz,v,dt)=>{const dx=x-p.x,dz=zz-p.z,d=Math.hypot(dx,dz);if(d<.12)return true;const k=Math.min(d,v*dt);p.x+=dx/d*k;p.z+=dz/d*k;p.y=H(p.x,p.z);gira(p,Math.atan2(dx,dz),dt*9);nuevo(p,v>2.4?IC.corre:IC.camina);return false},gira=(p,g,k)=>{let d=g-p.g;d-=Math.round(d/6.2832)*6.2832;p.g+=d*Math.min(1,k)};
-  return{L,get nivel(){return nivel},cuantos:L.length,reinicia(){for(const p of L){p.x=p.hx;p.z=p.hz;p.y=H(p.x,p.z);p.est=0;p.a=p.b=IC[p.ac];p.m=0;p.g=p.g0}},golpe(){susto=2.4},
+  return{L,CJ,get nivel(){return nivel},cuantos:L.length,reinicia(){for(const p of L){p.x=p.hx;p.z=p.hz;p.y=H(p.x,p.z);p.est=0;p.a=p.b=IC[p.ac];p.m=0;p.g=p.g0}},golpe(){susto=2.4},
     // c: auto (pos, vel). act: corriendo
     pasa(dt,t,cam,c,act,noche){tt+=dt;tF.value=t;susto=Math.max(0,susto-dt);let niv=0;const cx=c.pos.x,cz=c.pos.z,vx=act?c.vel.x:0,vz=act?c.vel.z:0,v=Math.hypot(vx,vz),kx=cam.position.x,kz=cam.position.z;pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fr.setFromProjectionMatrix(pm);for(const a of MM)for(const I of a)I.count=0;for(const I of[...IB,IP,IT])I.count=0;
       for(const p of L){const dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz),dc=Math.hypot(p.x-kx,p.z-kz);if(dc>LEJ&&d>LEJ)continue;

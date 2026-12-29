@@ -54,8 +54,40 @@ propios, sin marcas). Los nombres de los autos en el juego son inventados y no h
   Estos dos: Copyleft, obra libre: se puede redistribuir y modificar segun la Licencia Arte Libre (artlibre.org). Las versiones modificadas siguen con esa licencia.
 CC BY 4.0: creativecommons.org/licenses/by/4.0 - CC BY-SA: creativecommons.org/licenses/by-sa/4.0 - GPL: gnu.org/licenses
 
+MOTORES
+Los sonidos de motor (carpeta motores) parten de grabaciones incluidas en dos juegos libres: TORCS (torcs.org, (c) Eric Espie, Bernhard Wymann y
+colaboradores; GPL o Licencia Arte Libre) y VDrift (vdrift.net, GPL): Torcaza, Torcaza Sur, Yaguar, Nandu 34, Tijereta y Benteveo usan las de VDrift;
+los demas, las de TORCS. Fueron modificados (regimenes, filtro y mezcla) y se comparten con la misma licencia.
+
 PERSONAS
 Cuerpos, caras, pelo y ropa de calle: MakeHuman Community (makehumancommunity.org), dominio publico CC0. Buzos, cascos y guantes son propios.
 
 RECORDS
 Firmas: noble-curves y noble-hashes (Paul Miller), licencia MIT.
+
+PAISAJE NUEVO (suelos, plantas y animales)
+- Fotos de suelo (pasto, monte, roca, piedras, nieve) y parte de las ramas: yughues (Nobiax), CC0, tomadas del repositorio de Stunt Rally 3.
+- Asfalto y cortezas de roble y sauce: Poly Haven, CC0.
+- Ramas de pino, roble y fresno, y cortezas de pino y abedul: EZ-Tree, Copyright (c) 2024 Daniel Greenheck, licencia MIT:
+  MIT License
+  
+  Copyright (c) 2024 Daniel Greenheck
+  
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+  
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+  
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+- Animales: Quaternius, CC0 (modificados para el juego).
