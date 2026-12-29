@@ -29,7 +29,7 @@ export function creaUI(X){const{op,tira,pinta,esc,cfg,guarda,avisa,cambia,TA,AU,
     tira({t:'Taller',s:AU().n,der:barras(),L:RUBROS.map((r,i)=>tj(r.n,ico(r.n),()=>ui.rubro(i),{k:'ic'})),f,b:B,volver:vuelveG,tecla:{vuelve:()=>ui.vest('p')},pie:'✕ Entrar  Stick derecho: girar  L2/R2: acercar'})};
   const rehace=()=>{ui.cambio=1;X.ponAuto();X.asienta();G().entra(X.A,X.c)};
   const val=(o,t)=>o.c?`<i class="mu" style="background:${t[o.k]}"></i>${nomColor(t[o.k])}`:o.x?esc(t[o.k])||'Vacío':(o.o.find(x=>x[0]===t[o.k])||o.o[0])[1];
-  const real=o=>o.o2&&X.A.J&&X.A.D.dos?{...o,o:o.o2}:o;
+  const real=o=>o.o2&&X.A.J&&X.A.D.dos?{...o,o:X.A.D.uno?o.o2:o.o2.slice(1)}:o;
   ui.rubro=(i,f=0)=>{ui.en='rubro';const R=RUBROS[i],t=TA();G().corre=[.05,.10];const L=R.L.filter(o=>!(o.j&&!X.A.J)).map(real),vv=o=>o.v||R.v;vista(vv(L[f]||R));ui.antes=null;tira({t:R.n,s:'Taller',der:barras(),L:L.map((o,j)=>tj(o.t,val(o,t),()=>o.x?texto(o,()=>ui.rubro(i,j)):o.c?colores(o,TA,pone,()=>ui.rubro(i,j),vv(o),barras):opciones(o,TA,pone,()=>ui.rubro(i,j),vv(o),barras),{ve:()=>vista(vv(o))})),f,b:[tj('Volver','○',()=>ui.taller(i),{k:'p'})],volver:()=>ui.taller(i),pie:'✕ Cambiar'})};
   // tarjetas con cada opcion: al pasar por arriba ya se ve puesta
   const opciones=(o,T_,pon,vol,v,de,lee)=>{const a0=T_()[o.k];ui.antes=de===barras?notas(X.c.e).map(x=>x[2]):null;if(v)de===barras?vista(v):G().mira(v);const i=Math.max(0,o.o.findIndex(x=>x[0]===a0)),da=(k,n)=>{if(T_()[o.k]!==k)pon(o.k,k);if(de)der(de());document.querySelectorAll('#mc .op.va').forEach((e,q)=>e.classList.toggle('el',q===n))};

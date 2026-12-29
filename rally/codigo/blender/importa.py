@@ -178,10 +178,12 @@ def carga(o):
         for a in np.unique(co):
             t=co==a;q=P[T[t].ravel()];m=(q.min(0)+q.max(0))/2
             if al and q[:,2].min()>al[1]-o.get('alt',.13) and q[:,1].max()<al[0]+.1 and q[:,2].max()>al[1]:pz[t]=7
-            elif abs(m[0])>W-.10 and m[2]>o['cin']-.12 and m[1]>0 and q[:,1].max()-q[:,1].min()<.5 and np.abs(q[:,0]).min()>W-.35:pz[t]=13 if m[0]<0 else 14
+            elif abs(m[0])>W-o.get('espm',.10) and m[2]>o['cin']-.12 and m[1]>0 and q[:,1].max()-q[:,1].min()<.5 and np.abs(q[:,0]).min()>W-.35:pz[t]=13 if m[0]<0 else 14
         if al and o.get('altri'):
             t=(pz==0)&(C[:,1]<al[0])&(C[:,2]>al[1]);pz[t]=7
         t=(pz==0)&(np.abs(C[:,0])>W+.015)&(C[:,2]>o['cin']-.10)&(C[:,1]>0);pz[t]=np.where(C[t][:,0]<0,13,14)
+        if o.get('esp'): # espejos soldados a la chapa: caja (x minimo, y desde, y hasta, z minimo)
+            e=o['esp'];t=(np.isin(pz,(0,13,14)))&((np.abs(C[:,0])>e[0])|((np.abs(P[T][:,:,0]).max(1)>e[0]+.015)&(P[T][:,:,2].min(1)>e[3]-.015)))&(C[:,1]>e[1])&(C[:,1]<e[2])&(C[:,2]>e[3]);pz[t]=np.where(C[t][:,0]<0,13,14)
         out.append((k,P,U,T,pz))
     return out,at,W
 
