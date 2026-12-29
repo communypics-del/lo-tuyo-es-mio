@@ -19,4 +19,4 @@
 </div>
 <div id="men"><div id="mc"></div></div>
 <div id="car"><h1>Sierras Rally</h1><i><u></u></i><p id="cm">Cargando el camino</p></div>
-<script src="game.js"></script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>{setInterval(()=>r.waiting&&r.waiting.postMessage("entra"),5e3);return r.update()}).catch(()=>{}))</script></body></html>
+<script src="game.js"></script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>{if(!r)return;setInterval(()=>r.waiting&&r.waiting.postMessage("entra"),5e3);return r.update()}).catch(()=>{}))</script></body></html>
