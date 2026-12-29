@@ -1,0 +1,11 @@
+// publico: TRAMO=id CL=clima node tools/pu.cjs -> pu0 muestrario de poses, pu1.. grupos y campamento
+const {abrir}=require('./lib.cjs');(async()=>{const id=process.env.TRAMO||'cordoba',p=await abrir({cfg:{clima:process.env.CL||'dia',cam:2,auto:'chamame',tramo:id}});await p.addStyleTag({content:'#men,#hud{display:none!important}'});
+console.log(id,'carga',p.carga,await p.evaluate(()=>{const u=__g.M.pub;return u?[u.cuantos,u.L.filter(p=>p.den).length,u.L.filter(p=>p.fijo).length]:'NO'}));
+const ve=async(n,f)=>{await p.evaluate(f);await p.screenshot({path:'/tmp/juegos/'+n+'.png'})};
+await p.evaluate(()=>{window.mira=(a,b,fov=45)=>{const k=__g.cam;k.clearViewOffset();k.position.set(...a);k.lookAt(...b);k.fov=fov;k.updateProjectionMatrix();k.updateMatrixWorld();const c={pos:{x:1e5,y:0,z:1e5},vel:{x:0,z:0}};__g.M.pub.pasa(1/60,3.3,k,c,true,__g.K?.noc||+(__noc||0));__g.M.pasa(3.3,k,k.position.clone(),true);__g.pinta1()};window.__noc=/noche/.test(JSON.parse(localStorage['sierrasrally-1']).clima)?1:0});
+const G=await p.evaluate(()=>{const L=__g.M.pub.L,F=L.filter(p=>p.fijo);return{f:F.map(p=>[p.x,p.y,p.z]).slice(0,1)[0],den:L.filter(p=>p.den).map(p=>[p.x,p.y,p.z,p.i])[0]}});
+if(G.f)await ve('pu1',`mira([${G.f[0]}+5,${G.f[1]}+2.2,${G.f[2]}+5.5],[${G.f[0]}-1,${G.f[1]}+.5,${G.f[2]}-1],50)`);
+if(G.den)await ve('pu2',`mira([${G.den[0]}+6,${G.den[1]}+1.9,${G.den[2]}+6],[${G.den[0]},${G.den[1]}+.9,${G.den[2]}],55)`);
+await ve('pu3',`{const s=__g.pose?0:0,L=__g.M.pub.L.filter(p=>p.s<70);const a=L.reduce((q,p)=>[q[0]+p.x/L.length,q[1]+p.y/L.length,q[2]+p.z/L.length],[0,0,0]);mira([a[0]+9,a[1]+2.5,a[2]+9],[a[0],a[1]+.8,a[2]],55)}`);
+// muestrario: 13 poses con 13 personas en fila
+await p.evaluate(()=>{const L=__g.M.pub.L,o=__g.c.pos;const x0=o.x,z0=o.z;L.forEach((p,i)=>{if(i<13){p._=[p.x,p.y,p.z,p.g,p.c,p.a,p.b];p.x=x0-6+i;p.z=z0+0;p.y=o.y-.4;p.g=.35;p.c=i;p.a=p.b=i;p.f=i%2?.2:.7;p.m=0;p.vel=0;p.fe='x';if(i===6||i===8)p.a=p.b=7;if(i===6)p.bd=1;if(i===8)p.bd=0}else{p.x+=1e4}});window._o=[x0,o.y,z0];mira([x0-3,o.y+1.0,z0+6.2],[x0-3,o.y+.5,z0],50)});await p.screenshot({path:'/tmp/juegos/pu0.png'});await ve('pu4','mira([_o[0]+3.4,_o[1]+1.0,_o[2]+6.2],[_o[0]+3.4,_o[1]+.5,_o[2]],50)');await p.fin()})();
