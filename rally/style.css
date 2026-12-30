@@ -245,12 +245,12 @@ body:not([data-est=corre]):not([data-est=cuenta]) #hud {
 }
 #avi {
   left: 50%;
-  top: 31%;
+  top: calc(148px + var(--sa));
   transform: translate(-50%);
-  font-size: 26px;
+  font-size: 19px;
   font-weight: 700;
-  background: #14181bd9;
-  padding: 8px 18px;
+  background: #14181b73;
+  padding: 5px 14px;
   border-radius: 8px;
   opacity: 0;
   transition: opacity .2s;
@@ -293,11 +293,35 @@ body:not([data-est=corre]):not([data-est=cuenta]) #hud {
 #bvu {
   right: calc(134px + var(--sr));
   top: calc(16px + var(--sa));
+  width: 48px;
   height: 48px;
-  padding: 0 16px;
-  border-radius: 24px;
-  background: #14181b99;
-  font-size: 19px;
+  padding: 0;
+  border-radius: 50%;
+  background: #14181b66;
+  display: grid;
+  place-items: center;
+  opacity: .7;
+}
+#bvu svg {
+  width: 23px;
+  fill: none;
+  stroke: currentColor;
+}
+#bvu.late {
+  opacity: 1;
+  background: #ff5a1f8c;
+  animation: lat 1s infinite alternate;
+}
+@keyframes lat {
+  to {
+    background: #ff5a1f33;
+  }
+}
+#avi.mini {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 3px 10px;
+  background: #14181b4d;
 }
 body:not([data-modo=tactil]) .tac {
   display: none !important;
@@ -831,7 +855,7 @@ body[data-est=portada] #car p {
   }
   #bvu {
     top: calc(72px + var(--sa));
-    font-size: 17px;
+    width: 42px;
     height: 42px;
   }
   #tt {
@@ -861,7 +885,7 @@ body[data-est=portada] #car p {
   #bvu {
     top: calc(72px + var(--sa));
     right: calc(18px + var(--sr));
-    font-size: 17px;
+    width: 42px;
     height: 42px;
   }
 }
