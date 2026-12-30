@@ -1,6 +1,6 @@
 // Fisica del auto, 240 pasos por segundo: cuerpo rigido, cuatro suspensiones, neumaticos sobre grava, turbo, diferenciales y golpes.
 // Parte de la estructura (suspension por rayo, curva combinada, anclaje en reposo) viene de drive-game, (c) 2026 bwchoi, licencia MIT (ver LICENCIAS.txt).
-import {Vector3,Quaternion,Matrix4} from 'three';import {pisa,H,pose} from './camino.js';
+import {Vector3,Quaternion,Matrix4} from 'three';import {pisa,H,pose,T as TRA} from './camino.js';
 const G=9.81,clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,V=()=>new Vector3();export const DT=1/240;const UNO=[1,1,1,1];
 export const AUTO={nombre:'Zonda 82',masa:1360,inercia:[1720,1850,560],comH:.5,ejeD:-1.13,ejeT:1.36,trocha:.76,radio:.325,largo:[-1.98,1.93],ancho:.87,
   k:[50000,45000],rebote:[4300,4000],bache:[2700,2500],barra:[9000,13000],resto:.30,tope:.2,anclaY:.045,
@@ -68,7 +68,7 @@ export class Coche{
       r.c.copy(o).addScaledVector(up,-(resto-r.comp));const n=A[1].set(q.nx,q.ny,q.nz),p=A[2].copy(o).addScaledVector(up,-L);this.suma(p,n,N);if(N<2){r.om+=td[i]*dt/Iw;continue}
       const cs=Math.cos(r.dir),sn=Math.sin(r.dir),f=A[3].copy(fw).multiplyScalar(cs).addScaledVector(rt,sn);f.addScaledVector(n,-f.dot(n)).normalize();const vc=this.velEn(p,this._v||(this._v=V())),lx=vc.dot(f),l=(this._l||(this._l=V())).crossVectors(f,n).normalize(),ly=vc.dot(l),av=Math.abs(lx);
       // neumatico: en grava suelta el pico llega con mas deriva, y al deslizar amontona piedras que frenan
-      const su=q.suelta,pa=q.pasto,asf=q.asf||0,nie=q.nie||0,kp=mix(.1-.015*asf,.2,su)+.05*pa,ap=mix(.125-.018*asf,.215,su)+.05*pa,C=mix(1.42,1.2,Math.max(su,pa)),B=Math.tan(Math.PI/(2*C)),m0=(r.del?1.02:e.cola)*(this.agarre<1?1-(1-this.agarre)*(2-go[3]):1)*mix(mix(go[0],go[1],su),go[2],pa)*mix(mix(.86+.15*asf,.66,su),.54,pa)*(1-nie*(.56-.30*(go[4]||0)))*(1-1.6e-5*(N-3400))*(r.perd?.45:.68+.32*r.aire)*(1-.15*r.sus)*(vivo?1.20+.14*nie:1);
+      const su=q.suelta,pa=q.pasto,asf=q.asf||0,nie=(q.nie||0)*(TRA.nieve>1?.62:1),kp=mix(.1-.015*asf,.2,su)+.05*pa,ap=mix(.125-.018*asf,.215,su)+.05*pa,C=mix(1.42,1.2,Math.max(su,pa)),B=Math.tan(Math.PI/(2*C)),m0=(r.del?1.02:e.cola)*(this.agarre<1?1-(1-this.agarre)*(2-go[3]):1)*mix(mix(go[0],go[1],su),go[2],pa)*mix(mix(.86+.15*asf,.66,su),.54,pa)*(1-nie*(.56-.30*(go[4]||0)))*(1-1.6e-5*(N-3400))*(r.perd?.45:.68+.32*r.aire)*(1-.15*r.sus)*(vivo?1.20+.14*nie:1);
       const sr=(r.om*rad-lx)/Math.max(av,2.2),sa=Math.atan2(ly,Math.max(av,1));r.sa+=(sa-r.sa)*Math.min(1,(av+2)*dt/.32);r.sr=sr;
       const sx=sr/kp,sy=r.sa/ap,ro=Math.max(1e-4,Math.hypot(sx,sy)),t=Math.sin(C*Math.atan(B*ro));let fx=m0*N*t*sx/ro*(sx>0&&(r.del?e.reparto>.95:e.reparto<.05)?1+(vivo?(r.del?.22:.34)*(1-this.der):.24)*clamp(1.6-av/28,0,1):1),fy=-m0*N*t*sy/ro;
       const dx=r.om*rad-lx,vd=Math.hypot(dx,ly),am=(.17*su+.12*pa)*N*Math.min(1,vd/5);if(vd>.05){const bl=Math.min(1,av/4);fx+=am*dx/vd*.6;fy-=am*ly/vd*bl}

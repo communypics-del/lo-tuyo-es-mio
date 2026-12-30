@@ -1,0 +1,2 @@
+// el garage como lo ve la gente: node tools/garage.cjs salida clima calidad auto
+const {abrir}=require('./lib.cjs');(async()=>{const[o,cl,q,au]=process.argv.slice(2),p=await abrir({w:1200,h:750,cfg:{tramo:'cordoba',clima:cl,calidad:q,auto:au}});await p.evaluate(()=>__g.garage());await p.waitForTimeout(2500);await p.evaluate(()=>{for(let i=0;i<40;i++)__g.mundo(1/60)});await p.foto(o);console.log(o,'errores',p.errs.length,p.errs[0]||'');process.exit()})()

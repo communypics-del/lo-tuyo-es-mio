@@ -95,3 +95,5 @@ PAISAJE NUEVO (suelos, plantas y animales)
   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
   SOFTWARE.
 - Animales: Quaternius, CC0 (modificados para el juego).
+- Tramos de Mina Clavero, Capilla del Monte, La Cumbre, Portugal, Gales, Nueva Zelanda y Suecia: caminos (c) colaboradores de OpenStreetMap, licencia ODbL (openstreetmap.org/copyright), tomados de Overture Maps (overturemaps.org). Alturas: Terrain Tiles (Mapzen / AWS Open Data).
+- Parque Tematico: calcado de imagenes satelitales. Contiene datos modificados de Copernicus Sentinel.

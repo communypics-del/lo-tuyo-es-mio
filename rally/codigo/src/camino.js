@@ -23,6 +23,8 @@ for(let i=0;i<n;i++){const s=i*PASO;let k=0;for(let q=-8;q<=8;q++)k=Math.max(k,M
   ry[i]=P[i][2]+T.ond[0]*ruido(s/75,7)+T.ond[1]*ruido(s/27,8.5)}
 export const LARGO=(n-1)*PASO;export const RASANTES=[];
 for(let i=60,u=-400;i<n-60;i++){let r=1;for(let q=-14;q<=22;q++)if(Math.abs(rk[i+q])>.011)r=0;if(r&&i*PASO-u>T.ras[0]){u=i*PASO;RASANTES.push(u);for(let q=-22;q<=22;q++){const d=q*PASO;ry[i+q]+=T.ras[1]*Math.exp(-(d<0?d*d/210:d*d/95))}}}
+// saltos de verdad: rampa larga y caida corta
+for(const[s,a]of T.saltos||[]){const i=Math.round(s/PASO);RASANTES.push(s);for(let q=-26;q<=26;q++){const d=q*PASO;if(ry[i+q]!==undefined)ry[i+q]+=a*Math.exp(-(d<0?d*d/260:d*d/130))}}RASANTES.sort((a,b)=>a-b);
 if(U){for(let i=0;i<n-1;i++)U.marca(rx[i],rz[i],rx[i+1],rz[i+1],rw[i],-1);U.cierra();for(let i=0;i<n;i++)ry[i]=dem(rx[i],rz[i])+relieve(rx[i],rz[i])}
 // ---- indice rapido: que parte del camino hay cerca de cada punto
 const C=4,RAD=26,gx0=Math.min(...rx)-40,gz0=Math.min(...rz)-40,GW=Math.ceil((Math.max(...rx)+40-gx0)/C),GH=Math.ceil((Math.max(...rz)+40-gz0)/C),gi=new Int16Array(GW*GH).fill(-1),gd=new Float32Array(GW*GH).fill(1e9),gy=new Float32Array(GW*GH),gwt=new Float32Array(GW*GH);
@@ -45,7 +47,7 @@ export function H(x,z){const c=busca(x,z);if(U)return dem(x,z)+relieve(x,z)+.012
 export const CL=5,lagos=(T.lagos||[]).map(([x,z,y])=>{const v=new Map(),q=[[Math.round(x/CL),Math.round(z/CL)]],k=(i,j)=>i*20011+j;let mal=0;v.set(k(...q[0]),q[0]);while(q.length){const[i,j]=q.pop();for(const[a,b]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){const e=k(a,b);if(v.has(e))continue;const h=H(a*CL,b*CL);if(h>=y)continue;if(v.size>9000||cerca.i>=0&&Math.abs(cerca.d)<cerca.w+3){mal=1;continue}v.set(e,[a,b]);q.push([a,b])}}return{y,v,k,mal}}).filter(l=>l.v.size>30&&!l.mal);
 export const enAgua=(x,z)=>{for(const l of lagos)if(l.v.has(l.k(Math.round(x/CL),Math.round(z/CL))))return l;return null};
 // cuanta nieve hay en un punto: mucha afuera, manchones sobre el asfalto (mas en lo alto y en la sombra)
-export const nieveEn=(x,z,i,d,w,s)=>{if(!T.nieve)return 0;const h=i<0?99:Math.abs(d),a=ruido(x/19,z/19)*.6+ruido(x/6.5,z/6.5+4)*.4,f=i<0?.5:.5+.5*ruido(s/170,2.2),pi=ss(.30,.52,a+f*.62-.32+.22*ss(w-1.5,w,h)),fu=.72+.28*ss(-.35,.1,a);return h<=w?pi*.95:mix(pi,fu,ss(w,w+.5,h))};
+export const nieveEn=(x,z,i,d,w,s)=>{if(!T.nieve)return 0;const h=i<0?99:Math.abs(d);if(T.nieve>1)return h<=w?.80+.15*ss(-.3,.3,ruido(x/7,z/7)):1;const a=ruido(x/19,z/19)*.6+ruido(x/6.5,z/6.5+4)*.4,f=i<0?.5:.5+.5*ruido(s/170,2.2),pi=ss(.30,.52,a+f*.62-.32+.22*ss(w-1.5,w,h)),fu=.72+.28*ss(-.35,.1,a);return h<=w?pi*.95:mix(pi,fu,ss(w,w+.5,h))};
 const uq={};const ASF=T.piso==='asfalto';
 // lo que pisa una rueda: alto, normal, cuanta grava suelta hay y si es pasto
 export function pisa(x,z,o){const y=H(x,z),e=.22;const i=cerca.i,d=cerca.d,w=cerca.w,s=cerca.s;const a=H(x+e,z),b=H(x,z+e),nx=(y-a)/e,nz=(y-b)/e,L=1/Math.hypot(nx,1,nz);o.y=y;o.nx=nx*L;o.ny=L;o.nz=nz*L;o.i=i;o.d=d;o.s=s;o.w=w;const h=Math.abs(d);
