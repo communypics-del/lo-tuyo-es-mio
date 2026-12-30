@@ -15,6 +15,9 @@ export const gente={
   // cada apodo tiene su clave: dos personas en el mismo aparato no se pisan
   soy(n){n=limpio(n);if(!n)return false;const v=D.otros.find(o=>o.n.toLowerCase()===n.toLowerCase());if(v)D.yo=v;else{D.yo={n,sk:nuevaClave(),m:{}};D.otros.push(D.yo)}guarda();return true},
   renombra(n){n=limpio(n);if(!n||!D.yo)return false;D.yo.n=n;for(const k in D.yo.m)D.cola[D.yo.sk.slice(0,8)+'|'+k]={sk:D.yo.sk,k,...D.yo.m[k]};guarda();this.junta(true);return true},
+  // pasar la cuenta a otro aparato: el codigo lleva el apodo y la clave, nada mas
+  codigo(){if(!D.yo)return'';return'LILMO-'+btoa(unescape(encodeURIComponent(D.yo.n+'|')))+'-'+D.yo.sk},
+  trae(s){try{const m=/LILMO-([A-Za-z0-9+/=]+)-([0-9a-f]{64})/.exec(String(s).replace(/\s+/g,''));if(!m)return false;const n=limpio(decodeURIComponent(escape(atob(m[1]))).split('|')[0]);if(!n)return false;const pk=hex(schnorr.getPublicKey(deHex(m[2])));let o=D.otros.find(o=>o.sk===m[2]);if(!o){o={n,sk:m[2],m:{},pk};D.otros.push(o)}D.yo=o;const suma=()=>{for(const k in D.t){const v=D.t[k][pk];if(v&&(!o.m[k]||v.t<o.m[k].t))o.m[k]={t:v.t,a:v.a,c:v.c,f:v.f}}guarda()};suma();this.junta(true).then(()=>{suma();av(1)});return true}catch{return false}},
   sinNombre(){D.no=1;guarda()},get pregunto(){return !D.yo&&!D.no},
   mio(k){return D.yo?.m[k]},
   // nuevo tiempo: queda anotado aca y en la cola; si hay red sale ya
