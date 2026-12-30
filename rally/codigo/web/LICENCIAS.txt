@@ -55,10 +55,13 @@ propios, sin marcas). Los nombres de los autos en el juego son inventados y no h
   Estos dos: Copyleft, obra libre: se puede redistribuir y modificar segun la Licencia Arte Libre (artlibre.org). Las versiones modificadas siguen con esa licencia.
 CC BY 4.0: creativecommons.org/licenses/by/4.0 - CC BY-SA: creativecommons.org/licenses/by-sa/4.0 - GPL: gnu.org/licenses
 
-MOTORES
-Los sonidos de motor (carpeta motores) parten de grabaciones incluidas en dos juegos libres: TORCS (torcs.org, (c) Eric Espie, Bernhard Wymann y
-colaboradores; GPL o Licencia Arte Libre) y VDrift (vdrift.net, GPL): Torcaza, Torcaza Sur, Yaguar, Nandu 34, Tijereta y Benteveo usan las de VDrift;
-los demas, las de TORCS. Fueron modificados (regimenes, filtro y mezcla) y se comparten con la misma licencia.
+MOTORES Y RUIDOS
+Son grabaciones de autos de verdad, todas de freesound.org y de dominio publico (CC0). Se recortaron, se emparejaron y se armaron en vueltas.
+Motores: dezoris 183654, escortmarius 141459 y 141267, editboy23 496171, TheLittleCrow 669623, t33kno 369797, ulose2piranha 273334, nnus_ 243634,
+qopsinonstudios 509627, craigsmith 675268, vukongs 808983, florianreichelt 457560, FFKoenigsegg20012017 339703, SubwaySandwitch420 540179,
+be_a_hero_not_a_patriot 331707, cheesepuff 112075.
+Escape, pasos, puertas, cinturon, cambios y ripio: modusmogulus 797835, Nox_Sound 556002, mincedbeats 630562, zoombackcamera 689226, evsecrets 170743,
+jonnythedonkey 429948, timothyd4y 472610, microman502 818294, loganzsound 784177, mhad 390798, kyles 637161.
 
 PERSONAS
 Cuerpos, caras, pelo y ropa de calle: MakeHuman Community (makehumancommunity.org), dominio publico CC0. Buzos, cascos y guantes son propios.

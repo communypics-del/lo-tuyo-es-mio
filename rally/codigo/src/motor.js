@@ -1,6 +1,6 @@
 // Sonido del motor: cada explosion de cada cilindro, con sus diferencias, pasa por la respuesta de un escape real (impulsos de engine-sim, MIT).
 // Se arman vueltas perfectas a varias revoluciones, con carga y soltando, y se mezclan segun lo que hace el auto.
-import IR from './data/escapes.bin';import IJ from './data/escapes.json';
+import IG from './data/motores/indice.json';import EF from './data/motores/efectos.json';import IR from './data/escapes.bin';import IJ from './data/escapes.json';
 // fases en grados de cada cilindro (0-720), demora del multiple en ms, fuerza; ir: escape; cuerpo: grave extra; admision: ruido de aire; silbido: engranajes rectos
 const L4={f:[0,180,360,540],d:[0,.35,.6,.2],g:[1,.94,1.03,.9]};
 export const MOTORES={
@@ -26,9 +26,13 @@ export function vuelta(m,rpm,carga,sr,N,H,sem=1){const z=azar(sem*977+rpm+carga*
   for(let i=0;i<N;i++){const f=Math.min(i,N-i)*sr/N,hp=f*f/(f*f+28*28),lp=1/(1+(f/(carga?6500:3600))**2),k=hp*lp,hr=(a[0][i]+c[0][i]*w)*k,hi=(a[1][i]+c[1][i]*w)*k,r=re[i];re[i]=r*hr-im[i]*hi;im[i]=r*hi+im[i]*hr}fft(re,im,true);
   let e=0;for(let i=0;i<N;i++)e+=re[i]*re[i];e=Math.sqrt(e/N);const G=(carga?.20+.05*u:.115+.05*u)/e,o=new Float32Array(N);for(let i=0;i<N;i++){const y=re[i]*G;o[i]=Math.tanh(y*1.35)/1.35}return{o,rpm:real}}
 export async function hazVueltas(sr,tipo='l4t',pausa){const m=MOTORES[tipo]||MOTORES.l4t,N=65536,H=irs(sr,N),R=[];for(const p of PUNTOS){const r=[];for(const c of[0,1]){r.push(vuelta(m,p,c,sr,N,H,c+3));if(pausa)await pausa()}R.push(r)}return R}
-// motores grabados de verdad: capas a revoluciones fijas. Soltando el acelerador es la misma grabacion, apagada y con pedos salteados
-export async function grabado(id){const r=await fetch('motores/'+id+'.mot');if(!r.ok)throw new Error('motor '+r.status);const b=await r.arrayBuffer(),d=new DataView(b),n=d.getUint32(0,true),R=[];if(n<2||n>16)throw new Error('motor raro');let o=4+8*n;for(let i=0;i<n;i++){const rpm=d.getUint32(4+8*i,true),L=d.getUint32(8+8*i,true),a=new Int16Array(b,o,L),c=new Float32Array(L),q=new Float32Array(L),z=azar(rpm+id.length),T=24000*120/rpm;o+=2*L;let y=0,g=[];const nc=Math.round(L/T);for(let k=0;k<=nc;k++){const u=z();g.push(u<.12?1.7:u<.24?.45:1)}g[nc]=g[0];const f=1-Math.exp(-6.283*(900+rpm*.22)/24000);
-  for(let v=0;v<2;v++)for(let j=0;j<L;j++){const x=a[j]/32768;c[j]=x*1.18;y+=(x-y)*f;const p=j/T,k=Math.min(nc-1,p|0),e=p-k,w=e<.15?e/.15:1;q[j]=y*.62*(g[k?k-1:nc-1]*(1-w)+g[k]*w)}
-  R.push([{o:c,rpm},{o:q,rpm}].reverse())}return R}
+// motores grabados de verdad (tools/grabaciones.py): vueltas a revoluciones fijas, unas acelerando y otras soltando.
+// auto: grabacion, cuanto se corren las revoluciones, y el caracter de su escape: graves, medios (Hz y dB) y agudos en dB
+
+export const VOCES={zonda:['bordo',1,3,900,3,4],puma:['cuatroa',1,0,1100,7,4],chamame:['boxer',1,1,1050,9,6],tero:['turbo',1.02,2,1100,2,3],hornero:['mini',1,2,1600,2,0],bolita:['escarabajo',1,1,800,2,-2],vinchuca:['plano',1,2,1200,3,3],vinchucak:['plano',.93,0,2000,4,5],
+  torcaza:['agudo',.95,0,1100,6,5],torcaza2:['agudo',1.03,-2,1500,8,6],yaguar:['turbo',.95,3,800,3,1],zorro:['turbo',1.08,4,650,4,2],sky34:['seis',1,2,700,1,0],calandria:['mini',1.05,3,1000,3,1],huron:['bordo',1.06,2,1500,4,5],tijereta:['mini',.95,4,750,2,-1],carancho:['bordo',.94,4,650,4,2],benteveo:['frs',1,1,900,1,0],centella:['sport',.94,0,1500,2,1],arana:['ocho',1,3,600,2,1]};
+export const abreAudio=(C,b)=>new Promise((s,n)=>{const p=C.decodeAudioData(b,s,n);p?.catch?.(n)});
+export async function grabado(C,id){const v=VOCES[id];if(!v||!IG[v[0]])throw new Error('sin grabacion');const r=await fetch('motores/'+v[0]+'.mp3');if(!r.ok)throw new Error('motor '+r.status);return{b:await abreAudio(C,await r.arrayBuffer()),L:IG[v[0]],v}}
+export async function efectos(C){const r=await fetch('motores/efectos.mp3');if(!r.ok)throw 0;return{b:await abreAudio(C,await r.arrayBuffer()),I:EF}}
 // explosion suelta del escape al soltar
 export function estallido(sr,H0){const N=32768,H=H0||irs(sr,N),z=azar(91),re=new Float64Array(N),im=new Float64Array(N);for(let i=0;i<sr*.012;i++)re[i]=(z()*2-1)*Math.exp(-i/(sr*.0028));fft(re,im);const a=H[1];for(let i=0;i<N;i++){const r=re[i];re[i]=r*a[0][i]-im[i]*a[1][i];im[i]=r*a[1][i]+im[i]*a[0][i]}fft(re,im,true);let mx=0;for(const v of re)mx=Math.max(mx,Math.abs(v));return Float32Array.from(re.subarray(0,sr*.45|0),(v,i)=>v/mx*(1-i/(sr*.45)))}
