@@ -100,7 +100,7 @@ const mas=(f=0)=>pinta(`<h2>Más</h2><p><small>LILMO RALLY, versión ${VERSION}.
 const GRA=[['min','Vuela en cualquier aparato'],['baja','Para teles y celulares viejos'],['auto','Buena imagen y fluida'],['alta','Sombras finas, reflejos y rayos de sol'],['ultra','Todo al máximo, pide un equipo potente'],['cine','Como una foto: foco de cámara y luz suave. Pide lo más nuevo']];
 const graficos=()=>pinta('<h2>Gráficos</h2><p>Si se traba, bajá un escalón. Al elegir, el juego se vuelve a cargar.</p>',[...GRA.map(([k,d])=>op(ROT.calidad[k],k===cfg.calidad?'La que estás usando':d,()=>{if(k===cfg.calidad)return menu(nLar+3);cfg.calidad=k;guarda();location.reload()},k===cfg.calidad?'el':'')),op('Volver','',()=>menu(nLar+3),'p')],GRA.findIndex(g=>g[0]===cfg.calidad));
 // ---------- el inicio: las largadas arriba y todo lo demas en una tira abajo, sin tener que correr la pantalla
-const VERSION=25,nLar=U?3:2;
+const VERSION=26,nLar=U?3:2;
 function casa(){const m=$('#mc'),d=document.createElement('div');m.className='ini';document.body.dataset.ini=1;d.className='abajo';[...m.querySelectorAll('.ops>.op')].slice(nLar).forEach((b,i)=>{b.insertAdjacentHTML('afterbegin',IC(ops[nLar+i].i));d.appendChild(b)});m.appendChild(d)}
 // el dibujo del camino de verdad, visto de arriba; el punto lleno es donde larga la ida
 let trz='';const traza=()=>{if(trz)return trz;const P=[];for(let s=INI[1];s<=FIN[1];s+=12){const p=pose(s);P.push([p.x,p.z,p.y])}const x=P.map(p=>p[0]),z=P.map(p=>p[1]),y=P.map(p=>p[2]),x0=Math.min(...x),z0=Math.min(...z),w=Math.max(...x)-x0,h=Math.max(...z)-z0,k=100/Math.max(w,h),f=(p)=>((p[0]-x0)*k).toFixed(1)+' '+((p[1]-z0)*k).toFixed(1),a=P[0],b=P[P.length-1],des=Math.round(Math.max(...y)-Math.min(...y));

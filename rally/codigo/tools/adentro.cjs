@@ -1,0 +1,2 @@
+// vista de adentro, como se juega: node tools/adentro.cjs salida tramo clima calidad auto
+const {abrir}=require('./lib.cjs');(async()=>{const[o,tr,cl,q,au]=process.argv.slice(2),p=await abrir({w:1000,h:560,cfg:{tramo:tr,clima:cl,calidad:q,auto:au,cam:+(process.env.CAM||1)}});await p.evaluate(()=>{__g.larga(1);__g.W.cnt=.62;__g.W.piloto=.75});await p.pasa(11);await p.foto(o);console.log(o,'errores',p.errs.length,p.errs[0]||'');process.exit()})()
