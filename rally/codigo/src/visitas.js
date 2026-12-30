@@ -1,0 +1,16 @@
+// Compartir el garage con los amigos: todo sale cifrado con una clave que se saca del codigo. Los servidores ven paquetes ilegibles y quien no tiene el codigo tambien.
+import {gzipSync,gunzipSync,strToU8,strFromU8} from 'fflate';
+const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ',LAR=10,PED=30000,SU=()=>crypto.subtle;
+export const codG=s=>String(s||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,LAR),valeG=c=>c.length===LAR,lindo=c=>c.slice(0,5)+' '+c.slice(5);
+export const nuevoG=()=>{let c='';while(c.length<LAR)for(const v of crypto.getRandomValues(new Uint8Array(24)))if(v<240&&c.length<LAR)c+=ABC[v%24];return c};
+const b64=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)},de64=s=>{const t=atob(s),b=new Uint8Array(t.length);for(let i=0;i<b.length;i++)b[i]=t.charCodeAt(i);return b},hex=b=>[...b].map(v=>v.toString(16).padStart(2,'0')).join('');
+const LL=new Map();export const claves=c=>{if(!LL.has(c))LL.set(c,(async()=>{const k=await SU().importKey('raw',strToU8(c),'PBKDF2',false,['deriveBits']),b=new Uint8Array(await SU().deriveBits({name:'PBKDF2',salt:strToU8('lilmo-rally-garage'),iterations:250000,hash:'SHA-256'},k,512));return{t:'srl-casa-1-'+hex(b.slice(32,52)),s:b.slice(52,64),k:await SU().importKey('raw',b.slice(0,32),'AES-GCM',false,['encrypt','decrypt'])}})());return LL.get(c)};
+export const cifra=async(K,o)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await SU().encrypt({name:'AES-GCM',iv},K.k,gzipSync(strToU8(JSON.stringify(o))))),r=new Uint8Array(12+c.length);r.set(iv);r.set(c,12);return b64(r)};
+export const descifra=async(K,s)=>{const b=de64(s),z=new Uint8Array(await SU().decrypt({name:'AES-GCM',iv:b.subarray(0,12)},K.k,b.subarray(12)));if(new DataView(z.buffer).getUint32(z.length-4,true)>4e5)throw Error('enorme');return JSON.parse(strFromU8(gunzipSync(z)))};
+// nombre publico de cada imagen: no dice nada de la imagen
+export const clave=async(K,id)=>hex(new Uint8Array(await SU().digest('SHA-256',new Uint8Array([...K.s,...strToU8(id)]))).slice(0,6));
+export const partes=async(K,i,o)=>{const s=await cifra(K,o),n=Math.ceil(s.length/PED),u=hex(crypto.getRandomValues(new Uint8Array(4)));return Array.from({length:n},(_,p)=>({g:K.t+':'+i+':'+p,c:{y:'g',i,p,n,u,d:s.slice(p*PED,(p+1)*PED)}}))};
+export const vacia=(K,i,n)=>Array.from({length:n},(_,p)=>({g:K.t+':'+i+':'+p,c:{y:'g',i,p,x:1}}));
+// junta los pedazos que van llegando. da(i,objeto) cuando uno esta completo; i==='m' es el plano del garage
+export function junta(K,da,cerro){const M=new Map(),F=new Map();let duen='';return{get pk(){return duen},fija(p){duen=p},async llega({pk,f,c}){if(c.y!=='g'||typeof c.i!=='string'||!/^(m|[0-9a-f]{12})$/.test(c.i)||duen&&pk!==duen)return;if(c.x){if(c.i==='m'&&(F.get('m')||0)<=f){F.set('m',f);cerro?.()}return}
+  const{i,p,n,u,d}=c;if(!Number.isInteger(n)||n<1||n>8||!Number.isInteger(p)||p<0||p>=n||typeof u!=='string'||u.length>12||typeof d!=='string'||d.length>PED+10||M.size>400)return;const q=pk+i+u;let o=M.get(q);if(!o){o={L:[],k:0};M.set(q,o)}if(o.L[p]!==undefined)return;o.L[p]=d;if(++o.k<n)return;M.delete(q);if((F.get(i)||0)>=f&&F.has(i))return;try{const r=await descifra(K,o.L.join(''));F.set(i,f);if(i==='m'&&!duen)duen=pk;da(i,r)}catch(e){}}}}

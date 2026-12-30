@@ -2288,3 +2288,24 @@ body[data-est=pausa][data-gar] #men {
 #mc.g .gt .op.ca small {
   width: 100%;
 }
+body[data-gar=t] #men {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(9, 10, 12, .90) 0,
+      rgba(9, 10, 12, .82) 38%,
+      rgba(9, 10, 12, .35) 66%,
+      rgba(9, 10, 12, .12));
+}
+@media (max-aspect-ratio: 1/1) {
+  body[data-gar=t] #men {
+    background: rgba(9, 10, 12, .78);
+  }
+}
+.mu.ch {
+  width: 17px;
+  height: 17px;
+  margin: 0 5px 0 0;
+  vertical-align: -3px;
+  border-width: 1.5px;
+}

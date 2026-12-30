@@ -120,3 +120,6 @@ body[data-ini] #men{padding:0;background:linear-gradient(90deg,#0b0d10d9 0,#0b0d
 #mc .ct{font:500 15px/1.35 ui-monospace,Menlo,Consolas,monospace;text-transform:none;word-break:break-all;resize:none}
 #mc .cd.ch{font-size:1.25em}
 .cal{display:block;width:100%;height:58px;background:center/contain no-repeat}#mc.g .gt .op.ca{padding:8px 12px}#mc.g .gt .op.ca small{width:100%}
+
+body[data-gar=t] #men{background:linear-gradient(90deg,rgba(9,10,12,.90) 0,rgba(9,10,12,.82) 38%,rgba(9,10,12,.35) 66%,rgba(9,10,12,.12))}@media(max-aspect-ratio:1/1){body[data-gar=t] #men{background:rgba(9,10,12,.78)}}
+.mu.ch{width:17px;height:17px;margin:0 5px 0 0;vertical-align:-3px;border-width:1.5px}

@@ -19,6 +19,8 @@ export async function trae(ids){let n=0;await Promise.all([...new Set(ids)].map(
 export async function dato(id){return lee(id)}
 export async function mete(x){const c=await compone(x);const id=await firma(x);C.set(id,c);await pon(id,{j:x.j,a:x.a||'',f:Date.now()});return id}
 const firma=async x=>{let a=0x811c9dc5,b=0x1b873593;const s=x.j+(x.a||'');for(let i=0;i<s.length;i++){a=Math.imul(a^s.charCodeAt(i),16777619);b=Math.imul(b^s.charCodeAt(i),0x5bd1e995)^b>>>15}return((a>>>0).toString(36)+(b>>>0).toString(36)).slice(0,14)};
+// imagenes prestadas: las del garage de un amigo. Se ven pero no quedan guardadas en este aparato
+export async function presta(id,x){const c=await compone(x);C.set('v_'+id,c)}export const devuelve=()=>{for(const k of[...C.keys()])if(k.startsWith('v_'))C.delete(k)};
 const mi=new Map();export const mini=id=>{if(mi.has(id))return mi.get(id);const c=C.get(id);if(!c)return'';const k=110/Math.max(c.width,c.height),q=lien(c.width*k,c.height*k);q.getContext('2d').drawImage(c,0,0,q.width,q.height);const u=q.toDataURL('image/png');mi.set(id,u);return u};
 // comprime: color en JPEG y, si tiene partes transparentes, la silueta aparte en otro JPEG. Menos de 44 KB en total
 async function comprime(c0){let alfa=false,x0=c0.width,y0=c0.height,x1=-1,y1=-1;{const D=c0.getContext('2d').getImageData(0,0,c0.width,c0.height).data;for(let y=0,i=3;y<c0.height;y++)for(let x=0;x<c0.width;x++,i+=4){const a=D[i];if(a<250)alfa=true;if(a>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}}if(x1<0)throw Error('vacia');const W=x1-x0+1,H=y1-y0+1;
