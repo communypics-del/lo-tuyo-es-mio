@@ -117,7 +117,11 @@ def comps(P,T):
 def carga(o):
     """o: ficha con src, escala, ej, R... -> piezas [(tipo,P,UV|None,T,pz)], textura y medidas"""
     c=o['src'];L=[];at=None
-    if c in LP:
+    if c[0]=='@':
+        Z=np.load(f'./cuerpo/{c[1:]}.npz');o.setdefault('eje',tuple(float(x) for x in Z['eje']));o.setdefault('R',float(Z['R']))
+        for k in Z:
+            if k.endswith('P'):L.append([k.split('|')[1][:-1],Z[k].astype(float),None,Z[k[:-1]+'T']])
+    elif c in LP:
         Z=np.load(f'./lp/{LP[c]}.npz')
         for k in Z:
             if not k.endswith('P'):continue
@@ -163,7 +167,7 @@ def carga(o):
     ru=[(e,R,R,W) for e in(e0,e1)];S=[]
     for k,P,U,T in L:
         t=claro(P,T,ru);T=T[t]
-        if k in('resto','plastico') or c not in LP:
+        if k in('resto','plastico') or c not in LP and c[0]!='@':
             C=P[T].mean(1)
             ca=o.get('cabr',o['cab'])
             if k!='piel' and k!='vidrio':T=T[~((np.abs(C[:,0])<W-.13)&(C[:,1]<ca[0])&(C[:,1]>ca[1])&(C[:,2]>.30))]

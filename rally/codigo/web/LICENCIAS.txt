@@ -45,14 +45,27 @@ propios, sin marcas). Los nombres de los autos en el juego son inventados y no h
 - Araña GT: "Fictional supercar - V12 Goblin" de ollitei (sketchfab.com/3d-models/fictional-supercar-v12-goblin-0a20e49ad5774d778567cb5c3f345786), CC BY, a traves de Stuntrally (CryHam). Pintura propia.
 - Vinchuca: "FREE 1975 Porsche 911 (930) Turbo" de Karol Miklas (sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e), CC BY 4.0.
 - Benteveo: "Subaru BRZ Varis" de Socksthecat (sketchfab.com/3d-models/subaru-brz-varis-8fecd93279644ada9111c5bfa2226327), CC BY 4.0, a traves de Stuntrally (CryHam).
-- Hornero, Calandria, Tijereta y Carancho: "Hyundai i20" de ANDREO12 (sketchfab.com/3d-models/hyundai-i20-c1f8bb74d4ef4ec9aa56a6ad159476c3), CC BY 4.0, a traves de Stuntrally (CryHam).
-- Tero y Huron: modelo de Neubi (blendswap.com/blends/view/15406), CC BY-SA, a traves de Stuntrally. Las versiones modificadas (tero.auto, huron.auto) se comparten con la misma licencia.
+- Tucán N: "Hyundai i20" de ANDREO12 (sketchfab.com/3d-models/hyundai-i20-c1f8bb74d4ef4ec9aa56a6ad159476c3), CC BY 4.0, a traves de Stuntrally (CryHam).
+- Tatú RS: modelo de Neubi (blendswap.com/blends/view/15406), CC BY-SA, a traves de Stuntrally. La version modificada (tatu.auto) se comparte con la misma licencia.
+- Yarará T16: "Peugeot 205 GTI" de la_freizz (sketchfab.com/3d-models/peugeot-205-gti-b52c8e5e8070463ab1485039246f527c), CC BY 4.0.
+- Jilguero GR y Ocelote 1: "2020 Toyota GR Yaris" de DisneyCars (sketchfab.com/3d-models/2020-toyota-gr-yaris-44cb958908b94aa5aad0d856994f35a3), CC BY 4.0.
+- Gato Montés: "Peugeot 206" de Alvier (sketchfab.com/3d-models/peugeot-206-dc25a117378545e7a804c8594aa86938), CC BY 4.0.
+- Liebre R: "2016 Volkswagen Polo" de BHP3D (sketchfab.com/3d-models/2016-volkswagen-polo-bab77902c638427bb85e68b6762a481f), CC BY 4.0.
+- Potrillo 1.8: "2008 Volkswagen Gol G4 Trend" de Nickzin.X7 (sketchfab.com/3d-models/2008-volkswagen-gol-g4-trend-cc47a6a1c2da485bba7c061ab0d5a5c7), CC BY 4.0.
+- Torito 131 y Cóndor S1: "Monza SLE 84 Low Poly" de lael.eugenio (sketchfab.com/3d-models/monza-sle-84-low-poly-c3550105f903498eb005510e661f97ef), CC BY 4.0.
+- Galgo RS: "Chevrolet Chevette sl 76" de Laerte.Hubaleque (sketchfab.com/3d-models/chevrolet-chevette-sl-76-2322139894c545b6838000f08d853662), CC BY 4.0.
+- Cimarrón VI: "Mitsubishi Lancer Evolution 6" de vecarz (sketchfab.com/3d-models/mitsubishi-lancer-evolution-6-wwwvecarzcom-c3d5dcd8ff724bc88c46760d92fc5188), CC BY 4.0.
+- Cardenal 4: "2008 Peugeot 307" de tonielpro520 (sketchfab.com/3d-models/2008-peugeot-307-eb357098ec05483986262ad8eb8ab0cc), CC BY 4.0.
+- Grillo 1300 y Chimango S4: "Volkswagen Golf mk1 [Tuning]" de Black Snow (sketchfab.com/3d-models/volkswagen-golf-mk1-tuning-191d4905f1274cee8539a39a0a672fd9), CC BY 4.0.
+- Pampero 12, Chingolo 18 y Quebracho 504: "Renault Logan 2004" de Denis Petrushin (sketchfab.com/3d-models/renault-logan-2004-e4f9463f6e004b90bb977d12f6375b9c), CC BY 4.0.
+- Gavilán Integral: "Lancia Delta Integrale Evo 2" de TARANTULA / Valentin Shafransky (sketchfab.com, modelo 85614131e0dc4613a948472aaa935fc7), adaptado por Northline Rally, CC BY 4.0.
+- Águila RS y Zorzal WRC: "Escort Cosworth" de whega (thingiverse.com/thing:4958147), adaptado por Northline Rally, CC BY 4.0.
+- Colibrí 1600 y Halcón V6: modelos propios.
 - Zorro 9: modelo de VeTi (blendswap.com/3D-models/vehicles/mitsubshi-lancer-evo-9), CC BY-SA, a traves de Stuntrally (scrawl). La version modificada (zorro.auto) se comparte con la misma licencia.
 - Yaguar: modelo TC6 de Ny, del juego VDrift (vdrift.net, github.com/VDrift), GPL. La version modificada se comparte con la misma licencia.
 - Puma: modelo TL2 de Dick Maurer, del juego VDrift, GPL. La version modificada (puma.auto) se comparte con la misma licencia.
 - Centella: sc-murasama-nsx de Speed Dreams, (c) 2000 ViPeR, 2002 Jean-Christophe Durieu, 2006 Andrew Sumner, 2009 Jean-Philippe Meuret, 2009-2013 Eckhard M. Jaeger, 2012-2013 W-E-C.
-- Vinchuca K: sc-boxer-96 de Speed Dreams, (c) 2002 Eric Espie, Jean-Christophe Durieu, 2005 Olaf Sassnick, 2005-2007 Bernhard Wymann, 2009 Jean-Philippe Meuret, 2011 W.E.C, 2011-2012 Eckhard M. Jaeger.
-  Estos dos: Copyleft, obra libre: se puede redistribuir y modificar segun la Licencia Arte Libre (artlibre.org). Las versiones modificadas siguen con esa licencia.
+  Copyleft, obra libre: se puede redistribuir y modificar segun la Licencia Arte Libre (artlibre.org). La version modificada sigue con esa licencia.
 CC BY 4.0: creativecommons.org/licenses/by/4.0 - CC BY-SA: creativecommons.org/licenses/by-sa/4.0 - GPL: gnu.org/licenses
 
 MOTORES Y RUIDOS

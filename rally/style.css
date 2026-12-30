@@ -2435,3 +2435,75 @@ body[data-modo=teclado] #and i {
   border-bottom: 0;
   padding-bottom: 0;
 }
+.gc {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(150px + var(--sb));
+  display: flex;
+  gap: 6px;
+  padding: 0 calc(26px + var(--sr)) 0 calc(26px + var(--sl));
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.gc::-webkit-scrollbar {
+  display: none;
+}
+.gc button {
+  flex: none;
+  min-height: 46px;
+  padding: 4px 20px;
+  border: 0;
+  border-bottom: 4px solid #f4efe326;
+  border-radius: 4px;
+  background: #171b20e6;
+  color: #f4efe3;
+  font: 800 italic 22px/1 "Barlow Condensed", Arial;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transform: skewX(-9deg);
+  cursor: pointer;
+}
+.gc button small {
+  font: 600 17px/1 "Barlow Condensed", Arial;
+  opacity: .65;
+}
+.gc button.el {
+  background: var(--sol);
+  border-bottom-color: #fff;
+}
+.gc button.el small {
+  opacity: .9;
+}
+#mc.cat .gn {
+  bottom: calc(208px + var(--sb));
+}
+#mc.cat .gs {
+  bottom: calc(214px + var(--sb));
+}
+@media (max-height: 480px) {
+  .gc {
+    bottom: calc(104px + var(--sb));
+  }
+  .gc button {
+    min-height: 38px;
+    font-size: 18px;
+    padding: 3px 14px;
+  }
+  .gc button small {
+    font-size: 15px;
+  }
+  #mc.cat .gn {
+    bottom: calc(150px + var(--sb));
+  }
+  #mc.cat .gs {
+    bottom: calc(152px + var(--sb));
+  }
+}
+@media (orientation: portrait) {
+  #mc.cat .gs {
+    bottom: calc(318px + var(--sb));
+  }
+}

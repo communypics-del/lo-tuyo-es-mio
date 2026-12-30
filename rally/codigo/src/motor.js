@@ -7,6 +7,7 @@ export const MOTORES={
   l4:{...L4,ir:0,mez:.35,adm:.5,sil:.5,gra:1},l4t:{...L4,ir:0,mez:.55,adm:.7,sil:1,gra:1.1},
   box4:{f:[0,180,360,540],d:[0,2.6,.3,3.1],g:[1,.72,1.08,.66],ir:0,mez:.25,adm:.6,sil:.8,gra:1.25},
   box6:{f:[0,120,240,360,480,600],d:[0,.5,.2,.7,.35,.1],g:[1,.93,1.05,.9,1.02,.96],ir:1,mez:.5,adm:.7,sil:.6,gra:.9},
+  v6:{f:[0,120,240,360,480,600],d:[0,.6,.2,.8,.4,.1],g:[1,.9,1.06,.88,1.03,.95],ir:1,mez:.5,adm:.9,sil:.4,gra:.95},l5:{f:[0,144,288,432,576],d:[0,.5,.2,.7,.3],g:[1,.9,1.05,.93,1.02],ir:0,mez:.6,adm:.7,sil:1,gra:1.1},
   l6:{f:[0,120,240,360,480,600],d:[0,.25,.5,.3,.15,.4],g:[1,.97,1.02,.95,1,.98],ir:0,mez:.7,adm:.6,sil:.4,gra:1},
   v8p:{f:[0,90,180,270,360,450,540,630],d:[0,.6,.2,.8,.3,.5,.1,.7],g:[1,.9,1.05,.94,1.02,.88,1,.95],ir:1,mez:.7,adm:.7,sil:.5,gra:.85},
   v12:{f:[0,60,120,180,240,300,360,420,480,540,600,660],d:[0,.5,.2,.7,.3,.6,.1,.8,.25,.55,.15,.65],g:[1,.95,1.03,.92,1.02,.96,1,.94,1.04,.93,1.01,.97],ir:0,mez:.75,adm:.7,sil:.3,gra:.8},
@@ -29,8 +30,9 @@ export async function hazVueltas(sr,tipo='l4t',pausa){const m=MOTORES[tipo]||MOT
 // motores grabados de verdad (tools/grabaciones.py): vueltas a revoluciones fijas, unas acelerando y otras soltando.
 // auto: grabacion, cuanto se corren las revoluciones, y el caracter de su escape: graves, medios (Hz y dB) y agudos en dB
 
-export const VOCES={zonda:['bordo',1,3,900,3,4],puma:['cuatroa',1,0,1100,7,4],chamame:['boxer',1,1,1050,9,6],tero:['turbo',1.02,2,1100,2,3],hornero:['mini',1,2,1600,2,0],bolita:['escarabajo',1,1,800,2,-2],vinchuca:['plano',1,2,1200,3,3],vinchucak:['plano',.93,0,2000,4,5],
-  torcaza:['agudo',.95,0,1100,6,5],torcaza2:['agudo',1.03,-2,1500,8,6],yaguar:['turbo',.95,3,800,3,1],zorro:['turbo',1.08,4,650,4,2],sky34:['seis',1,2,700,1,0],calandria:['mini',1.05,3,1000,3,1],huron:['bordo',1.06,2,1500,4,5],tijereta:['mini',.95,4,750,2,-1],carancho:['bordo',.94,4,650,4,2],benteveo:['frs',1,1,900,1,0],centella:['sport',.94,0,1500,2,1],arana:['ocho',1,3,600,2,1]};
+export const VOCES={zonda:['bordo',1,3,900,3,4],puma:['cuatroa',1,0,1100,7,4],chamame:['boxer',1,1,1050,9,6],bolita:['escarabajo',1,1,800,2,-2],vinchuca:['plano',1,2,1200,3,3],
+  torcaza:['agudo',.95,0,1100,6,5],yaguar:['turbo',.95,3,800,3,1],zorro:['turbo',1.08,4,650,4,2],sky34:['seis',1,2,700,1,0],benteveo:['frs',1,1,900,1,0],centella:['sport',.94,0,1500,2,1],arana:['ocho',1,3,600,2,1],
+  grillo:['cuatroa',1.12,-2,1500,5,5],colibri:['cuatroa',1.05,-1,1300,6,5],halcon:['sport',.90,2,1000,5,3],torito:['cuatroa',1,1,1000,6,4],galgo:['cuatroa',1.10,0,1700,7,7],condor:['seis',1.06,3,850,5,4],yarara:['turbo',1.06,2,1300,4,4],chimango:['bordo',1.05,3,1100,5,4],gavilan:['bordo',.98,3,800,4,3],aguila:['turbo',.98,4,750,4,2],cimarron:['turbo',1.05,4,650,5,3],gatomontes:['turbo',1.02,2,1100,2,3],tatu:['bordo',1.03,3,1300,4,4],zorzal:['mini',1.02,4,800,3,2],cardenal:['mini',.97,4,750,3,1],liebre:['mini',1.05,3,1000,3,1],tucan:['mini',1.08,2,1500,3,2],jilguero:['bordo',.94,4,650,4,2],ocelote:['mini',1,5,650,4,1],chingolo:['cuatroa',.92,2,750,4,1],pampero:['cuatroa',.96,0,1200,3,2],quebracho:['cuatroa',.88,4,600,4,0],potrillo:['mini',1.0,1,1300,4,3]};
 export const abreAudio=(C,b)=>new Promise((s,n)=>{const p=C.decodeAudioData(b,s,n);p?.catch?.(n)});
 export async function grabado(C,id){const v=VOCES[id];if(!v||!IG[v[0]])throw new Error('sin grabacion');const r=await fetch('motores/'+v[0]+'.mp3');if(!r.ok)throw new Error('motor '+r.status);return{b:await abreAudio(C,await r.arrayBuffer()),L:IG[v[0]],v}}
 export async function efectos(C){const r=await fetch('motores/efectos.mp3');if(!r.ok)throw 0;return{b:await abreAudio(C,await r.arrayBuffer()),I:EF}}

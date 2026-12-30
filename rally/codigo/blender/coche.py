@@ -290,7 +290,10 @@ for s in(-1,1):
     def gi():
         zz=(F['pf']-.07)*K if tl in('cuadro','trapecio') else (F['pf']-.045)*K;Q=suave([(s*.50*K,zz-.018*K),(s*.66*K,zz-.018*K),(s*.66*K,zz+.018*K),(s*.50*K,zz+.018*K)],.2);parche('f',Q,'naranja',.006,.003)
     if tl in('cuadro','trapecio','redondo','bajo'):pz(5,gi)
-    def ganF():h,no=pega('f',s*.30*K,.27*K);y=h.y;tubo('gancho',[(s*.30*K,y-.03,.255*K),(s*.30*K,y+.035,.255*K),(s*.30*K,y+.04,.285*K),(s*.30*K,y-.02,.288*K)],.008,'rojop',8)
+    def ganF():
+            h=next((q for q in(pega('f',s*.30*K,z*K)[0] for z in(.27,.31,.35,.40,.46)) if q is not None),None)
+            if h is None:return
+            y=h.y;tubo('gancho',[(s*.30*K,y-.03,.255*K),(s*.30*K,y+.035,.255*K),(s*.30*K,y+.04,.285*K),(s*.30*K,y-.02,.288*K)],.008,'rojop',8)
     pz(21,ganF)
 def labY(x):
     h,no=pega('f',x*.98,.22*K);return (h.y if h is not None else y1-curF(x))-.02

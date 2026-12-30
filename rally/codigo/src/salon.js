@@ -36,13 +36,13 @@ export function creaSalon({R,S,Q,Mp,tex,sombra}){
     const t=tex(c);Mv.map?.dispose();Mv.map=t;Mv.needsUpdate=true};
   const G_=[q.arma(),ve.arma(),te.arma()];g.add(...G_);
   // ---------- luces: sol por el ventanal, un foco por auto, banadores de pared, uno por cuadro y las lamparas de verdad
-  const hem=new THREE.HemisphereLight(0xffffff,0x6a5f52,.5),F=new Focos(g,{Q,lx:LX,lz:LZ});g.add(hem);F.hem=hem;F.air=Q>1?.0028:0;F.caja=[LX,LZ,AL];SA.F=F;SA.sombra=()=>SA.reparte(1);SA.foco=()=>[K.r,K.f<41?.010:.006];
+  const hem=new THREE.HemisphereLight(0xffffff,0x6a5f52,.5),F=new Focos(g,{Q,lx:LX,lz:LZ});g.add(hem);F.hem=hem;F.air=Q>1?.0028:0;F.caja=[LX,LZ,AL];SA.F=F;SA.AL=AL;SA.sombra=()=>SA.reparte(1);SA.foco=()=>[K.r,K.f<41?.010:.006];
   for(let i=0,n=Q>3?13:Q>2?11:Q>1?7:4;i<n;i++){const l=new THREE.SpotLight(0xffffff,0,0,.6,.8,2);l.userData.nada=l.target.userData.nada=1;g.add(l,l.target);F.L.push(l)}
   // solo las cosas, los marcos del ventanal y el techo hacen sombra
   g.children.forEach(m=>m.traverse(x=>{x.castShadow=false}));F.rv.castShadow=F.D.castShadow=true;G_[1].traverse(x=>{x.castShadow=true});G_[2].traverse(x=>{if(x.isMesh)F.techo.push(x)});
   // reparte los focos segun lo que hay. fija: baña la pared y no hace sombra
   const LAM={lampara:[0,1.62,0,22,1.3,.13],arco:[.70,1.26,0,34,1.05,.10],escritorio:[.72,1.12,.22,7,1.0,.06],surtidor:[0,1.5,.2,5,1.3,.12]};
-  SA.reparte=ya=>{const C=CL[SA.luz],P=[],au=SA.obs.filter(o=>o.tipo==='auto'),v=(k,z)=>P.push({p:[LX-.25,2.3,z],t:[LX-7,.4,z*.8],c:C.vc,i:C.v*k,a:1.3,rect:[.1,3.2,6.6],pe:1});
+  SA.reparte=ya=>{const C=CL[SA.luz],P=[],au=[...(SA.vivo?[SA.vivo]:[]),...SA.obs.filter(o=>o.tipo==='auto'&&!(SA.vivo&&o.oc))],v=(k,z)=>P.push({p:[LX-.25,2.3,z],t:[LX-7,.4,z*.8],c:C.vc,i:C.v*k,a:1.3,rect:[.1,3.2,6.6],pe:1});
     if(au[0])P.push(foA(au[0]));v(1,-3.4);v(1,3.4);for(const o of au.slice(1))P.push(foA(o));
     const mu=[];for(const x of[-9.4,-6.4,3.2,8.0])mu.push({p:[x,AL-.12,-LZ+.62],t:[x,0,-LZ-.25],c:x<-5?'#ffbf85':C.fc,i:C.f*(x<-5?.62:.62),a:.62,fija:1});mu.push({p:[-LX+.62,AL-.12,-2.5],t:[-LX-.25,0,-2.5],c:C.fc,i:C.f*.6,a:.66,fija:1},{p:[-LX+.62,AL-.12,2.5],t:[-LX-.25,0,2.5],c:C.fc,i:C.f*.6,a:.66,fija:1});
     const la=SA.obs.filter(o=>o.tipo==='mueble'&&LAM[o.d.t]).map(o=>{const[x,y,z,i,a,r]=LAM[o.d.t],p=V(x,y,z).applyAxisAngle(V(0,1,0),o.d.r).add(o.g.position);return{p:p.toArray(),t:[p.x,0,p.z],c:'#ffc588',i:i*(SA.luz==='dia'?.35:1),a,rad:r,pe:.9}});
