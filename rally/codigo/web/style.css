@@ -123,3 +123,11 @@ body[data-ini] #men{padding:0;background:linear-gradient(90deg,#0b0d10d9 0,#0b0d
 
 body[data-gar=t] #men{background:linear-gradient(90deg,rgba(9,10,12,.90) 0,rgba(9,10,12,.82) 38%,rgba(9,10,12,.35) 66%,rgba(9,10,12,.12))}@media(max-aspect-ratio:1/1){body[data-gar=t] #men{background:rgba(9,10,12,.78)}}
 .mu.ch{width:17px;height:17px;margin:0 5px 0 0;vertical-align:-3px;border-width:1.5px}
+
+#and{position:fixed;inset:0;display:none;touch-action:none;z-index:6}body[data-and] #and{display:block}body[data-and] #men{visibility:hidden}
+#and i{position:absolute;left:92px;top:calc(100% - 118px);width:112px;height:112px;margin:-56px;border-radius:50%;border:2px solid #fff5;background:#0003;opacity:.35;transition:opacity .2s}#and i.on{opacity:.9}#and u{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fffc}
+body[data-modo=mando] #and i,body[data-modo=teclado] #and i{display:none}
+#and p{position:absolute;left:50%;bottom:calc(26px + var(--sb,0px));transform:translate(-50%);margin:0;padding:9px 18px;border-radius:8px;background:#14181bcc;font-size:19px;white-space:nowrap;opacity:0;pointer-events:none}#and p b{color:#f4c542}#and p.va{animation:andv 6s}@keyframes andv{0%,80%{opacity:1}100%{opacity:0}}
+#and button{position:absolute;right:calc(18px + var(--sr,0px));top:calc(16px + var(--sa,0px));height:48px;padding:0 22px;border-radius:24px;background:#14181b99;font-size:19px}
+@media (max-width:560px){#and p{font-size:15px;bottom:calc(200px + var(--sb,0px))}}
+#mc .rk tr.aj td{font-size:14px;font-weight:400!important;text-align:left!important;opacity:.72;padding-top:0;border-top:0}#mc .rk tr:has(+.aj) td{border-bottom:0;padding-bottom:0}

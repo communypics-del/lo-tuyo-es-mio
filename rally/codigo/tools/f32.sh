@@ -1,0 +1,3 @@
+# fotos en paralelo: f32.sh "vistas luz pared piso" ...
+cd .; export S=/tmp/juegos; i=0
+for a in "$@";do set -- $a; o=$(echo $1 | sed "s#+#_$2.jpg+$S/v32/#g; s#^#$S/v32/#; s#\$#_$2.jpg#"); timeout 280 node tools/foto32.cjs $o ${W:-960} ${HH:-540} ${QQ:-alta} $a & done; wait
