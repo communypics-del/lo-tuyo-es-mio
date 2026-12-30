@@ -41,6 +41,9 @@ export function H(x,z){const c=busca(x,z);if(U)return dem(x,z)+relieve(x,z)+.012
   let y=c.y+perfil(clamp(c.d,-e,e),c.s,c.k)+(.016*ruido(x/.9,z/.9)+.022*ruido(x/2.6,z/2.6+3))*T.rug;if(h<=e)return y;
   y=mix(y,c.gy,ss(e+1,e+6,h));const base=dem(x,z)+lomas(x,z)*ss(e,e+9,h),sube=base-y,t=ss(e+.9,e+(sube>0?7.5:12),h);
   const q=(h-e)/1.1,cuneta=q<2?Math.sin(Math.min(1,q/2)*Math.PI)*(sube>0?-.24:.16):0;return mix(y,base,t)+cuneta+(T.banco?T.banco*Math.exp(-(((h-e-1.15)/.62)**2))*(.6+.5*ruido(x/5,z/5)):0)+.05*ruido(x/1.3,z/1.3)*ss(e,e+1,h)}
+// lagos: se llena de agua la hondonada que ya tiene el terreno, desde un punto y hasta un nivel
+export const CL=5,lagos=(T.lagos||[]).map(([x,z,y])=>{const v=new Map(),q=[[Math.round(x/CL),Math.round(z/CL)]],k=(i,j)=>i*20011+j;let mal=0;v.set(k(...q[0]),q[0]);while(q.length){const[i,j]=q.pop();for(const[a,b]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){const e=k(a,b);if(v.has(e))continue;const h=H(a*CL,b*CL);if(h>=y)continue;if(v.size>9000||cerca.i>=0&&Math.abs(cerca.d)<cerca.w+3){mal=1;continue}v.set(e,[a,b]);q.push([a,b])}}return{y,v,k,mal}}).filter(l=>l.v.size>30&&!l.mal);
+export const enAgua=(x,z)=>{for(const l of lagos)if(l.v.has(l.k(Math.round(x/CL),Math.round(z/CL))))return l;return null};
 // cuanta nieve hay en un punto: mucha afuera, manchones sobre el asfalto (mas en lo alto y en la sombra)
 export const nieveEn=(x,z,i,d,w,s)=>{if(!T.nieve)return 0;const h=i<0?99:Math.abs(d),a=ruido(x/19,z/19)*.6+ruido(x/6.5,z/6.5+4)*.4,f=i<0?.5:.5+.5*ruido(s/170,2.2),pi=ss(.30,.52,a+f*.62-.32+.22*ss(w-1.5,w,h)),fu=.72+.28*ss(-.35,.1,a);return h<=w?pi*.95:mix(pi,fu,ss(w,w+.5,h))};
 const uq={};const ASF=T.piso==='asfalto';
