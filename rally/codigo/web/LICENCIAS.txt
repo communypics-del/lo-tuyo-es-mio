@@ -1,4 +1,4 @@
-Sierras Rally usa:
+LILMO RALLY usa:
 
 1) three.js, (c) three.js authors, licencia MIT.
 2) Barlow Condensed, (c) The Barlow Project Authors, licencia SIL OFL 1.1.

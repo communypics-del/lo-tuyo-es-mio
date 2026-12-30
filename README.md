@@ -1,6 +1,6 @@
 # Dos juegos para iPad y navegador
 
-Al abrir el enlace se elige: **Sierras Rally** (carpeta `rally/`) o **Lo tuyo es mío** (carpeta `isla/`). Los dos funcionan sin conexión.
+Al abrir el enlace se elige: **LILMO RALLY** (carpeta `rally/`) o **Lo tuyo es mío** (carpeta `isla/`). Los dos funcionan sin conexión.
 
 **Jugar:** https://communypics-del.github.io/lo-tuyo-es-mio/
 
