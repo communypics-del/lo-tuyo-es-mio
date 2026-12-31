@@ -144,3 +144,6 @@ body[data-modo=mando] #and i,body[data-modo=teclado] #and i{display:none}
 @media(max-height:480px){.gc{bottom:calc(104px + var(--sb))}.gc button{min-height:38px;font-size:18px;padding:3px 14px}.gc button small{font-size:15px}#mc.cat .gn{bottom:calc(150px + var(--sb))}#mc.cat .gs{bottom:calc(152px + var(--sb))}}
 @media(orientation:portrait){#mc.cat .gs{bottom:calc(318px + var(--sb))}}
 #mc .pre tr.aj td{font-size:14px;font-weight:400!important;opacity:.72;padding-top:0;border-top:0}
+
+#mc.ini #snr{display:inline-block;font-size:16px;font-weight:600;line-height:1.2;margin-top:5px;padding:4px 10px;border-radius:4px;background:#0b0d10d9;color:#f4efe3;text-shadow:none}#mc.ini #snr:empty{display:none}#mc.ini #snr.ok{color:#b4ee94}#mc.ini .trz small{opacity:1}@media(max-height:480px){#mc.ini #snr{font-size:14px}}@media(orientation:portrait){#mc.ini #snr{position:absolute;right:0;top:100%;font-size:14px}}
+@media(orientation:portrait){#mc.ini>.lg{margin-top:calc(64px + var(--sa))}}

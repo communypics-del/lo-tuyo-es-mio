@@ -2754,3 +2754,42 @@ body[data-modo=teclado] #and i {
   padding-top: 0;
   border-top: 0;
 }
+#mc.ini #snr {
+  display: inline-block;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-top: 5px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: #0b0d10d9;
+  color: #f4efe3;
+  text-shadow: none;
+}
+#mc.ini #snr:empty {
+  display: none;
+}
+#mc.ini #snr.ok {
+  color: #b4ee94;
+}
+#mc.ini .trz small {
+  opacity: 1;
+}
+@media (max-height: 480px) {
+  #mc.ini #snr {
+    font-size: 14px;
+  }
+}
+@media (orientation: portrait) {
+  #mc.ini #snr {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    font-size: 14px;
+  }
+}
+@media (orientation: portrait) {
+  #mc.ini > .lg {
+    margin-top: calc(64px + var(--sa));
+  }
+}

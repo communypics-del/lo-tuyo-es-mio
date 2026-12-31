@@ -1,5 +1,5 @@
 // Portada. Cada juego tiene su propio guardado en su carpeta.
-const V='portada-2db7d8bb53',F=['./','index.html','manifest.webmanifest','rally.jpg','isla.jpg','icon-180.png','icon-192.png','icon-512.png'],B=new URL('./',location).pathname;
+const V='portada-1ecea2096b',F=['./','index.html','manifest.webmanifest','rally.jpg','isla.jpg','icon-180.png','icon-192.png','icon-512.png'],B=new URL('./',location).pathname;
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{let viejo=false;for(const k of await caches.keys()){if(k.startsWith('portada-')&&k!==V)await caches.delete(k);
   // antes la isla vivia aca: saca solo sus paginas de esta carpeta
