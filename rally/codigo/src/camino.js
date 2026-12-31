@@ -39,7 +39,9 @@ export function busca(x,z){const u=(x-gx0)/C,v=(z-gz0)/C,a=Math.round(u),b=Math.
   const i0=u|0,j0=v|0,fu=u-i0,fv=v-j0,o=j0*GW+i0;let s=0,w=0;for(const[c,q]of[[o,(1-fu)*(1-fv)],[o+1,fu*(1-fv)],[o+GW,(1-fu)*fv],[o+GW+1,fu*fv]])if(gwt[c]){s+=gy[c]*q;w+=q}cerca.gy=w>.01?s/w:cerca.y;return cerca}
 const lomas=(x,z)=>1.5*ruido(x/31,z/31)+.55*ruido(x/11+9,z/11)+.16*ruido(x/3.7,z/3.7+5);
 const perfil=(d,s,k)=>{const p=clamp(k*2.2,-.055,.055),h=Math.abs(d);return -d*-p*-1-.012*h*h*.35-(.045*(Math.exp(-((h-.78)**2)/.05))-.03*Math.exp(-d*d/.12))*T.huella};
-export function H(x,z){const c=busca(x,z);if(U)return dem(x,z)+relieve(x,z)+.012*ruido(x/1.7,z/1.7);if(c.i<0)return dem(x,z)+lomas(x,z);const h=Math.abs(c.d),e=c.w;
+// banco de pruebas: piso plano sin fin para medir autos (solo lo usan las pruebas)
+export const PRU={p:''};
+export function H(x,z){if(PRU.p)return -z*(PRU.k||0);const c=busca(x,z);if(U)return dem(x,z)+relieve(x,z)+.012*ruido(x/1.7,z/1.7);if(c.i<0)return dem(x,z)+lomas(x,z);const h=Math.abs(c.d),e=c.w;
   let y=c.y+perfil(clamp(c.d,-e,e),c.s,c.k)+(.016*ruido(x/.9,z/.9)+.022*ruido(x/2.6,z/2.6+3))*T.rug;if(h<=e)return y;
   y=mix(y,c.gy,ss(e+1,e+6,h));const base=dem(x,z)+lomas(x,z)*ss(e,e+9,h),sube=base-y,t=ss(e+.9,e+(sube>0?7.5:12),h);
   const q=(h-e)/1.1,cuneta=q<2?Math.sin(Math.min(1,q/2)*Math.PI)*(sube>0?-.24:.16):0;return mix(y,base,t)+cuneta+(T.banco?T.banco*Math.exp(-(((h-e-1.15)/.62)**2))*(.6+.5*ruido(x/5,z/5)):0)+.05*ruido(x/1.3,z/1.3)*ss(e,e+1,h)}
@@ -50,6 +52,6 @@ export const enAgua=(x,z)=>{for(const l of lagos)if(l.v.has(l.k(Math.round(x/CL)
 export const nieveEn=(x,z,i,d,w,s)=>{if(!T.nieve)return 0;const h=i<0?99:Math.abs(d);if(T.nieve>1)return h<=w?.80+.15*ss(-.3,.3,ruido(x/7,z/7)):1;const a=ruido(x/19,z/19)*.6+ruido(x/6.5,z/6.5+4)*.4,f=i<0?.5:.5+.5*ruido(s/170,2.2),pi=ss(.30,.52,a+f*.62-.32+.22*ss(w-1.5,w,h)),fu=.72+.28*ss(-.35,.1,a);return h<=w?pi*.95:mix(pi,fu,ss(w,w+.5,h))};
 const uq={};const ASF=T.piso==='asfalto';
 // lo que pisa una rueda: alto, normal, cuanta grava suelta hay y si es pasto
-export function pisa(x,z,o){const y=H(x,z),e=.22;const i=cerca.i,d=cerca.d,w=cerca.w,s=cerca.s;const a=H(x+e,z),b=H(x,z+e),nx=(y-a)/e,nz=(y-b)/e,L=1/Math.hypot(nx,1,nz);o.y=y;o.nx=nx*L;o.ny=L;o.nz=nz*L;o.i=i;o.d=d;o.s=s;o.w=w;const h=Math.abs(d);
+export function pisa(x,z,o){if(PRU.p){const a=PRU.p==='asfalto';return Object.assign(o,{y:-z*(PRU.k||0),nx:0,ny:1/Math.hypot(1,PRU.k||0),nz:(PRU.k||0)/Math.hypot(1,PRU.k||0),i:-1,d:0,s:0,w:4,pasto:PRU.p==='pasto'?1:0,suelta:a?.08:.35,asf:a?1:0,nie:PRU.p==='nieve'?.85:0})}const y=H(x,z),e=.22;const i=cerca.i,d=cerca.d,w=cerca.w,s=cerca.s;const a=H(x+e,z),b=H(x,z+e),nx=(y-a)/e,nz=(y-b)/e,L=1/Math.hypot(nx,1,nz);o.y=y;o.nx=nx*L;o.ny=L;o.nz=nz*L;o.i=i;o.d=d;o.s=s;o.w=w;const h=Math.abs(d);
   o.pasto=i<0?1:ss(w-.1,w+.7,h);o.suelta=clamp(.42-.42*Math.exp(-((h-.78)**2)/.16)+.55*ss(w-1.3,w,h)+.22*ruido(x/4,z/4),0,1);o.asf=0;o.nie=0;if(U){const q=U.en(x,z,uq),du=q.e<2.5?1:0;if(q.e<0&&!q.ti){o.asf=1;o.pasto=0;o.suelta=.10}else if(q.ti&&q.e<.3){o.pasto=0}else{o.asf=du*.85;o.pasto=du?0:q.t===1||q.t===2?.9:.45;o.suelta=du?.14:.4;if(q.r>.4)o.suelta=.7}return o}if(ASF){o.asf=1-ss(w-.05,w+.25,h);if(i<0)o.asf=0;o.suelta=o.suelta*(1-o.asf)+.12*ss(w-.7,w,h)*o.asf;o.nie=nieveEn(x,z,i,d,w,s);if(o.nie>0){o.suelta=mix(o.suelta,.75,o.nie*(1-o.asf*.5));o.pasto*=1-.45*o.nie}}return o}
 export const pose=s=>{const u=clamp(s/PASO,0,n-1.001),k=u|0,f=u-k;return{x:mix(rx[k],rx[k+1],f),z:mix(rz[k],rz[k+1],f),y:mix(ry[k],ry[k+1],f),tx:mix(tx[k],tx[k+1],f),tz:mix(tz[k],tz[k+1],f),k:mix(rk[k],rk[k+1],f),w:mix(rw[k],rw[k+1],f)}};
