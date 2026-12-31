@@ -82,6 +82,8 @@ export class Coche{
       const w0=r.om,wl=lx/rad;r.om+=(td[i]-fx*rad)*dt/Iw;if((w0-wl)*(r.om-wl)<0&&Math.abs(td[i])<150)r.om=wl;const k=fren*dt/Iw;r.om=Math.abs(r.om)<=k?0:r.om-Math.sign(r.om)*k;
       if(c.gas>.1&&sr>kp*1.6)pat2=Math.max(pat2,(sr-kp*1.6)*1.5)}
     const at=this.ayuda.trac;let cor=pat2*at*(vivo&&(e.reparto<.05||e.reparto>.95)?1.5:1);if(vivo)cor*=1-.8*this.der;else if(at>0&&v>8&&Math.abs(b)>.42)cor=Math.max(cor,(Math.abs(b)-.42)*1.6*at);this.corta+=(clamp(cor,0,.75)-this.corta)*Math.min(1,dt*16);
+    // de costado con el freno de mano la goma junta tierra y arrastra: frena casi como el pedal
+    if(c.mano>.3&&cont>1){const vx=this.vel.x,vz=this.vel.z,s=Math.hypot(vx,vz);if(s>.5){const q=e.masa*(vivo?1.7:2.7)*rampa*clamp((Math.abs(Math.sin(b))-.12)*2.6,0,1)*Math.min(1,s/4)/s;this.F.x-=vx*q;this.F.z-=vz*q}}
     if(vivo)this.maneja(dt,c,v,b,cont,up,fw,rt,e,past);else if(this.ayuda.estab>0&&cont>2&&v>2.5&&this.marcha>0){const wy=this.w.dot(up),bb=Math.atan2(vl,Math.max(2,Math.abs(v))),d=c.dir,wr=-Math.sign(d)*Math.min(v*Math.tan(Math.abs(d)*.42)/2.6,8.5/Math.max(v,5)),k=clamp((Math.max(Math.abs(bb)-.10,(Math.abs(wy-wr)-.35)*.5))*4,0,1)*this.ayuda.estab*(c.mano>.3?0:1);this.T.addScaledVector(up,clamp((wr-bb*3-wy)*5,-9,9)*e.inercia[1]*k);this.T.addScaledVector(up,-wy*Math.max(0,Math.abs(wy)-.9)*2300*this.ayuda.estab)}
     // fuera del camino la loma es tierra blanda: si se mete de punta se clava y pierde velocidad en vez de saltar
     if(clava>0){const k=Math.exp(-dt*Math.min(9,clava*.85));this.vel.multiplyScalar(k);this.w.multiplyScalar(k)}

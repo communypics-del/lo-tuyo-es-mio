@@ -186,6 +186,19 @@ body:not([data-est=corre]):not([data-est=cuenta]) #hud {
 .no.g7 {
   background: var(--cel);
 }
+.no u {
+  display: block;
+  margin: 3px -4px 0;
+  padding: 2px 0 3px;
+  background: #14181b;
+  color: #ffd34d;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
 .no em {
   display: block;
   font-style: normal;
@@ -245,7 +258,7 @@ body:not([data-est=corre]):not([data-est=cuenta]) #hud {
 }
 #avi {
   left: 50%;
-  top: calc(148px + var(--sa));
+  top: calc(176px + var(--sa));
   transform: translate(-50%);
   font-size: 19px;
   font-weight: 700;
@@ -747,6 +760,9 @@ body[data-est=portada] #car p {
   }
 }
 @media (max-height: 480px) {
+  .no u {
+    font-size: 13px;
+  }
   #tt {
     font-size: 36px;
   }
@@ -847,6 +863,16 @@ body[data-est=portada] #car p {
   }
 }
 @media (orientation: portrait) and (max-width: 600px) {
+  #tizq,
+  #tder {
+    width: 72px;
+  }
+  #tizq {
+    left: calc(10px + var(--sl));
+  }
+  #tder {
+    left: calc(86px + var(--sl));
+  }
   #not {
     top: calc(124px + var(--sa));
   }
