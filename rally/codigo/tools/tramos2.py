@@ -69,6 +69,8 @@ def haz(id):
     b=float(np.floor(min(A.min(),L.min() if id!='monaco' else A.min())));L=np.clip(L,b-3000,b+3200);sp=lambda M:np.clip(((M-b)*10).round(),-32000,32000)
     J=dict(n=n,paso=paso,x0=round(cx-H,2),z0=round(cz-H,2),base=b,nl=nl,pl=pl,xl=round(cx-nl//2*pl,2),zl=round(cz-nl//2*pl,2),cam=[[round(float(a),2),round(float(c),2),round(float(q-b),2)] for a,c,q in zip(X,Z,h)])
     extra=b''
+    # puentes reales (Overture Maps / OpenStreetMap): punta, punta y numero de colgante (0: puente comun)
+    if id=='condor':J['pu']=[[round(v,2) for v in((a-lo0)*KX,-(b-la0)*KY,(c-lo0)*KX,-(e-la0)*KY)]+[t] for a,b,c,e,t in json.load(open('tools/puentes_copina.json'))]
     if id in SAT:extra=satelite(cx-H,cz-H,n,paso,lo0,la0,KX,KY);J['veg']=1
     guarda(id,J,np.concatenate([sp(A).ravel(),sp(L).ravel()]).astype('<i2').tobytes()+extra)
     dd=np.hypot(X[:,None]-X,Z[:,None]-Z);I=np.arange(len(X));dd[np.abs(I[:,None]-I)<6]=1e9
