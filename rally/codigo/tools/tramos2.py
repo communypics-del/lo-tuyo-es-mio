@@ -4,7 +4,7 @@ import sys,math,io,json,struct,urllib.request,numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 R=json.load(open(sys.argv[1]))
-VEN={'clavero':4200,'capilla':4000,'cumbre':4200,'portugal':(1450,5750),'zelanda':4200,'gales':4200,'suecia':4200,'tematico':(0,9e9)}
+VEN={'clavero':4200,'capilla':4000,'cumbre':4200,'portugal':(1450,5750),'zelanda':4200,'gales':4200,'suecia':4200,'tematico':(0,9e9),'condor':(2450,10500)}
 # pais, pedazos (indice, dado vuelta), desde, hasta en metros
 T={'monaco':([626],6450,10150),'espana':([1482],1900,5700),'finlandia':([3311,3310,3330,3352,2576,2606],150,4350),'mexico':(None,0,4032)}
 def d(a,b):return math.hypot((a[0]-b[0])*math.cos(math.radians(a[1])),a[1]-b[1])*111000
@@ -17,6 +17,20 @@ def junta(L):
             if d(P[-1],q[0])>5:q=q[::-1]
         assert d(P[-1],q[0])<5,d(P[-1],q[0]);P=P+q[1:]
     return P
+# vegetacion real: ESA WorldCover 2021 (10 m, CC BY 4.0). Por celda: arboles, arbustos y piedra de 0 a 1, tres capas de n*n bytes
+SAT={'condor'}
+def satelite(x0,z0,n,paso,lo0,la0,KX,KY):
+    import rasterio
+    from rasterio.windows import from_bounds
+    a0,a1=lo0+x0/KX-.002,lo0+(x0+n*paso)/KX+.002;b1,b0=la0-z0/KY+.002,la0-(z0+n*paso)/KY-.002
+    f=lambda v,l,p,q:(p if v>=0 else q)+str(abs(int(v//3*3))).zfill(l)
+    with rasterio.open('/vsicurl/https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_'+f(la0,2,'N','S')+f(lo0,3,'E','W')+'_Map.tif') as r:
+        w=from_bounds(a0,b0,a1,b1,r.transform);M=r.read(1,window=w);t=r.window_transform(w)
+    gx,gz=np.meshgrid(x0+np.arange(n)*paso,z0+np.arange(n)*paso);u=(lo0+gx/KX-t.c)/t.a-.5;v=(la0-gz/KY-t.f)/t.e-.5;o=[]
+    for c in((10,),(20,),(60,)):
+        B=np.isin(M,c).astype(float);i,j=np.floor(u).astype(int),np.floor(v).astype(int);p,q=u-i,v-j
+        g=(B[j,i]*(1-p)+B[j,i+1]*p)*(1-q)+(B[j+1,i]*(1-p)+B[j+1,i+1]*p)*q;o.append((g*255).round().astype('u1').tobytes())
+    return b''.join(o)
 def haz(id):
     P=np.array(R[id]);lo0,la0=P.mean(0);KX=111320*math.cos(math.radians(la0));KY=111000
     X=(P[:,0]-lo0)*KX;Z=-(P[:,1]-la0)*KY;s=np.r_[0,np.cumsum(np.hypot(np.diff(X),np.diff(Z)))];v=VEN[id];u=np.arange(0,s[-1],10.);xu,zu=np.interp(u,s,X),np.interp(u,s,Z)
@@ -54,7 +68,9 @@ def haz(id):
         h[1:]+=e/2;h[:-1]-=e/2
     b=float(np.floor(min(A.min(),L.min() if id!='monaco' else A.min())));L=np.clip(L,b-3000,b+3200);sp=lambda M:np.clip(((M-b)*10).round(),-32000,32000)
     J=dict(n=n,paso=paso,x0=round(cx-H,2),z0=round(cz-H,2),base=b,nl=nl,pl=pl,xl=round(cx-nl//2*pl,2),zl=round(cz-nl//2*pl,2),cam=[[round(float(a),2),round(float(c),2),round(float(q-b),2)] for a,c,q in zip(X,Z,h)])
-    guarda(id,J,np.concatenate([sp(A).ravel(),sp(L).ravel()]).astype('<i2').tobytes())
+    extra=b''
+    if id in SAT:extra=satelite(cx-H,cz-H,n,paso,lo0,la0,KX,KY);J['veg']=1
+    guarda(id,J,np.concatenate([sp(A).ravel(),sp(L).ravel()]).astype('<i2').tobytes()+extra)
     dd=np.hypot(X[:,None]-X,Z[:,None]-Z);I=np.arange(len(X));dd[np.abs(I[:,None]-I)<6]=1e9
     ps=[u[np.argmin(np.hypot(X-(a-lo0)*KX,Z+(c-la0)*KY))]-k0 for a,c in[(-8.0868537,41.5031915)]] if id=='portugal' else ''
     return id,'desde',round(k0),'salto',ps,'base',b,'largo',len(X)*10,'grilla',n,'alto',round(h.min()),round(h.max()),'pend',round(np.abs(np.diff(h)).max()*10,1),'brazos mas cerca',round(dd.min(),1)

@@ -35,9 +35,11 @@ export class Coche{
     if(this.golpes.length<30)this.golpes.push({l:l.clone(),v,u:u.clone(),E:Eo,...ex})}
   rueda(r,k,s){const D=this.dano;r.sus=Math.min(1,r.sus+k*.8);r.tor=clamp(r.tor+(r.x>0?1:-1)*(s<0?1:-.7)*k*.16,-.3,.3);if(k>.16)r.freno=Math.max(0,r.freno-k*.9);if(k>.13)r.pinch=Math.max(r.pinch,k*.9);if(r.del){const a=r.x>0?'der':'izq';D[a]=Math.min(1,D[a]+k*1.25);D[a==='der'?'izq':'der']=Math.min(1,D[a==='der'?'izq':'der']+k*.22)}if(r.sus>=1&&k>.3&&!r.perd){r.perd=true;r.pinch=1;this.golpes.push({perd:r.i,l:new Vector3(r.x,-.2,r.z),u:new Vector3(Math.sign(r.x),0,0),v:0,E:0})}}
   // arreglo de apuro al costado del camino: endereza lo que se puede, no hace milagros
+  // rueda de auxilio puesta a las corridas: rueda sana, pero la suspension queda sentida
+  cambia(r){const D=this.dano;r.perd=false;r.aire=1;r.pinch=0;r.sus=Math.min(r.sus,.35);r.tor*=.25;r.freno=Math.max(r.freno,.8);r.om=0;if(r.del){const a=r.x>0?'der':'izq';D[a]=Math.min(D[a],.28)}this.junta_()}
   remienda(){const D=this.dano;D.izq=Math.min(D.izq,.55);D.der=Math.min(D.der,.55);D.temp=Math.min(D.temp,100);D.caja=Math.min(D.caja,.45);D.motor=Math.min(D.motor,.4);D.rad=Math.min(D.rad,.5);for(const r of this.r){r.tor*=.5;if(!r.perd){r.sus=Math.min(r.sus,.6);if(r.aire<.5){r.aire=.75;r.pinch=0}}}this.junta_()}
   junta_(){const D=this.dano,R=this.r;D.susp=Math.max(...R.map(r=>r.sus));D.dir=Math.max(D.izq,D.der);D.lado=clamp((R[1].tor+R[0].tor)*4,-1,1)}
-  desgasta(dt){const D=this.dano,R=this.r,q=this.rompe;if(!q)return;for(const r of R){if(r.pinch>0&&r.aire>0)r.aire=Math.max(0,r.aire-dt*r.pinch*r.pinch*.9);r.rad=r.perd?.13:this.e.radio-.055*(1-r.aire)}
+  desgasta(dt){const D=this.dano,R=this.r,q=this.rompe;if(!q)return;for(const r of R){if(r.pinch>0&&r.aire>0)r.aire=Math.max(0,r.aire-dt*r.pinch*r.pinch*.9);r.rad=r.perd?mix(.13,this.e.radio,r.gato||0):r.gato?Math.max(r.rad,this.e.radio-.055*(1-r.aire)*(1-r.gato)):this.e.radio-.055*(1-r.aire)}
     const c=this.ctl,ob=88+D.rad*(26+75*c.gas)*(1-.35*clamp(Math.abs(this.v)/30,0,1));D.temp+=(ob-D.temp)*dt*(ob>D.temp?.045+.05*D.rad:.09);if(D.temp>118)D.motor=Math.min(1,D.motor+dt*(D.temp-118)*.0011);
     this.tos-=dt;if(this.tos<-.12&&D.motor>.3&&Math.random()<dt*(D.motor-.2)*5)this.tos=.05+Math.random()*.16*D.motor;
     if(!D.muerto){if(D.motor>=1)D.muerto='motor';else if(R.filter(r=>r.perd).length>1)D.muerto='ruedas';else if(D.izq>.97&&D.der>.97)D.muerto='direccion'}}

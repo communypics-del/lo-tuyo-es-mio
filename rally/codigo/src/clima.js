@@ -1,10 +1,10 @@
 // Los climas: luz, cielo, neblina, piso mojado. Un solo juego de valores compartido por todos los materiales.
 import * as THREE from 'three';
 const fijo=o=>{o.clone=()=>o;return o},V=(...a)=>new THREE.Vector3(...a);
-export const SOL=fijo(V(-.62,.56,.48).normalize()),GLOW=fijo(V(.93,.82,.66)),MOJ=fijo(new THREE.Vector4(0,0,0,0)); // MOJ: mojado, noche, viento, tiempo
+export const SOL=fijo(V(-.62,.56,.48).normalize()),GLOW=fijo(V(.93,.82,.66)),MOJ=fijo(new THREE.Vector4(0,0,0,0)),HEL=fijo(new THREE.Vector4(0,0,0,20)); // MOJ: mojado, noche, viento, tiempo
 // el color del aire en cada direccion: lo llena cielo.js y lo leen todas las cosas para perderse a lo lejos
 export const LW=128,LH=48,LUT=fijo(new THREE.DataTexture(new Uint16Array(LW*LH*4),LW,LH,THREE.RGBAFormat,THREE.HalfFloatType));LUT.magFilter=LUT.minFilter=THREE.LinearFilter;LUT.wrapS=THREE.RepeatWrapping;LUT.needsUpdate=true;
-for(const k of['standard','physical','lambert','basic','phong'])Object.assign(THREE.ShaderLib[k].uniforms,{uSol:{value:SOL},uGlow:{value:GLOW},uMoj:{value:MOJ},uLut:{value:LUT}});
+for(const k of['standard','physical','lambert','basic','phong'])Object.assign(THREE.ShaderLib[k].uniforms,{uSol:{value:SOL},uGlow:{value:GLOW},uMoj:{value:MOJ},uHel:{value:HEL},uLut:{value:LUT}});
 THREE.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying vec3 vFw;\n#endif';THREE.ShaderChunk.fog_vertex='#ifdef USE_FOG\nvFw=(modelMatrix*vec4(transformed,1.)).xyz;\n#ifdef USE_INSTANCING\nvFw=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#endif\n#endif';
 THREE.ShaderChunk.fog_pars_fragment='#ifdef USE_FOG\nuniform vec3 fogColor,uSol,uGlow;varying vec3 vFw;uniform float fogDensity;\n#endif';
 THREE.ShaderChunk.fog_fragment=`#ifdef USE_FOG

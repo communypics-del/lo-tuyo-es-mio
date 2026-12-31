@@ -1,0 +1,687 @@
+[
+[
+1,
+"n:mansa horquilla derecha",
+"Mansa horquilla derecha"
+],
+[
+2,
+"n:derecha uno",
+"Derecha uno"
+],
+[
+3,
+"n:derecha uno larga",
+"Derecha uno larga"
+],
+[
+4,
+"n:derecha uno larga, abre",
+"Derecha uno larga, abre"
+],
+[
+5,
+"n:derecha dos",
+"Derecha dos"
+],
+[
+6,
+"n:derecha dos larga",
+"Derecha dos larga"
+],
+[
+7,
+"n:derecha dos, abre",
+"Derecha dos, abre"
+],
+[
+8,
+"n:derecha dos larga, abre",
+"Derecha dos larga, abre"
+],
+[
+9,
+"n:derecha dos larga cierra fiero a uno",
+"Derecha dos larga cierra fiero a uno"
+],
+[
+10,
+"n:derecha tres",
+"Derecha tres"
+],
+[
+11,
+"n:derecha tres corta",
+"Derecha tres corta"
+],
+[
+12,
+"n:derecha tres larga",
+"Derecha tres larga"
+],
+[
+13,
+"n:derecha tres, abre",
+"Derecha tres, abre"
+],
+[
+14,
+"n:derecha tres larga, abre",
+"Derecha tres larga, abre"
+],
+[
+15,
+"n:derecha tres cierra fiero a dos",
+"Derecha tres cierra fiero a dos"
+],
+[
+16,
+"n:derecha tres larga cierra fiero a dos",
+"Derecha tres larga cierra fiero a dos"
+],
+[
+17,
+"n:derecha tres larga cierra fiero a uno",
+"Derecha tres larga cierra fiero a uno"
+],
+[
+18,
+"n:derecha cuatro",
+"Derecha cuatro"
+],
+[
+19,
+"n:derecha cuatro corta",
+"Derecha cuatro corta"
+],
+[
+20,
+"n:derecha cuatro larga",
+"Derecha cuatro larga"
+],
+[
+21,
+"n:derecha cuatro, abre",
+"Derecha cuatro, abre"
+],
+[
+22,
+"n:derecha cuatro larga, abre",
+"Derecha cuatro larga, abre"
+],
+[
+23,
+"n:derecha cuatro cierra fiero",
+"Derecha cuatro cierra fiero"
+],
+[
+24,
+"n:derecha cuatro cierra fiero a dos",
+"Derecha cuatro cierra fiero a dos"
+],
+[
+25,
+"n:derecha cuatro cierra fiero a tres",
+"Derecha cuatro cierra fiero a tres"
+],
+[
+26,
+"n:derecha cuatro larga cierra fiero a dos",
+"Derecha cuatro larga cierra fiero a dos"
+],
+[
+27,
+"n:derecha cuatro larga cierra fiero a uno",
+"Derecha cuatro larga cierra fiero a uno"
+],
+[
+28,
+"n:derecha cuatro larga cierra fiero a tres",
+"Derecha cuatro larga cierra fiero a tres"
+],
+[
+29,
+"n:derecha cinco",
+"Derecha cinco"
+],
+[
+30,
+"n:derecha cinco, dale nomás",
+"Derecha cinco, dale nomás"
+],
+[
+31,
+"n:derecha cinco corta, dale nomás",
+"Derecha cinco corta, dale nomás"
+],
+[
+32,
+"n:derecha cinco larga, dale nomás",
+"Derecha cinco larga, dale nomás"
+],
+[
+33,
+"n:derecha cinco cierra fiero a tres",
+"Derecha cinco cierra fiero a tres"
+],
+[
+34,
+"n:derecha cinco cierra fiero a cuatro",
+"Derecha cinco cierra fiero a cuatro"
+],
+[
+35,
+"n:derecha cinco larga cierra fiero a dos",
+"Derecha cinco larga cierra fiero a dos"
+],
+[
+36,
+"n:derecha cinco larga cierra fiero a cuatro",
+"Derecha cinco larga cierra fiero a cuatro"
+],
+[
+37,
+"n:derecha seis",
+"Derecha seis"
+],
+[
+38,
+"n:derecha seis, dale nomás",
+"Derecha seis, dale nomás"
+],
+[
+39,
+"n:derecha seis corta, dale nomás",
+"Derecha seis corta, dale nomás"
+],
+[
+40,
+"n:derecha seis cierra fiero a cinco, dale nomás",
+"Derecha seis cierra fiero a cinco, dale nomás"
+],
+[
+41,
+"n:mansa horquilla izquierda",
+"Mansa horquilla izquierda"
+],
+[
+42,
+"n:izquierda uno",
+"Izquierda uno"
+],
+[
+43,
+"n:izquierda uno larga",
+"Izquierda uno larga"
+],
+[
+44,
+"n:izquierda uno larga, abre",
+"Izquierda uno larga, abre"
+],
+[
+45,
+"n:izquierda dos",
+"Izquierda dos"
+],
+[
+46,
+"n:izquierda dos larga",
+"Izquierda dos larga"
+],
+[
+47,
+"n:izquierda dos, abre",
+"Izquierda dos, abre"
+],
+[
+48,
+"n:izquierda dos larga, abre",
+"Izquierda dos larga, abre"
+],
+[
+49,
+"n:izquierda dos larga cierra fiero a uno",
+"Izquierda dos larga cierra fiero a uno"
+],
+[
+50,
+"n:izquierda tres",
+"Izquierda tres"
+],
+[
+51,
+"n:izquierda tres corta",
+"Izquierda tres corta"
+],
+[
+52,
+"n:izquierda tres larga",
+"Izquierda tres larga"
+],
+[
+53,
+"n:izquierda tres, abre",
+"Izquierda tres, abre"
+],
+[
+54,
+"n:izquierda tres larga, abre",
+"Izquierda tres larga, abre"
+],
+[
+55,
+"n:izquierda tres cierra fiero a dos",
+"Izquierda tres cierra fiero a dos"
+],
+[
+56,
+"n:izquierda tres larga cierra fiero a dos",
+"Izquierda tres larga cierra fiero a dos"
+],
+[
+57,
+"n:izquierda tres larga cierra fiero a uno",
+"Izquierda tres larga cierra fiero a uno"
+],
+[
+58,
+"n:izquierda cuatro",
+"Izquierda cuatro"
+],
+[
+59,
+"n:izquierda cuatro corta",
+"Izquierda cuatro corta"
+],
+[
+60,
+"n:izquierda cuatro larga",
+"Izquierda cuatro larga"
+],
+[
+61,
+"n:izquierda cuatro, abre",
+"Izquierda cuatro, abre"
+],
+[
+62,
+"n:izquierda cuatro larga, abre",
+"Izquierda cuatro larga, abre"
+],
+[
+63,
+"n:izquierda cuatro cierra fiero",
+"Izquierda cuatro cierra fiero"
+],
+[
+64,
+"n:izquierda cuatro cierra fiero a dos",
+"Izquierda cuatro cierra fiero a dos"
+],
+[
+65,
+"n:izquierda cuatro cierra fiero a tres",
+"Izquierda cuatro cierra fiero a tres"
+],
+[
+66,
+"n:izquierda cuatro larga cierra fiero a dos",
+"Izquierda cuatro larga cierra fiero a dos"
+],
+[
+67,
+"n:izquierda cuatro larga cierra fiero a uno",
+"Izquierda cuatro larga cierra fiero a uno"
+],
+[
+68,
+"n:izquierda cuatro larga cierra fiero a tres",
+"Izquierda cuatro larga cierra fiero a tres"
+],
+[
+69,
+"n:izquierda cinco",
+"Izquierda cinco"
+],
+[
+70,
+"n:izquierda cinco, dale nomás",
+"Izquierda cinco, dale nomás"
+],
+[
+71,
+"n:izquierda cinco corta, dale nomás",
+"Izquierda cinco corta, dale nomás"
+],
+[
+72,
+"n:izquierda cinco larga, dale nomás",
+"Izquierda cinco larga, dale nomás"
+],
+[
+73,
+"n:izquierda cinco cierra fiero a tres",
+"Izquierda cinco cierra fiero a tres"
+],
+[
+74,
+"n:izquierda cinco cierra fiero a cuatro",
+"Izquierda cinco cierra fiero a cuatro"
+],
+[
+75,
+"n:izquierda cinco larga cierra fiero a dos",
+"Izquierda cinco larga cierra fiero a dos"
+],
+[
+76,
+"n:izquierda cinco larga cierra fiero a cuatro",
+"Izquierda cinco larga cierra fiero a cuatro"
+],
+[
+77,
+"n:izquierda seis",
+"Izquierda seis"
+],
+[
+78,
+"n:izquierda seis, dale nomás",
+"Izquierda seis, dale nomás"
+],
+[
+79,
+"n:izquierda seis corta, dale nomás",
+"Izquierda seis corta, dale nomás"
+],
+[
+80,
+"n:izquierda seis cierra fiero a cinco, dale nomás",
+"Izquierda seis cierra fiero a cinco, dale nomás"
+],
+[
+81,
+"n:rasante, agarrate",
+"Rasante, agarrate"
+],
+[
+82,
+"n:larga",
+"Larga"
+],
+[
+83,
+"n:corta",
+"Corta"
+],
+[
+84,
+"n:abre",
+"Abre"
+],
+[
+85,
+"n:cierra fiero",
+"Cierra fiero"
+],
+[
+86,
+"n:a uno",
+"A uno"
+],
+[
+87,
+"n:a dos",
+"A dos"
+],
+[
+88,
+"n:a tres",
+"A tres"
+],
+[
+89,
+"n:a cuatro",
+"A cuatro"
+],
+[
+90,
+"n:a cinco",
+"A cinco"
+],
+[
+91,
+"n:dale nomás",
+"Dale nomás"
+],
+[
+92,
+"d30:0",
+"Treinta"
+],
+[
+93,
+"d50:0",
+"Cincuenta"
+],
+[
+94,
+"d80:0",
+"Ochenta"
+],
+[
+95,
+"d100:0",
+"Cien"
+],
+[
+96,
+"d150:0",
+"Ciento cincuenta"
+],
+[
+97,
+"d200:0",
+"Doscientos"
+],
+[
+98,
+"n5:0",
+"Cinco"
+],
+[
+99,
+"n4:0",
+"Cuatro"
+],
+[
+100,
+"n3:0",
+"Tres"
+],
+[
+101,
+"n2:0",
+"Dos"
+],
+[
+102,
+"n1:0",
+"Uno"
+],
+[
+103,
+"ya:0",
+"¡Dale, dale, dale!"
+],
+[
+104,
+"ya:1",
+"¡Metele, metele!"
+],
+[
+105,
+"menu:0",
+"¡Qué hacés, che! ¿Salimos a dar una vuelta?"
+],
+[
+106,
+"prepara:0",
+"Ponete el cinto, che, que ya arrancamos."
+],
+[
+107,
+"prepara:1",
+"Agarrate fuerte, que ahí vamos."
+],
+[
+108,
+"bien:0",
+"¡Venimos a las chapas!"
+],
+[
+109,
+"bien:1",
+"¡Así, así, qué bien que venimos!"
+],
+[
+110,
+"mal:0",
+"Metele pata, che, que venimos dormido."
+],
+[
+111,
+"mal:1",
+"Dale, que se nos va la siesta."
+],
+[
+112,
+"salto:0",
+"¡Agarrate, que volamos!"
+],
+[
+113,
+"golpe:0",
+"¡Uuh! ¡Cuidado con la chapa, che!"
+],
+[
+114,
+"golpe:1",
+"¡Eeh! ¡Que el auto es prestado!"
+],
+[
+115,
+"golpe:2",
+"¡Qué palo nos dimos, mamita!"
+],
+[
+116,
+"afuera:0",
+"¡Nos fuimos al pasto!"
+],
+[
+117,
+"afuera:1",
+"¡El camino está para allá, che!"
+],
+[
+118,
+"afuera:2",
+"¿Adónde vamos, a buscar peperina?"
+],
+[
+119,
+"contra:0",
+"¡Es para el otro lado, che!"
+],
+[
+120,
+"vuelco:0",
+"¡Quedamos pata para arriba, che!"
+],
+[
+121,
+"vuelve:0",
+"Bueno, acá no pasó nada. Dale, seguí."
+],
+[
+122,
+"vuelve:1",
+"Ya está, ya está. Metele de nuevo."
+],
+[
+123,
+"goma:0",
+"¡Pinchamos, che! ¡Tenémela derecha!"
+],
+[
+124,
+"rueda:0",
+"¡Se nos fue una rueda, mamita!"
+],
+[
+125,
+"auxilio:0",
+"¡Frená a un costado que la cambiamos!"
+],
+[
+126,
+"auxilio:1",
+"¡Pará, que tenemos la de auxilio!"
+],
+[
+127,
+"puesta:0",
+"¡Listo, rueda puesta! ¡Metele!"
+],
+[
+128,
+"sinrueda:0",
+"No hay más auxilio, che. ¡Llegá como puedas!"
+],
+[
+129,
+"pieza:0",
+"¡Eh! ¡Se nos cayó un pedazo del auto!"
+],
+[
+130,
+"humo:0",
+"¡Está largando humo, che! Aflojale un poco."
+],
+[
+131,
+"roto:0",
+"¡Lo hiciste pelota, che! Hasta acá llegamos."
+],
+[
+132,
+"roto:1",
+"Se rompió todo, culiado. Vamos caminando."
+],
+[
+133,
+"llega:0",
+"¡Llegamos, che! ¡Qué manera de andar!"
+],
+[
+134,
+"llega:1",
+"¡Listo, llegamos enteros!"
+],
+[
+135,
+"record:0",
+"¡Nooo, qué animal! ¡El mejor tiempo!"
+],
+[
+136,
+"record:1",
+"¡Una maza, che! ¡Tiempazo!"
+],
+[
+137,
+"pausa:0",
+"Bueno, pará, que me preparo un fernecito."
+]
+]

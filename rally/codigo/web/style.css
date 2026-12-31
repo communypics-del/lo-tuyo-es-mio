@@ -77,6 +77,7 @@ body[data-gar=t] #men{padding:calc(22px + var(--sa)) 40px;display:flex}
 /* en la tele todo mas grande, que se lee de lejos */
 body[data-tele] #hud,body[data-tele] #men,body[data-tele] #car{zoom:var(--z,1)}body[data-tele] #mc h1{font-size:76px}body[data-tele] #mc h2.fr{font-size:54px}body[data-tele] .op.f{outline-width:4px;outline-color:var(--sol)}
 
+#brr{position:absolute;left:50%;bottom:calc(150px + var(--sb,0px));transform:translate(-50%);display:none;padding:13px 24px 17px;border-radius:12px;background:#e0522aee;color:#fff;font-size:21px;font-weight:700;white-space:nowrap;touch-action:none;-webkit-user-select:none;user-select:none;z-index:4}#brr.on{display:block}#brr.no{background:#14181bcc;font-weight:600;pointer-events:none}#brr i{position:absolute;left:14px;right:14px;bottom:8px;height:4px;border-radius:2px;background:#0005;overflow:hidden}#brr.no i{display:none}#brr u{display:block;height:100%;width:0;background:#fff}#brr b{color:#ffe08a}@media (max-width:560px),(max-height:420px){#brr{font-size:17px;padding:10px 18px 15px;bottom:calc(112px + var(--sb,0px))}}
 #cmi{position:fixed;inset:0;display:none;touch-action:none}body[data-est=camina] #cmi{display:block}
 #cmi p{position:absolute;left:50%;bottom:calc(34px + var(--sb,0px));transform:translate(-50%);margin:0;padding:9px 18px;border-radius:8px;background:#14181bcc;font-size:22px;white-space:nowrap;transition:opacity .3s}#cmi p b{color:#f4c542}
 #cmi i{position:absolute;left:50%;bottom:calc(22px + var(--sb,0px));width:220px;height:4px;margin-left:-110px;border-radius:2px;background:#0006;overflow:hidden;transition:opacity .3s}#cmi u{display:block;height:100%;width:0;background:#f4c542}
@@ -137,3 +138,4 @@ body[data-modo=mando] #and i,body[data-modo=teclado] #and i{display:none}
 #mc.cat .gn{bottom:calc(208px + var(--sb))}#mc.cat .gs{bottom:calc(214px + var(--sb))}
 @media(max-height:480px){.gc{bottom:calc(104px + var(--sb))}.gc button{min-height:38px;font-size:18px;padding:3px 14px}.gc button small{font-size:15px}#mc.cat .gn{bottom:calc(150px + var(--sb))}#mc.cat .gs{bottom:calc(152px + var(--sb))}}
 @media(orientation:portrait){#mc.cat .gs{bottom:calc(318px + var(--sb))}}
+#mc .pre tr.aj td{font-size:14px;font-weight:400!important;opacity:.72;padding-top:0;border-top:0}

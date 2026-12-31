@@ -10,6 +10,8 @@ export const azar=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Mat
 // alturas reales, suavizadas con una B-spline
 const bs=t=>{const u=1-t;return[u*u*u/6,(3*t*t*t-6*t*t+4)/6,(-3*t*t*t+3*t*t+3*t+1)/6,t*t*t/6]};
 export function dem(x,z){const u=clamp((x-J.x0)/J.paso,1,N-3.001),v=clamp((z-J.z0)/J.paso,1,N-3.001),i=u|0,j=v|0,a=bs(u-i),b=bs(v-j);let h=0;for(let q=0;q<4;q++){const o=(j+q-1)*N+i-1;h+=b[q]*(a[0]*I16[o]+a[1]*I16[o+1]+a[2]*I16[o+2]+a[3]*I16[o+3])}return h/10}
+// vegetacion real del satelite: cuanto arbol, arbusto y piedra (0 a 1) hay en un punto. null si el tramo no la trae
+const VG=globalThis.__TR.V,vg=[0,0,0];export const veg=VG?(x,z)=>{const u=clamp((x-J.x0)/J.paso,0,N-1.001),v=clamp((z-J.z0)/J.paso,0,N-1.001),i=u|0,j=v|0,f=u-i,g=v-j;for(let c=0;c<3;c++){const o=c*N*N+j*N+i;vg[c]=((VG[o]*(1-f)+VG[o+1]*f)*(1-g)+(VG[o+N]*(1-f)+VG[o+N+1]*f)*g)/255}return vg}:null;
 // ---- eje del camino: puntos cada 2 m
 export const PASO=2;let P=J.cam.map(p=>[...p]);
 for(let k=0;k<2;k++){const q=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];q.push(a.map((v,c)=>v*.75+b[c]*.25),a.map((v,c)=>v*.25+b[c]*.75))}q.push(P.at(-1));P=q}
@@ -49,7 +51,7 @@ export function H(x,z){if(PRU.p)return -z*(PRU.k||0);const c=busca(x,z);if(U)ret
 export const CL=5,lagos=(T.lagos||[]).map(([x,z,y])=>{const v=new Map(),q=[[Math.round(x/CL),Math.round(z/CL)]],k=(i,j)=>i*20011+j;let mal=0;v.set(k(...q[0]),q[0]);while(q.length){const[i,j]=q.pop();for(const[a,b]of[[i+1,j],[i-1,j],[i,j+1],[i,j-1]]){const e=k(a,b);if(v.has(e))continue;const h=H(a*CL,b*CL);if(h>=y)continue;if(v.size>9000||cerca.i>=0&&Math.abs(cerca.d)<cerca.w+3){mal=1;continue}v.set(e,[a,b]);q.push([a,b])}}return{y,v,k,mal}}).filter(l=>l.v.size>30&&!l.mal);
 export const enAgua=(x,z)=>{for(const l of lagos)if(l.v.has(l.k(Math.round(x/CL),Math.round(z/CL))))return l;return null};
 // cuanta nieve hay en un punto: mucha afuera, manchones sobre el asfalto (mas en lo alto y en la sombra)
-export const nieveEn=(x,z,i,d,w,s)=>{if(!T.nieve)return 0;const h=i<0?99:Math.abs(d);if(T.nieve>1)return h<=w?.80+.15*ss(-.3,.3,ruido(x/7,z/7)):1;const a=ruido(x/19,z/19)*.6+ruido(x/6.5,z/6.5+4)*.4,f=i<0?.5:.5+.5*ruido(s/170,2.2),pi=ss(.30,.52,a+f*.62-.32+.22*ss(w-1.5,w,h)),fu=.72+.28*ss(-.35,.1,a);return h<=w?pi*.95:mix(pi,fu,ss(w,w+.5,h))};
+export const nieveEn=(x,z,i,d,w,s)=>{if(!T.nieve)return 0;const h=i<0?99:Math.abs(d);if(T.nieve>1)return h<=w?.80+.15*ss(-.3,.3,ruido(x/7,z/7))-(T.pisada||0)*Math.exp(-((h-.85)**2)/.30)*(.8+.3*ruido(s/23,4)):1;const a=ruido(x/19,z/19)*.6+ruido(x/6.5,z/6.5+4)*.4,f=i<0?.5:.5+.5*ruido(s/170,2.2),pi=ss(.30,.52,a+f*.62-.32+.22*ss(w-1.5,w,h)),fu=.72+.28*ss(-.35,.1,a);return h<=w?pi*.95:mix(pi,fu,ss(w,w+.5,h))};
 const uq={};const ASF=T.piso==='asfalto';
 // lo que pisa una rueda: alto, normal, cuanta grava suelta hay y si es pasto
 export function pisa(x,z,o){if(PRU.p){const a=PRU.p==='asfalto';return Object.assign(o,{y:-z*(PRU.k||0),nx:0,ny:1/Math.hypot(1,PRU.k||0),nz:(PRU.k||0)/Math.hypot(1,PRU.k||0),i:-1,d:0,s:0,w:4,pasto:PRU.p==='pasto'?1:0,suelta:a?.08:.35,asf:a?1:0,nie:PRU.p==='nieve'?.85:0})}const y=H(x,z),e=.22;const i=cerca.i,d=cerca.d,w=cerca.w,s=cerca.s;const a=H(x+e,z),b=H(x,z+e),nx=(y-a)/e,nz=(y-b)/e,L=1/Math.hypot(nx,1,nz);o.y=y;o.nx=nx*L;o.ny=L;o.nz=nz*L;o.i=i;o.d=d;o.s=s;o.w=w;const h=Math.abs(d);
