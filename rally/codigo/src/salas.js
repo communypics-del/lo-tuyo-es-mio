@@ -1,7 +1,7 @@
 import {CAMBIO} from './autos.js';
 // Pantallas de En linea y los autos de los demas durante la carrera.
 import * as THREE from 'three';import {gunzipSync} from 'fflate';import {coche} from './cochecito.js';import {MOJ} from './clima.js';import {TRAMOS} from './tramos.js';import {codigo,tablaDe} from './linea.js';import {CAMPS} from './campeonato.js';
-const TINTA=['#ff8a3c','#5fd3ff','#ffe14d','#8dff7a','#ff7ac8','#b79bff','#7affd8','#ff6a5a'],nT=id=>TRAMOS.find(t=>t.id===id)?.n||id;
+const TINTA=['#ff8a3c','#5fd3ff','#ffe14d','#8dff7a','#ff7ac8','#b79bff','#7affd8','#ff6a5a'],nT=id=>TRAMOS.find(t=>t.id===id)?.n||'Tramo retirado';
 export function creaSalas({L,X}){
   // invitar: el enlace entra directo; el codigo sirve para quien tiene el juego en la pantalla de inicio
   const enlace=c=>location.origin+location.pathname.replace(/index\.html$/,'')+'?copa='+c,invita=c=>op('Invitar','Mandar el enlace',async()=>{const t=`Te invito a un campeonato en LILMO RALLY. Entrá acá: ${enlace(c)} o abrí el juego, En línea, y poné el código ${c}.`,b=X.$('.op.inv small');try{if(navigator.share&&X.toca){await navigator.share({text:t});return}}catch(e){if(e.name==='AbortError')return}let ok=0;try{await navigator.clipboard.writeText(t);ok=1}catch{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove()}if(b)b.textContent=ok?'Copiado, pegalo en el chat':'Pasales el código '+c},'inv');

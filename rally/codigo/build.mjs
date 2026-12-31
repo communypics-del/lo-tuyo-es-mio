@@ -3,7 +3,7 @@ await build({entryPoints:['src/inicio.js'],bundle:true,minify:true,format:'iife'
 await build({entryPoints:['src/red.js'],bundle:true,minify:true,format:'iife',target:['safari15','chrome69'],outfile:'dist/red.js',logLevel:'warning'});
 fs.mkdirSync('dist/autos',{recursive:true});for(const n of fs.readdirSync('src/data/autos'))fs.copyFileSync('src/data/autos/'+n,'dist/autos/'+n);
 fs.rmSync('dist/motores',{recursive:true,force:true});fs.mkdirSync('dist/motores',{recursive:true});for(const n of fs.readdirSync('src/data/motores').filter(n=>n.endsWith('.mp3')))fs.copyFileSync('src/data/motores/'+n,'dist/motores/'+n);
-for(const d of['suelo','fauna','rivales','salon']){fs.mkdirSync('dist/'+d,{recursive:true});for(const n of fs.readdirSync('src/data/'+d))fs.copyFileSync('src/data/'+d+'/'+n,'dist/'+d+'/'+n)}
+fs.rmSync('dist/tramos',{recursive:true,force:true});for(const d of['suelo','fauna','rivales','salon']){fs.mkdirSync('dist/'+d,{recursive:true});for(const n of fs.readdirSync('src/data/'+d))fs.copyFileSync('src/data/'+d+'/'+n,'dist/'+d+'/'+n)}
 fs.mkdirSync('dist/gente',{recursive:true});for(const n of fs.readdirSync('src/data/gente'))fs.copyFileSync('src/data/gente/'+n,'dist/gente/'+n);
 fs.mkdirSync('dist/minis',{recursive:true});fs.mkdirSync('src/data/minis',{recursive:true});for(const n of fs.readdirSync('src/data/minis'))fs.copyFileSync('src/data/minis/'+n,'dist/minis/'+n);
 fs.mkdirSync('dist/tramos',{recursive:true});for(const n of fs.readdirSync('src/data/tramos'))fs.copyFileSync('src/data/tramos/'+n,'dist/tramos/'+n);

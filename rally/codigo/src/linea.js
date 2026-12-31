@@ -10,7 +10,7 @@ export const codigo=s=>String(s||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0
 export function tablaDe(J,n){const T=J.map(j=>({...j,p:0,g:0}));for(let k=0;k<n;k++){const L=T.filter(j=>j.r[k]>0).sort((a,b)=>a.r[k]-b.r[k]);L.forEach((j,i)=>{j.p+=PUNTOS[i]||2;if(!i)j.g++})}const su=j=>j.r.reduce((a,t)=>a+(t||0),0);return T.sort((a,b)=>b.p-a.p||b.g-a.g||su(a)-su(b))}
 // la semana arranca el lunes a la medianoche universal; todos los aparatos sacan el mismo calendario
 export const semana=(d=Date.now())=>Math.floor((d/864e5+3)/7);
-export function calendario(w){let h=Math.imul(w^0x5bd1e995,0x27d4eb2d)>>>0;const az=()=>{h=Math.imul(h^h>>>15,0x2c1b3c6d)>>>0;h^=h>>>12;return(h>>>0)/4294967296};const A=TRAMOS.filter(t=>t.ar).map(t=>t.id),B=TRAMOS.filter(t=>!t.ar).map(t=>t.id),saca=L=>L.splice(az()*L.length|0,1)[0];return[saca(A),saca(B),saca(A),saca(B)].map(t=>[t,CLI[az()*CLI.length|0]])}
+export function calendario(w){let h=Math.imul(w^0x5bd1e995,0x27d4eb2d)>>>0;const az=()=>{h=Math.imul(h^h>>>15,0x2c1b3c6d)>>>0;h^=h>>>12;return(h>>>0)/4294967296};const A=[...TRAMOS.filter(t=>t.ar).map(t=>t.id),'jesusmaria'],B=TRAMOS.filter(t=>!t.ar).map(t=>t.id),saca=L=>L.splice(az()*L.length|0,1)[0];return[saca(A),saca(B),saca(A),saca(B)].map(t=>[t==='jesusmaria'?A[0]:t,CLI[az()*CLI.length|0]])}
 export function creaLinea(RE,yoEs){
   let w=null,red=0,gG=null,gN=null,gS=null,gO={},pk='',av=()=>{},tic=0,ping=0,pend=0,cam=0;const G=new Map(),SL=new Map(),Q=new Map(),sem={w:semana(),J:new Map()},CJ=new Map();D.copas||(D.copas={});
   const di=(t,c,g)=>w&&w.postMessage({k:'di',t,c,g}),toca=()=>{if(!pend)pend=setTimeout(()=>{pend=0;av()},180)},n_=()=>RE.yo?.n||'?';

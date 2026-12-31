@@ -1490,55 +1490,6 @@ body[data-gar] #men:has(.ver) {
     white-space: nowrap;
   }
 }
-#map {
-  display: none;
-  position: absolute;
-  left: calc(22px + var(--sl));
-  top: calc(92px + var(--sa));
-  width: 168px;
-  height: 168px;
-}
-[data-libre] #map {
-  display: block;
-}
-[data-libre] #not,
-[data-libre] #pr,
-[data-libre] #dl {
-  display: none;
-}
-[data-libre] #tt {
-  font-size: 34px;
-  min-width: 0;
-}
-[data-libre] #dan {
-  top: calc(272px + var(--sa));
-}
-@media (max-height: 480px) {
-  #map {
-    width: 104px;
-    height: 104px;
-    top: calc(72px + var(--sa));
-  }
-  [data-libre] #tt {
-    font-size: 26px;
-  }
-  [data-libre] #dan {
-    top: calc(182px + var(--sa));
-  }
-}
-@media (orientation: portrait) and (max-width: 600px) {
-  #map {
-    width: 128px;
-    height: 128px;
-  }
-  [data-libre] #tt {
-    font-size: 27px;
-    max-width: 62vw;
-  }
-  [data-libre] #dan {
-    top: calc(230px + var(--sa));
-  }
-}
 #mc tr.yo td {
   color: var(--sol);
 }
